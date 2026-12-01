@@ -5,10 +5,11 @@
 > **重要教訓**：增量包必須以 GitHub 實際提交為基準（不是舊 ZIP）；交付前比對校驗碼；部署後用 Console `APP.build+' '+APP.id` 確認版本。教師以 GitHub 網頁版「Add file → Upload files」上傳，**只能拖入檔案本身，不能拖整個資料夾**（曾因此產生子資料夾 vocabulary-express-v22_2-patch／v22_3-patch，待刪除）。
 > 新對話請提供：GitHub 目前的實際檔案（或最新完整網站）＋本文件＋DEVELOPMENT-ROADMAP.md。
 
-## 0-Z. 新專案與第 02 階段（最新，v23.0.0）
+## 0-Z. 新專案與第 02 階段（最新，v23.0.2）
 - 儲存庫改為 `vocabulary-express-v2`（獨立專案、沒有舊歷史）。`1124-1-TEST`、`1124-1-TEST-v2` 都不再修改。
 - **資料隔離不可改回**：`vocabExpressV2`、`vocab-express-v2`、`vx2-theme`（測試 W1）。
 - `arch/la2-stage02.js`：第 02 階段，全部是包裝。測試 `tests/e2e/stage02.js`。
+- `arch/la2-pick.js`：詞彙認識站三個層級（`LA2A1`；★★★ 文字辨認的紀錄是 `game:read`）；測試 `tests/e2e/a01.js`、`a01-read.js`。
 - 沒有帶過來：舊批次報告、`voice-original/`、`backup/`、舊增量包（都在舊專案）。t33、t240 需要 `voice-original/`，跑完整回歸時從舊專案複製到測試副本。
 - 舊題型的回歸：在副本注入 `window.__LA2_OFF=true`、版本字串換回 v22.6.16 後執行。
 

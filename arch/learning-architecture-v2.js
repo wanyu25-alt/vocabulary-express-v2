@@ -13,6 +13,8 @@ window.LA2_CONFIG={
   rewardPerQuestion:1,   /* 每完成一題的獎勵星星（教師 2026-12-01 決定：一律 1 顆）；與學習層級無關 */
   pickHints:['P1','P2','P4'],  /* 選圖題的提示順序：慢慢想 → 線索 → 指出答案；各層級可用 p.ph 另訂 */
   stepEasy:.4,           /* 自主辨認：前 40% 的題目用一般干擾，之後才用相似的圖 */
+  readGap:1200,          /* ★ 引導辨認：念兩次之間停多久（毫秒） */
+  confuse:[['桃子','水蜜桃'],['柳丁','橘子','柚子'],['爸爸','叔叔','伯伯','舅舅','姑丈','姨丈'],['媽媽','阿姨','姑姑','舅媽','嬸嬸','伯母'],['爺爺','外公'],['奶奶','外婆'],['哥哥','弟弟','兄弟','兒子'],['姐姐','妹妹','姊妹','女兒'],['青蛙','蟾蜍']],   /* 看圖分不出來、不同時當選項的詞 */
   counts:[5,10,15,20],
   similarOptions:3},
  NEED:{
@@ -26,9 +28,10 @@ window.LA2_CONFIG={
   {id:'integ',n:'綜合練習',ic:'🧩',mic:true,goal:'整合語言理解與表達能力，促進不同語言能力之間的連結及類化。',d:'先聽懂，再說出來'}],
  stations:[
  /* ---------- 聽讀 ---------- */
- {id:'A01',mode:'quiet',n:'詞彙認識站',ic:'👂',d:'聽詞語，找到對的圖片',goal:'聽覺詞彙辨認、語意理解',ind:['M1','M3','M5','M7'],legacy:1,enabled:true,levels:[
-  {star:1,n:'引導辨認',d:'聽詞語，從三張圖裡選一張',ic:'🖼️',act:'pick',p:{n:3,dist:'mix',nudge:1},hint:'按提示：慢慢想 → 線索 → 指出答案；選錯時提醒可以按提示',need:['img'],impl:'ready',stage:1},
-  {star:2,n:'自主辨認',d:'自己聽、自己選，圖片會越來越像',ic:'🍎🍇🍌',act:'pick',p:{n:3,dist:'step'},hint:'提示相同，由學生主動索取，不提醒',need:['img'],impl:'ready',stage:1,spec:'前 40% 一般干擾，之後依同主題、同詞性挑選；易混淆詞組待確認'}]},
+ {id:'A01',mode:'quiet',n:'詞彙認識站',ic:'👂',d:'聽詞語或讀文字，找到對的圖片',goal:'聽覺詞彙辨認、語意理解、文字認讀',ind:['M1','M3','M5','M7'],legacy:1,enabled:true,levels:[
+  {star:1,n:'引導辨認',d:'看字、聽詞語，從三張圖裡選一張',ic:'🖼️',act:'pick',p:{n:3,dist:'diff',text:1,twice:1,clue:1,autoClue:1,nudge:1,ph:['R','P2','P4']},hint:'顯示國字、念兩次；選錯自動說線索；提示：再念一次 → 線索 → 指出答案',need:['img'],impl:'ready',stage:1},
+  {star:2,n:'自主辨認',d:'只靠耳朵聽，從四張同類的圖裡選一張',ic:'🍎🍇🍌',act:'pick',p:{n:4,dist:'same',ph:['R']},hint:'只有「再念一次」（不算提示）',need:['img'],impl:'ready',stage:1,spec:'同類依語言屬性的細分類；不能同時出現的易混淆詞組（params.confuse）待教師補充'},
+  {star:3,n:'文字辨認',d:'自己念念看，從三張圖裡選一張',ic:'字🖼️',act:'readPic',p:{n:3,dist:'diff',text:1,read:1,clue:1,ph:['P2']},hint:'題目是國字＋注音，不念出讀音；提示只說類別，不念出詞語',need:['imgZy'],impl:'ready',stage:2}]},
  {id:'A02',mode:'quiet',n:'詞彙連結站',ic:'🔗',d:'把有關係的連在一起',goal:'語意關聯、問句理解',ind:['M1','M8','M5'],legacy:3,enabled:true,levels:[
   {star:1,n:'語意選擇',d:'聽問題，選出答案',ic:'❓',act:null,p:{},hint:'視覺及語音引導',need:['qa','rel'],impl:'new',stage:3,gap:['qa','rel']},
   {star:2,n:'語意連連看',d:'把左邊和右邊連起來',ic:'🪢',act:null,p:{},hint:'必要時提示',need:['rel'],impl:'new',stage:3,gap:['rel'],spec:'每題配對數量與錯誤回饋方式'}]},

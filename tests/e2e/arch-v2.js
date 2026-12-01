@@ -1,11 +1,11 @@
-// 第 01 階段：新版 3 模式、12 站、32 層級（設定、流程、已接入題型、獎勵與紀錄、版面）
+// 第 01 階段：新版 3 模式、12 站、33 層級（設定、流程、已接入題型、獎勵與紀錄、版面）
 const {chromium,webkit}=require('playwright');const fs=require('fs'),path=require('path');
 const BASE='http://localhost:'+(process.env.E2E_PORT||8124)+'/1124-1-TEST/';let P=0,F=0;
 const T=(n,c,x)=>{c?P++:F++;console.log(c?'PASS':'FAIL',n,c?'':JSON.stringify(x===undefined?null:x).slice(0,700))};
 const rd=f=>fs.readFileSync(path.join(__dirname,'lib',f),'utf8'),AS=rd('audio-stub.js')+'\n'+rd('mic-stub.js');
 const SHOT=process.env.SHOTS;const shot=async(p,n)=>{if(SHOT)await p.screenshot({path:path.join(SHOT,n+'.png')})};
 /* 教師指令中的規格（和設定檔各自獨立，用來核對） */
-const SPEC={quiet:[['詞彙認識站',2],['詞彙連結站',2],['注音打字站',3],['語言理解站',3]],oral:[['詞彙提取站',2],['詞彙連結表達站',2],['短語組合站',3],['語句表達站',3]],integ:[['詞彙整合站',3],['語意整合站',3],['語言組織站',3],['語言類化站',3]]};
+const SPEC={quiet:[['詞彙認識站',3],['詞彙連結站',2],['注音打字站',3],['語言理解站',3]],oral:[['詞彙提取站',2],['詞彙連結表達站',2],['短語組合站',3],['語句表達站',3]],integ:[['詞彙整合站',3],['語意整合站',3],['語言組織站',3],['語言類化站',3]]};
 const open=async(b,o={})=>{const c=await b.newContext({viewport:{width:1280,height:800},...o.ctx});await c.addInitScript({content:AS});if(o.off)await c.addInitScript(()=>{if(!sessionStorage.la2n){sessionStorage.la2n=1;window.__LA2_OFF=1}});await c.addInitScript(()=>{window.__gum=0;const m=navigator.mediaDevices;if(m&&m.getUserMedia){const g=m.getUserMedia.bind(m);m.getUserMedia=function(){window.__gum++;return g.apply(null,arguments)}}});const p=await c.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));await p.goto(BASE+(o.q||''));await p.waitForFunction(()=>typeof S!=='undefined'&&S.cards&&S.cards.length>=1000&&typeof LA2!=='undefined',null,{timeout:60000});await p.waitForTimeout(800);await p.evaluate(()=>{window.confirm=()=>true;window.alert=t=>{(window.__al=window.__al||[]).push(t)}});return p};
 const reset=p=>p.evaluate(async()=>{document.querySelectorAll('.ov').forEach(e=>e.remove());try{G.on=false;FL.end()}catch(e){}UI.navTo(1);await new Promise(r=>setTimeout(r,200))});
 const begin=async(p,sid,k)=>{await reset(p);return p.evaluate(async([sid,k])=>{const sl=t=>new Promise(r=>setTimeout(r,t)),s=LA2.st(sid);FL.mem().range='rec';FL.setW(5);UI.pick(s.mode);LA2.flow.toLevels(sid);LA2.flow.toSetup(sid,k);const b=document.querySelector('#fl_go');if(b)b.click();await sl(500);for(const x of [1,0]){const g=document.querySelector('[onclick="V2.prepGo('+x+')"]');if(g){g.click();await sl(800);break}}await sl(600);return!!G.on},[sid,k])};
@@ -14,14 +14,14 @@ const begin=async(p,sid,k)=>{await reset(p);return p.evaluate(async([sid,k])=>{c
  const cf=await p.evaluate(()=>({modes:LA2.C.modes.map(m=>[m.id,m.n]),st:LA2.C.stations.map(s=>[s.id,s.mode,s.n,s.levels.map(l=>l.star),s.levels.every(l=>l.n&&l.d&&l.hint&&l.need&&l.impl&&l.stage),!!s.goal&&s.ind.length>0]),c:LA2.count()}));
  T('V1 三種模式名稱：聽讀練習、口語練習、綜合練習',JSON.stringify(cf.modes)===JSON.stringify([['quiet','聽讀練習'],['oral','口語練習'],['integ','綜合練習']]),cf.modes);
  T('V2 12 站的名稱、順序、層級數與教師規格相同',JSON.stringify(Object.keys(SPEC).map(m=>cf.st.filter(s=>s[1]===m).map(s=>[s[2],s[3].length])))===JSON.stringify(Object.values(SPEC)),cf.st);
- T('V3 共 32 種層級，星級連號，必要設定都有填',cf.c.set===32&&cf.st.every(s=>s[3].every((k,i)=>k===i+1)&&s[4]&&s[5])&&new Set(cf.st.map(s=>s[0])).size===12,cf.c);
- T('V4 狀態分類加總＝32，可作答 10 種',Object.values(cf.c.by).reduce((a,b)=>a+b,0)===32&&cf.c.ready===10,cf.c);
+ T('V3 共 33 種層級，星級連號，必要設定都有填',cf.c.set===33&&cf.st.every(s=>s[3].every((k,i)=>k===i+1)&&s[4]&&s[5])&&new Set(cf.st.map(s=>s[0])).size===12,cf.c);
+ T('V4 狀態分類加總＝33，可作答 11 種',Object.values(cf.c.by).reduce((a,b)=>a+b,0)===33&&cf.c.ready===11,cf.c);
  /* ---- 首頁與站別、層級頁 ---- */
  const hm=await p.evaluate(()=>[...document.querySelectorAll('.mc b')].map(e=>e.textContent));T('V5 首頁三種模式',JSON.stringify(hm)===JSON.stringify(['聽讀練習','口語練習','綜合練習']),hm);await shot(p,'1-首頁三種模式');
  for(const m of Object.keys(SPEC)){await reset(p);await p.click(`.mc-${m}`);await p.waitForTimeout(250);const r=await p.evaluate(()=>[...document.querySelectorAll('.la2c b')].map(e=>e.textContent));T(`V6 ${m}：只顯示自己的四站`,JSON.stringify(r)===JSON.stringify(SPEC[m].map(x=>x[0])),r);await shot(p,'2-四站-'+m)}
  const lv=await p.evaluate(async()=>{const R=[];for(const s of LA2.C.stations){UI.pick(s.mode);LA2.flow.toLevels(s.id);await new Promise(r=>setTimeout(r,60));R.push({id:s.id,n:s.levels.length,c:[...document.querySelectorAll('[data-lv]')].map(e=>e.querySelector('.la2s').textContent),on:[...document.querySelectorAll('[data-lv]:not([disabled])')].map(e=>+e.dataset.lv),rd:s.levels.filter(l=>LA2.built(l)).map(l=>l.star)})}return R});
- T('V7 二星站只有 ★、★★ 兩張卡',lv.filter(x=>x.n===2).length===4&&lv.filter(x=>x.n===2).every(x=>JSON.stringify(x.c)==='["★","★★"]'),lv);
- T('V8 三星站有 ★、★★、★★★ 三張卡',lv.filter(x=>x.n===3).length===8&&lv.filter(x=>x.n===3).every(x=>JSON.stringify(x.c)==='["★","★★","★★★"]'),lv);
+ T('V7 二星站只有 ★、★★ 兩張卡',lv.filter(x=>x.n===2).length===3&&lv.filter(x=>x.n===2).every(x=>JSON.stringify(x.c)==='["★","★★"]'),lv);
+ T('V8 三星站有 ★、★★、★★★ 三張卡',lv.filter(x=>x.n===3).length===9&&lv.filter(x=>x.n===3).every(x=>JSON.stringify(x.c)==='["★","★★","★★★"]'),lv);
  T('V9 只有已接入的層級可以按',lv.every(x=>JSON.stringify(x.on)===JSON.stringify(x.rd)),lv);
  await reset(p);await p.click('.mc-quiet');await p.click('[data-st="A01"]');await p.waitForTimeout(200);await shot(p,'3-二星層級');await p.evaluate(()=>LA2.flow.back());await p.click('[data-st="A03"]');await p.waitForTimeout(200);await shot(p,'4-三星層級');await p.click('[data-lv="1"]');await p.waitForTimeout(200);await shot(p,'5-教材範圍與題數');
  T('V10 實際點選可走完：首頁→模式→站→層級→教材範圍與題數',await p.evaluate(()=>!!document.querySelector('#fl_go')&&!document.querySelector('#fl_go').disabled&&!/本次學習任務/.test(document.querySelector('#mid').textContent)));
@@ -38,7 +38,7 @@ const begin=async(p,sid,k)=>{await reset(p);return p.evaluate(async([sid,k])=>{c
  /* ---- 10 種已接入題型實際作答 ---- */
  const rw=1;
  for(const [sid,k] of [['A01',1],['A01',2]]){const on=await begin(p,sid,k);const r=await p.evaluate(async()=>{const s0=S.rw.stars,n0=S.recs.length,o={n:G.pk&&G.pk.opts.length,sim:null};const c=byId(G.cur.id);o.ps=PS().pkDist;o.near=G.pk.opts.filter(x=>!x.correct).every(x=>(byId(x.cid).cats||[]).some(z=>(c.cats||[]).includes(z)));const i=G.pk.opts.findIndex(x=>x.correct);PICK.choose(i);await new Promise(r=>setTimeout(r,500));const rec=S.recs[S.recs.length-1];o.add=S.rw.stars-s0;o.rec=S.recs.length-n0;o.la=rec.ext.la2;o.tag=document.querySelector('#lmbd').textContent;o.out=rec.outcome;return o});
-  T(`V14 ${sid} ★${k}：三個選項，答對＋${rw} 星，紀錄有站別與層級`,on&&r.n===3&&r.add===rw&&r.rec===1&&r.la.st===sid&&r.la.level===k&&r.out==='correct'&&(k===1||r.ps==='step'),r);if(k===1)await shot(p,'6-聽詞選圖')}
+  T(`V14 ${sid} ★${k}：★ 三個、★★ 四個選項，答對＋${rw} 星，紀錄有站別與層級`,on&&r.n===k+2&&r.add===rw&&r.rec===1&&r.la.st===sid&&r.la.level===k&&r.out==='correct'&&(k===1||r.ps==='same'),r);if(k===1)await shot(p,'6-聽詞選圖')}
  for(const k of [1,2,3]){await p.evaluate(()=>{ZQ.log=[]});const on=await begin(p,'A03',k);await p.waitForTimeout(1600);await shot(p,'7-注音打字-'+k);const r=await p.evaluate(async()=>{const o={mode:S.set.mode,pic:!!document.querySelector('#mid #pic'),han:document.querySelector('#mid').textContent.includes(G.cur.text),zy:document.querySelector('#mid').textContent.includes(K.seq[0][0]),played:(ZQ.log||[]).length,w:G.cur.text,lg:JSON.stringify(ZQ.log||[]).slice(0,200)};const s0=S.rw.stars;for(let n=0;n<40&&G.on&&!G.lock&&K.ci<K.seq.length;n++){kPress(K.seq[K.ci][K.si]);await new Promise(r=>setTimeout(r,60))}await new Promise(r=>setTimeout(r,600));const rec=S.recs[S.recs.length-1];o.add=S.rw.stars-s0;o.out=rec.outcome;o.la=rec.ext.la2;return o});
   const look=k===1?r.mode==='key'&&r.pic:k===2?r.mode==='listen'&&!r.pic&&!r.han&&r.played>0:r.mode==='spell'&&!r.pic&&r.han&&r.played===0;
   T(`V15 A03 ★${k}：${['有圖片','有聲音、沒有圖片和國字','有國字、沒有圖片、不先念'][k-1]}；可以打完並記錄`,on&&look&&r.out==='correct'&&r.la.st==='A03'&&r.la.level===k&&r.add===rw,r);}
@@ -60,8 +60,8 @@ const begin=async(p,sid,k)=>{await reset(p);return p.evaluate(async([sid,k])=>{c
  await begin(p,'A01',2);const sv=await p.evaluate(()=>({a:LRN.cur().ext.la2.lv.A01,rw:S.rw.stars,fl:JSON.stringify(LRN.cur().ext.fl.star||{}),rs:LRN.cur().ext.rs&&LRN.cur().ext.rs.la2}));
  T('V21 學習層級、獎勵星星、舊版五星是不同欄位',sv.a===2&&typeof sv.rw==='number'&&!/A0/.test(sv.fl),sv);
  await p.evaluate(()=>{leave();UI.navTo(1)});await p.waitForTimeout(300);const rsm=await p.evaluate(async()=>{if(!UI.rsGet())return{no:1};UI.resume();await new Promise(r=>setTimeout(r,900));return{on:G.on,la:LA2.cur(),n:G.pk&&G.pk.opts.length,star:FL.star()}});
- T('V22 中斷後「繼續練習」：站別、層級、題型設定、獎勵都接續',rsm.on&&rsm.la.sid==='A01'&&rsm.la.lv===2&&rsm.n===3&&rsm.star===1,rsm);
- await reset(p);const of=await p.evaluate(()=>{S.set.la2off=['A01.2','B01'];UI.pick('quiet');LA2.flow.toLevels('A01');const a=[...document.querySelectorAll('[data-lv]:not([disabled])')].map(e=>+e.dataset.lv);UI.pick('oral');const b=document.querySelector('[data-st="B01"]').disabled,c=LA2.start('B01',1);S.set.la2off=[];return{a,b,c}});T('V23 教師停用層級或學習站，學生端立刻不能進入',JSON.stringify(of.a)==='[1]'&&of.b&&of.c===false,of);
+ T('V22 中斷後「繼續練習」：站別、層級、題型設定、獎勵都接續',rsm.on&&rsm.la.sid==='A01'&&rsm.la.lv===2&&rsm.n===4&&rsm.star===1,rsm);
+ await reset(p);const of=await p.evaluate(()=>{S.set.la2off=['A01.2','B01'];UI.pick('quiet');LA2.flow.toLevels('A01');const a=[...document.querySelectorAll('[data-lv]:not([disabled])')].map(e=>+e.dataset.lv);UI.pick('oral');const b=document.querySelector('[data-st="B01"]').disabled,c=LA2.start('B01',1);S.set.la2off=[];return{a,b,c}});T('V23 教師停用層級或學習站，學生端立刻不能進入',JSON.stringify(of.a)==='[1,3]'&&of.b&&of.c===false,of);
  /* ---- 原有教材功能 ---- */
  const cu=await p.evaluate(async()=>{const sl=t=>new Promise(r=>setTimeout(r,t)),o={},img=S.cards.find(c=>c.img).img;leave();SRC.on&&0;S.cats.push({id:'cTA',name:'老師的教材A'});['測試甲','測試乙','測試丙','測試丁'].forEach((t,i)=>S.cards.push({id:'cust'+i,text:t,zy:'ㄘㄜˋ',img,cats:['cTA'],created:1,modified:1}));try{S.srcOn={...(S.srcOn||{}),custom:true}}catch(e){}MAT.bump&&MAT.bump();
   o.cat=(MAT.dims().custom||[]).map(x=>x.id);UI.pick('quiet');LA2.flow.toLevels('A01');LA2.flow.toSetup('A01',1);FL.setRange('pick');FL.setDim('custom');await sl(150);o.tab=document.querySelector('#mid').textContent.includes('教師自訂教材');
@@ -72,7 +72,7 @@ const begin=async(p,sid,k)=>{await reset(p);return p.evaluate(async([sid,k])=>{c
  T('V32 教材範圍沿用原有功能：教師自訂教材分頁、失效分類自動改回並說明、複習入口、分析推薦詞彙',cu.tab&&cu.gone&&cu.can&&(cu.q===0||cu.btn)&&cu.q>0&&cu.la===3&&cu.laQ&&cu.laN===3,cu);
  /* ---- 教師端 ---- */
  await p.evaluate(async()=>{sub='la2';tab(2);await new Promise(r=>setTimeout(r,500))});const tp=await p.evaluate(()=>{const x=document.querySelector('#sp');return{t:x?x.textContent:'',rows:x?x.querySelectorAll('table tr').length-x.querySelectorAll('#la2cl tr').length:0,go:x?x.querySelectorAll('[onclick*="LA2.start"],[onclick*="toSetup"]').length:0}});
- T('V24 教師端狀態表：32 列、區分已設定與可作答、沒有假入口',tp.rows===35&&/12 站、32 個學習層級/.test(tp.t)&&/可以正常作答：10 個/.test(tp.t)&&tp.go===0,tp);await shot(p,'11-教師端狀態表');
+ T('V24 教師端狀態表：33 列、區分已設定與可作答、沒有假入口',tp.rows===36&&/12 站、33 個學習層級/.test(tp.t)&&/可以正常作答：11 個/.test(tp.t)&&tp.go===0,tp);await shot(p,'11-教師端狀態表');
  /* ---- 既有資料 ---- */
  const dt=await p.evaluate(async()=>{const r=await fetch('vocab/vocabulary.json').then(r=>r.json()),ids=new Set(S.cards.map(c=>c.id));return{n:r.length,miss:r.filter(x=>!ids.has(x.id)).length,th:MAT.dims().theme.length,lv:MAT.dims().level.length}});T('V25 1000 詞原始 ID、16 主題、20 Level 都在',dt.n===1000&&dt.miss===0&&dt.th>=16&&dt.lv===20,dt);
  T('V26 沒有頁面錯誤',!p.errs.length,p.errs.slice(0,4));await p.context().close();
