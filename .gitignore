@@ -1,0 +1,17 @@
+# 學生真實資料與備份不得進入儲存庫
+backup/
+*.enc
+*.zip
+詞彙特快車_完整備份*
+詞彙特快車_完整教材*
+學習報表_*
+語言能力評量_*
+個案資料_*
+*.bundle
+*.bundle.local
+# 本機檔案
+.DS_Store
+.testenv/
+node_modules/
+dist/
+test-logs/
