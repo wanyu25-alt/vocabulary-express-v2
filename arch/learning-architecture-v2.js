@@ -14,6 +14,7 @@ window.LA2_CONFIG={
   pickHints:['P1','P2','P4'],  /* 選圖題的提示順序：慢慢想 → 線索 → 指出答案；各層級可用 p.ph 另訂 */
   stepEasy:.4,           /* 自主辨認：前 40% 的題目用一般干擾，之後才用相似的圖 */
   typeRepeat:3000,       /* 注音打字 ★★：安靜多久沒有打字就再念一次（毫秒） */
+  phraseOff:[],          /* 短語組合站：不要出現的短語，例如 '黑色木瓜'（教師檢查 PHRASE-REVIEW.md 後填入） */
   matchOff:[],           /* 語意連連看：不要出現的配對，例如 ['雞蛋','早上']（教師檢查 MATCH-PAIRS-REVIEW.md 後填入） */
   readGap:1200,          /* ★ 引導辨認：念兩次之間停多久（毫秒） */
   confuse:[['桃子','水蜜桃'],['柳丁','橘子','柚子'],['爸爸','叔叔','伯伯','舅舅','姑丈','姨丈'],['媽媽','阿姨','姑姑','舅媽','嬸嬸','伯母'],['爺爺','外公'],['奶奶','外婆'],['哥哥','弟弟','兄弟','兒子'],['姐姐','妹妹','姊妹','女兒'],['青蛙','蟾蜍']],   /* 看圖分不出來、不同時當選項的詞 */
@@ -53,8 +54,8 @@ window.LA2_CONFIG={
   {star:1,n:'選擇後表達',d:'聽問題，先選圖片，再說出答案',ic:'👉🗣️',act:'pickSay',p:{qa:1,n:3,dist:'diff',clue:1,autoClue:1,nudge:1,ph:['R','P2','P4'],hints:['P3v','P4v'],auto:'P3',sw:3,step:5},hint:'選圖同語意選擇；說的時候：3 秒沒說出念第一個注音，之後每 5 秒多念一個字',need:['qa'],impl:'built',stage:3},
   {star:2,n:'自主問答',d:'聽問題，自己說出答案',ic:'❓🗣️',act:'qaSay',p:{hints:['P3v'],auto:'off',sw:10,qrep:10},hint:'不看圖片；10 秒沒說出就再念一次問題；大人可以按提示（看圖片 → 首音）',need:['qa'],impl:'adapt',stage:3}]},
  {id:'B03',mode:'oral',n:'短語組合站',ic:'➕',d:'把詞語組合起來說',goal:'語言組合、語意組織及組合彈性',ind:['M4','M8','M9','M5'],legacy:4,enabled:true,levels:[
-  {star:1,n:'雙元素組合',d:'兩張圖卡合起來說',ic:'②',act:null,p:{},hint:'個別詞彙及組合示範',need:['phrase'],impl:'modify',stage:4,gap:['phrase']},
-  {star:2,n:'三元素組合',d:'三張圖卡合起來說',ic:'③',act:null,p:{},hint:'部分提示',need:['phrase'],impl:'modify',stage:4,gap:['phrase']},
+  {star:1,n:'雙元素組合',d:'兩張圖卡合起來說',ic:'②',act:'phrase',p:{kinds:['vo','pa','co'],hints:['P4v'],auto:'P3',sw:3,step:5},hint:'動作＋物品、人物＋動作、顏色＋物品；點圖卡聽詞語；3 秒念每張圖卡，之後每 5 秒念整個短語',need:['phrase'],impl:'built',stage:4},
+  {star:2,n:'三元素組合',d:'三張圖卡合起來說',ic:'③',act:'phrase',p:{kinds:['pvo'],part:2,hints:['P4v'],auto:'P3',sw:10,step:10},hint:'人物＋動作＋物品；點圖卡聽詞語；10 秒念第一張圖卡，再 10 秒念前兩張，之後由大人幫忙',need:['phrase'],impl:'built',stage:4},
   {star:3,n:'情境短語表達',d:'看情境圖，自己說短語',ic:'🏞️🗣️',act:null,p:{},hint:'必要時提示',need:['phrase','phraseScene'],impl:'modify',stage:4,gap:['phrase','phraseScene']}]},
  {id:'B04',mode:'oral',n:'語句表達站',ic:'📝',d:'說出完整的句子',goal:'語句建構、語言完整度及語句擴展',ind:['M4','M8','M9','M5'],legacy:5,enabled:true,
   structures:[{id:'S0',n:'語句補充',ex:'妹妹吃＿＿。'},{id:'S1',n:'基本簡單句',ex:'妹妹吃蘋果。'},{id:'S2',n:'修飾語',ex:'妹妹吃紅色的蘋果。'},{id:'S3',n:'時間與地點',ex:'妹妹早上在家吃蘋果。'},{id:'S4',n:'因果複句',ex:'因為妹妹肚子餓，所以她吃蘋果。'}],levels:[

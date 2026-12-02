@@ -27,6 +27,8 @@ O.play=(items,hint,det,msg)=>{PH.say(items);RE.hint(hint,{src:'auto',...det});G.
 /* 前 k 個字：逐字念；遇到輕聲等沒辦法單獨念準的字，改念整個詞 */
 O.prefix=(c,k)=>{const a=[];for(let i=0;i<k;i++){const it=ZG.charPlan(i,c);if(it.how==='context')return null;a.push(it)}return a};
 O.step=()=>{const sk=G.sk,c=G.cur,L=sk.lad,n=O.n(c);
+ /* 短語組合站：提示內容由 la2-phrase.js 決定 */
+ if(c&&c._ph&&window.LA2PH)return LA2PH.step(sk);
  /* 自主問答：沒說出就再念一次問題（不算提示，記在 clzAuto） */
  if(O.qrep()){L.i++;try{CLZ.play(0);if(RE.cur)RE.cur.clzAuto=(RE.cur.clzAuto||0)+1}catch(e){}SK.msg('再聽一次問題');O.arm();return}
  if(L.i===0){L.i=1;const f=PH.first(c);if(f){if(!sk.used.includes('P3v'))sk.used.push('P3v');O.play([f],'P3_voice',{level:3,audio:f.st,what:f.what},'聽聽看第一個音');return}}

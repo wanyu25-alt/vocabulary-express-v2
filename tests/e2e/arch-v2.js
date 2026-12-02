@@ -15,7 +15,7 @@ const begin=async(p,sid,k)=>{await reset(p);return p.evaluate(async([sid,k])=>{c
  T('V1 三種模式名稱：聽讀練習、口語練習、綜合練習',JSON.stringify(cf.modes)===JSON.stringify([['quiet','聽讀練習'],['oral','口語練習'],['integ','綜合練習']]),cf.modes);
  T('V2 12 站的名稱、順序、層級數與教師規格相同',JSON.stringify(Object.keys(SPEC).map(m=>cf.st.filter(s=>s[1]===m).map(s=>[s[2],s[3].length])))===JSON.stringify(Object.values(SPEC)),cf.st);
  T('V3 共 33 種層級，星級連號，必要設定都有填',cf.c.set===33&&cf.st.every(s=>s[3].every((k,i)=>k===i+1)&&s[4]&&s[5])&&new Set(cf.st.map(s=>s[0])).size===12,cf.c);
- T('V4 狀態分類加總＝33，可作答 15 種（第 03 階段後）',Object.values(cf.c.by).reduce((a,b)=>a+b,0)===33&&cf.c.ready===15,cf.c);
+ T('V4 狀態分類加總＝33，可作答 17 種（第 04-A 階段後）',Object.values(cf.c.by).reduce((a,b)=>a+b,0)===33&&cf.c.ready===17,cf.c);
  /* ---- 首頁與站別、層級頁 ---- */
  const hm=await p.evaluate(()=>[...document.querySelectorAll('.mc b')].map(e=>e.textContent));T('V5 首頁三種模式',JSON.stringify(hm)===JSON.stringify(['聽讀練習','口語練習','綜合練習']),hm);await shot(p,'1-首頁三種模式');
  for(const m of Object.keys(SPEC)){await reset(p);await p.click(`.mc-${m}`);await p.waitForTimeout(250);const r=await p.evaluate(()=>[...document.querySelectorAll('.la2c b')].map(e=>e.textContent));T(`V6 ${m}：只顯示自己的四站`,JSON.stringify(r)===JSON.stringify(SPEC[m].map(x=>x[0])),r);await shot(p,'2-四站-'+m)}
@@ -27,7 +27,7 @@ const begin=async(p,sid,k)=>{await reset(p);return p.evaluate(async([sid,k])=>{c
  T('V10 實際點選可走完：首頁→模式→站→層級→教材範圍與題數',await p.evaluate(()=>!!document.querySelector('#fl_go')&&!document.querySelector('#fl_go').disabled&&!/本次學習任務/.test(document.querySelector('#mid').textContent)));
  /* ---- 未完成題型 ---- */
  const nb=await p.evaluate(()=>{const R=[];LA2.C.stations.forEach(s=>s.levels.forEach(l=>{if(LA2.built(l))return;const a=LA2.start(s.id,l.star);LA2.flow.toSetup(s.id,l.star);R.push([s.id,l.star,a,G.on,LA2.v.view==='setup'&&LA2.v.sid===s.id&&LA2.v.lv===l.star])}));return R});
- T('V11 18 個未完成層級，用程式硬開也進不去',nb.length===18&&nb.every(x=>x[2]===false&&!x[3]&&!x[4]),nb);
+ T('V11 16 個未完成層級，用程式硬開也進不去',nb.length===16&&nb.every(x=>x[2]===false&&!x[3]&&!x[4]),nb);
  /* ---- 教材範圍 ---- */
  const mt=await p.evaluate(async()=>{const sl=t=>new Promise(r=>setTimeout(r,t));UI.pick('quiet');LA2.flow.toLevels('A01');LA2.flow.toSetup('A01',1);const D=MAT.dims(),o={theme:D.theme.filter(x=>x.words).length,level:D.level.filter(x=>x.words).length};
   FL.setRange('pick');FL.setDim('level');FL.selNone('level');await sl(100);o.none=document.querySelector('#fl_go').disabled;const L=D.level.find(x=>x.imgs>5);FL.togCat('level',L.id,true);await sl(100);o.en=!document.querySelector('#fl_go').disabled;o.lv=L.id;FL.setW(10);await sl(100);document.querySelector('#fl_go').click();await sl(900);
@@ -72,7 +72,7 @@ const begin=async(p,sid,k)=>{await reset(p);return p.evaluate(async([sid,k])=>{c
  T('V32 教材範圍沿用原有功能：教師自訂教材分頁、失效分類自動改回並說明、複習入口、分析推薦詞彙',cu.tab&&cu.gone&&cu.can&&(cu.q===0||cu.btn)&&cu.q>0&&cu.la===3&&cu.laQ&&cu.laN===3,cu);
  /* ---- 教師端 ---- */
  await p.evaluate(async()=>{sub='la2';tab(2);await new Promise(r=>setTimeout(r,500))});const tp=await p.evaluate(()=>{const x=document.querySelector('#sp');return{t:x?x.textContent:'',rows:x?x.querySelectorAll('table tr').length-x.querySelectorAll('#la2cl tr').length:0,go:x?x.querySelectorAll('[onclick*="LA2.start"],[onclick*="toSetup"]').length:0}});
- T('V24 教師端狀態表：33 列、區分已設定與可作答、沒有假入口',tp.rows===36&&/12 站、33 個學習層級/.test(tp.t)&&/可以正常作答：15 個/.test(tp.t)&&tp.go===0,tp);await shot(p,'11-教師端狀態表');
+ T('V24 教師端狀態表：33 列、區分已設定與可作答、沒有假入口',tp.rows===36&&/12 站、33 個學習層級/.test(tp.t)&&/可以正常作答：17 個/.test(tp.t)&&tp.go===0,tp);await shot(p,'11-教師端狀態表');
  /* ---- 既有資料 ---- */
  const dt=await p.evaluate(async()=>{const r=await fetch('vocab/vocabulary.json').then(r=>r.json()),ids=new Set(S.cards.map(c=>c.id));return{n:r.length,miss:r.filter(x=>!ids.has(x.id)).length,th:MAT.dims().theme.length,lv:MAT.dims().level.length}});T('V25 1000 詞原始 ID、16 主題、20 Level 都在',dt.n===1000&&dt.miss===0&&dt.th>=16&&dt.lv===20,dt);
  T('V26 沒有頁面錯誤',!p.errs.length,p.errs.slice(0,4));await p.context().close();
