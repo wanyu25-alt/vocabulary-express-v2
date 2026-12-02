@@ -23,8 +23,8 @@ LA2.ACT={
  typePic:(s,l)=>({...P40.cfg(1,l.n),ok:()=>LA2.cnt(c=>c.zy&&c.img,'有圖片和注音的詞彙'),la2f:c=>c.zy&&c.img}),
  typeListen:(s,l)=>({...FL.cTyped('listen',l.n,{p:1,f:0,cap:0}),la2view:'listen',zg:'self',la2f:c=>!!c.zy}),
  typeWord:(s,l)=>({...P40.cfg(4,l.n),la2view:'word',la2f:c=>!!c.zy}),
- name:(s,l)=>{const p=l.p;return{...FL.cSpeak('obj',l.n,{hints:p.hints,auto:p.auto,sw:p.sw}),ok:()=>LA2.cnt(LA2.fName,'有圖片的名詞'),la2f:LA2.fName}},
- pickSay:(s,l)=>{const p=l.p;return{t:l.n,ps:{pkN:p.n,pkDist:p.dist,hints:p.hints,auto:p.auto,sw:p.sw,fade:0},la2f:LA2.fName,ok:()=>LA2.cnt(LA2.fName,'有圖片的名詞'),go:LA2.goPickSay}}};
+ name:(s,l)=>{const p=l.p;return{...FL.cSpeak('obj',l.n,{hints:p.hints,auto:p.auto,sw:p.sw,step:p.step}),ok:()=>LA2.cnt(LA2.fName,'有圖片的名詞'),la2f:LA2.fName}},
+ pickSay:(s,l)=>{const p=l.p;return{t:l.n,ps:{pkN:p.n,pkDist:p.dist,hints:p.hints,auto:p.auto,sw:p.sw,step:p.step,fade:0},la2f:LA2.fName,ok:()=>LA2.cnt(LA2.fName,'有圖片的名詞'),go:LA2.goPickSay}}};
 LA2.fName=c=>!!c.img&&PH.ok(c,'speak','obj');
 LA2.pool=()=>{const b=S.lrn?LRN.words(pool()):pool();return b};
 LA2.cnt=(f,t)=>{const n=new Set(LA2.pool().filter(f).map(c=>c.id)).size;return n?{ok:true,n}:{ok:false,n:0,msg:'目前的教材範圍沒有'+t}};
