@@ -4,7 +4,7 @@
      star 學習層級星（不是獎勵星星）｜n 題型名稱｜d 給學生看的操作說明｜ic 示意圖示
      act 題型元件代號（見 arch/la2-app.js 的 LA2.ACT；null＝還沒有元件）
      p   傳給題型元件的參數｜hint 提示方式｜need 教材需求代號（見 NEED）
-     impl 實作狀態：ready 已有題型直接沿用／adapt 已有題型，本階段修改後接入／modify 已有題型，需要修改（未接入）／new 需要新建
+     impl 實作狀態：ready 已有題型直接沿用／adapt 已有題型，本階段修改後接入／modify 已有題型，需要修改（未接入）／built 本階段新建並接入／new 需要新建
      stage 預定完成的開發階段｜gap 缺少的教材｜spec 尚待確認的教學規格
    學習站停用：enabled:false（程式預設）；教師端另可個別停用，存在 S.set.la2off。 */
 window.LA2_CONFIG={
@@ -14,6 +14,7 @@ window.LA2_CONFIG={
   pickHints:['P1','P2','P4'],  /* 選圖題的提示順序：慢慢想 → 線索 → 指出答案；各層級可用 p.ph 另訂 */
   stepEasy:.4,           /* 自主辨認：前 40% 的題目用一般干擾，之後才用相似的圖 */
   typeRepeat:3000,       /* 注音打字 ★★：安靜多久沒有打字就再念一次（毫秒） */
+  matchOff:[],           /* 語意連連看：不要出現的配對，例如 ['雞蛋','早上']（教師檢查 MATCH-PAIRS-REVIEW.md 後填入） */
   readGap:1200,          /* ★ 引導辨認：念兩次之間停多久（毫秒） */
   confuse:[['桃子','水蜜桃'],['柳丁','橘子','柚子'],['爸爸','叔叔','伯伯','舅舅','姑丈','姨丈'],['媽媽','阿姨','姑姑','舅媽','嬸嬸','伯母'],['爺爺','外公'],['奶奶','外婆'],['哥哥','弟弟','兄弟','兒子'],['姐姐','妹妹','姊妹','女兒'],['青蛙','蟾蜍']],   /* 看圖分不出來、不同時當選項的詞 */
   counts:[5,10,15,20],
@@ -34,8 +35,8 @@ window.LA2_CONFIG={
   {star:2,n:'自主辨認',d:'只靠耳朵聽，從四張同類的圖裡選一張',ic:'🍎🍇🍌',act:'pick',p:{n:4,dist:'same',ph:['R']},hint:'只有「再念一次」（不算提示）',need:['img'],impl:'ready',stage:1,spec:'同類依語言屬性的細分類；不能同時出現的易混淆詞組（params.confuse）待教師補充'},
   {star:3,n:'文字辨認',d:'自己念念看，從三張圖裡選一張',ic:'字🖼️',act:'readPic',p:{n:3,dist:'diff',text:1,read:1,clue:1,ph:['P2']},hint:'題目是國字＋注音，不念出讀音；提示只說類別，不念出詞語',need:['imgZy'],impl:'ready',stage:2}]},
  {id:'A02',mode:'quiet',n:'詞彙連結站',ic:'🔗',d:'把有關係的連在一起',goal:'語意關聯、問句理解',ind:['M1','M8','M5'],legacy:3,enabled:true,levels:[
-  {star:1,n:'語意選擇',d:'聽問題，選出答案',ic:'❓',act:null,p:{},hint:'視覺及語音引導',need:['qa','rel'],impl:'new',stage:3,gap:['qa','rel']},
-  {star:2,n:'語意連連看',d:'把左邊和右邊連起來',ic:'🪢',act:null,p:{},hint:'必要時提示',need:['rel'],impl:'new',stage:3,gap:['rel'],spec:'每題配對數量與錯誤回饋方式'}]},
+  {star:1,n:'語意選擇',d:'聽問題，從三張圖裡選出答案',ic:'❓',act:'qaPick',p:{n:3,dist:'diff',clue:1,autoClue:1,nudge:1,ph:['R','P2','P4']},hint:'念問題並顯示文字；三張不同類；選錯自動說線索；提示：再念一次 → 線索 → 指出答案',need:['qa'],impl:'built',stage:3},
+  {star:2,n:'語意連連看',d:'把常常一起出現的東西連起來',ic:'🪢',act:'match',p:{pairs:3,ph:['P4'],nudge:1},hint:'一題 3 組圖對圖；點圖會念出詞語；點左邊再點右邊；連錯搖一下可以再試；提示：指出一組',need:['rel'],impl:'built',stage:3,spec:'配對資料（常一起出現）是自動整理的，請教師檢查'}]},
  {id:'A03',mode:'quiet',n:'注音打字站',ic:'⌨️',d:'用注音把詞語打出來',goal:'語音、圖像與文字符號的連結及轉換',ind:['M2','M3','M5','M7'],legacy:2,enabled:true,levels:[
   {star:1,n:'看圖打字',d:'看圖、聽詞語，一個音一個音打',ic:'🖼️⌨️',act:'typePic',p:{},hint:'逐音語音引導',need:['imgZy'],impl:'ready',stage:1},
   {star:2,n:'聽音打字',d:'看國字、聽聲音，一個音一個音打',ic:'👂⌨️',act:'typeListen',p:{},hint:'畫面不顯示注音；一次念一個音，3 秒沒打就再念，直到打出來',need:['imgZy'],impl:'adapt',stage:1},
@@ -49,8 +50,8 @@ window.LA2_CONFIG={
   {star:1,n:'引導說詞',d:'先自己想，卡住時會給提示',ic:'🖼️🗣️',act:'name',p:{hints:['P3v','P4v'],auto:'P3',sw:3,step:5},hint:'3 秒沒說出念第一個注音，之後每 5 秒：第 1 個字 → 前 2 個字 → … → 整個詞（重複）',need:['name'],impl:'ready',stage:1,spec:'提示秒數（目前 3 秒、之後每 5 秒，從聲音播完開始算）'},
   {star:2,n:'自主說詞',d:'自己想、自己說',ic:'🗣️',act:'name',p:{hints:['P3v'],auto:'off',sw:15},hint:'卡住時首音（由大人按）',need:['name'],impl:'ready',stage:1,spec:'首音是否自動播放（目前不自動）'}]},
  {id:'B02',mode:'oral',n:'詞彙連結表達站',ic:'🙋',d:'聽問題，說出答案',goal:'問句理解、語意提取與口語表達',ind:['M1','M4','M8','M5'],legacy:3,enabled:true,levels:[
-  {star:1,n:'選擇後表達',d:'先選圖片，再說出答案',ic:'👉🗣️',act:null,p:{},hint:'答案圖片選項',need:['qa'],impl:'new',stage:3,gap:['qa']},
-  {star:2,n:'自主問答',d:'聽問題，自己說答案',ic:'❓🗣️',act:null,p:{},hint:'圖片或部分語音提示',need:['qa'],impl:'modify',stage:3,gap:['qa'],spec:'原有「聽句子說詞」是由描述說出詞彙，和問答題不同，不能直接對應'}]},
+  {star:1,n:'選擇後表達',d:'聽問題，先選圖片，再說出答案',ic:'👉🗣️',act:'pickSay',p:{qa:1,n:3,dist:'diff',clue:1,autoClue:1,nudge:1,ph:['R','P2','P4'],hints:['P3v','P4v'],auto:'P3',sw:3,step:5},hint:'選圖同語意選擇；說的時候：3 秒沒說出念第一個注音，之後每 5 秒多念一個字',need:['qa'],impl:'built',stage:3},
+  {star:2,n:'自主問答',d:'聽問題，自己說出答案',ic:'❓🗣️',act:'qaSay',p:{hints:['P3v'],auto:'off',sw:10,qrep:10},hint:'不看圖片；10 秒沒說出就再念一次問題；大人可以按提示（看圖片 → 首音）',need:['qa'],impl:'adapt',stage:3}]},
  {id:'B03',mode:'oral',n:'短語組合站',ic:'➕',d:'把詞語組合起來說',goal:'語言組合、語意組織及組合彈性',ind:['M4','M8','M9','M5'],legacy:4,enabled:true,levels:[
   {star:1,n:'雙元素組合',d:'兩張圖卡合起來說',ic:'②',act:null,p:{},hint:'個別詞彙及組合示範',need:['phrase'],impl:'modify',stage:4,gap:['phrase']},
   {star:2,n:'三元素組合',d:'三張圖卡合起來說',ic:'③',act:null,p:{},hint:'部分提示',need:['phrase'],impl:'modify',stage:4,gap:['phrase']},

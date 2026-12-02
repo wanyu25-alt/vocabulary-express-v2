@@ -10,8 +10,8 @@ LA2.lv=(s,k)=>s&&s.levels.find(l=>l.star===k);
 LA2.key=(sid,k)=>sid+'.'+k;
 LA2.offList=()=>Array.isArray(S.set.la2off)?S.set.la2off:[];
 LA2.enabled=(s,l)=>s.enabled!==false&&!LA2.offList().includes(s.id)&&(!l||l.enabled!==false&&!LA2.offList().includes(LA2.key(s.id,l.star)));
-LA2.built=l=>!!(l&&l.act&&LA2.ACT[l.act]&&(l.impl==='ready'||l.impl==='adapt'));
-LA2.IMPL={ready:'已有題型，直接沿用',adapt:'已有題型，修改後已接入',modify:'已有題型，需要修改',new:'尚無題型，需要新建'};
+LA2.built=l=>!!(l&&l.act&&LA2.ACT[l.act]&&(l.impl==='ready'||l.impl==='adapt'||l.impl==='built'));
+LA2.IMPL={ready:'已有題型，直接沿用',adapt:'已有題型，修改後已接入',built:'新建題型，已接入',modify:'已有題型，需要修改',new:'尚無題型，需要新建'};
 LA2.stars=k=>'★'.repeat(k);
 
 /* 新版的作答與離開紀錄加上標記，清除舊紀錄時用來辨認 */

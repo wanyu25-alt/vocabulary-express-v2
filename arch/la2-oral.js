@@ -5,10 +5,11 @@
    聲調不同：B01、C01 各星級，學生說的每個音聲母韻母都對、只差聲調，算過關，紀錄為「C 聲調接近」（by:'tone'）。 */
 if(LA2.on){
 const O={};window.LA2O=O;
-O.sec=()=>{try{return +PS().step||0}catch(e){return 0}};
+O.qrep=()=>{try{return +PS().qrep||0}catch(e){return 0}};
+O.sec=()=>{try{return +PS().step||O.qrep()}catch(e){return 0}};
 O.first=()=>{try{return +PS().sw||O.sec()}catch(e){return O.sec()}};
 O.on=()=>{try{return !!(G&&G.on&&S.set.mode==='speak'&&LA2.cur()&&O.sec()>0)}catch(e){return false}};
-O.oral=()=>{try{const r=LA2.cur();return !!(G&&G.on&&S.set.mode==='speak'&&r&&(r.sid==='B01'||r.sid==='C01'))}catch(e){return false}};
+O.oral=()=>{try{const r=LA2.cur();return !!(G&&G.on&&S.set.mode==='speak'&&r&&(r.sid==='B01'||r.sid==='C01'||r.sid==='B02'))}catch(e){return false}};
 O.n=c=>{const h=[...(c.text||'')].filter(x=>/[一-鿿]/.test(x)).length,z=zyToks(c.zy||'').length;return c.zy?Math.min(h,z):0};
 O.busy=()=>!!(SP.speaking||AM.cur||ZQ.busy);
 O.hard=()=>!!(G.paused||document.querySelector('.ov'));
@@ -18,7 +19,7 @@ O.go=sk=>{if(G.sk===sk)SK.tick()};
 /* 計時：等聲音播完，再等 sw（第一次）或 step 秒 */
 O.arm=()=>{const sk=G.sk;if(!sk)return;clearTimeout(sk.t);
  const w=()=>{if(G.sk!==sk||!G.on||G.lock)return;if(O.hard()||O.held(sk,'play',O.busy(),10000)){sk.t=setTimeout(w,200);return}sk.hold={};const L=sk.lad;sk.t=setTimeout(()=>O.go(sk),(L&&L.i===0?O.first():O.sec())*1000)};
- sk.t=setTimeout(w,150)};
+ sk.t=setTimeout(w,O.qrep()&&!(sk.lad&&sk.lad.i)?900:150)};   /* 自主問答：問題在出題後 0.5 秒才開始念，先等它開始 */
 /* 自動提示的計時只由這裡控制：環境聲音、「有聽到你的聲音」、說錯等其他地方要求重新計時，一律不理會（原本教室有聲音就會一直重算，空等很久） */
 {const _a=SK.arm;SK.arm=function(){if(O.on()){if(G.sk&&G.sk.lad)return;return O.arm()}return _a.apply(this,arguments)}}
 {const _s=SK.start;SK.start=function(){const r=_s.apply(this,arguments);try{if(G.sk&&O.on()){G.sk.lad={i:0,ch:[]};O.arm()}}catch(e){console.warn('LA2 oral start',e)}return r}}
@@ -26,6 +27,8 @@ O.play=(items,hint,det,msg)=>{PH.say(items);RE.hint(hint,{src:'auto',...det});G.
 /* 前 k 個字：逐字念；遇到輕聲等沒辦法單獨念準的字，改念整個詞 */
 O.prefix=(c,k)=>{const a=[];for(let i=0;i<k;i++){const it=ZG.charPlan(i,c);if(it.how==='context')return null;a.push(it)}return a};
 O.step=()=>{const sk=G.sk,c=G.cur,L=sk.lad,n=O.n(c);
+ /* 自主問答：沒說出就再念一次問題（不算提示，記在 clzAuto） */
+ if(O.qrep()){L.i++;try{CLZ.play(0);if(RE.cur)RE.cur.clzAuto=(RE.cur.clzAuto||0)+1}catch(e){}SK.msg('再聽一次問題');O.arm();return}
  if(L.i===0){L.i=1;const f=PH.first(c);if(f){if(!sk.used.includes('P3v'))sk.used.push('P3v');O.play([f],'P3_voice',{level:3,audio:f.st,what:f.what},'聽聽看第一個音');return}}
  if(L.i>=1&&L.i<n){const k=L.i,a=O.prefix(c,k);if(a){L.i++;for(let i=0;i<k;i++)if(!L.ch.includes(i))L.ch.push(i);
   O.play(a,'P3_char',{level:3,audio:a.some(x=>x.src==='tts')?'ai':'human',what:k===1?'第 1 個字':'前 '+k+' 個字',n:k,of:n},k===1?'聽聽看第一個字':'聽聽看前 '+k+' 個字');return}}
