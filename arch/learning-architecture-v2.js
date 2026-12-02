@@ -13,6 +13,7 @@ window.LA2_CONFIG={
   rewardPerQuestion:1,   /* 每完成一題的獎勵星星（教師 2026-12-01 決定：一律 1 顆）；與學習層級無關 */
   pickHints:['P1','P2','P4'],  /* 選圖題的提示順序：慢慢想 → 線索 → 指出答案；各層級可用 p.ph 另訂 */
   stepEasy:.4,           /* 自主辨認：前 40% 的題目用一般干擾，之後才用相似的圖 */
+  typeRepeat:3000,       /* 注音打字 ★★：安靜多久沒有打字就再念一次（毫秒） */
   readGap:1200,          /* ★ 引導辨認：念兩次之間停多久（毫秒） */
   confuse:[['桃子','水蜜桃'],['柳丁','橘子','柚子'],['爸爸','叔叔','伯伯','舅舅','姑丈','姨丈'],['媽媽','阿姨','姑姑','舅媽','嬸嬸','伯母'],['爺爺','外公'],['奶奶','外婆'],['哥哥','弟弟','兄弟','兒子'],['姐姐','妹妹','姊妹','女兒'],['青蛙','蟾蜍']],   /* 看圖分不出來、不同時當選項的詞 */
   counts:[5,10,15,20],
@@ -37,7 +38,7 @@ window.LA2_CONFIG={
   {star:2,n:'語意連連看',d:'把左邊和右邊連起來',ic:'🪢',act:null,p:{},hint:'必要時提示',need:['rel'],impl:'new',stage:3,gap:['rel'],spec:'每題配對數量與錯誤回饋方式'}]},
  {id:'A03',mode:'quiet',n:'注音打字站',ic:'⌨️',d:'用注音把詞語打出來',goal:'語音、圖像與文字符號的連結及轉換',ind:['M2','M3','M5','M7'],legacy:2,enabled:true,levels:[
   {star:1,n:'看圖打字',d:'看圖、聽詞語，一個音一個音打',ic:'🖼️⌨️',act:'typePic',p:{},hint:'逐音語音引導',need:['imgZy'],impl:'ready',stage:1},
-  {star:2,n:'聽音打字',d:'聽到什麼，就打什麼',ic:'👂⌨️',act:'typeListen',p:{},hint:'卡住時聽下一個音',need:['zy'],impl:'adapt',stage:1,spec:'部分提示給到哪一層（目前一次聽一個音，不提供完整注音）'},
+  {star:2,n:'聽音打字',d:'看國字、聽聲音，一個音一個音打',ic:'👂⌨️',act:'typeListen',p:{},hint:'畫面不顯示注音；一次念一個音，3 秒沒打就再念，直到打出來',need:['imgZy'],impl:'adapt',stage:1},
   {star:3,n:'看字打字',d:'看國字，打出注音',ic:'字⌨️',act:'typeWord',p:{},hint:'卡住時聽下一個音',need:['zy'],impl:'adapt',stage:1}]},
  {id:'A04',mode:'quiet',n:'語言理解站',ic:'📖',d:'聽句子，選圖片或排順序',goal:'短語理解、語句理解、語言元素辨識及順序組織',ind:['M1','M8','M9','M5'],legacy:5,enabled:true,levels:[
   {star:1,n:'語句辨認',d:'聽句子，選出對的情境',ic:'🖼️🖼️',act:null,p:{},hint:'待定',need:['sent','scene'],impl:'new',stage:4,gap:['sent','scene']},
