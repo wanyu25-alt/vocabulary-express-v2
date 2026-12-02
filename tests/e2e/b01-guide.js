@@ -41,6 +41,8 @@ const plan=p=>p.evaluate(()=>{const c=G.cur,n=LA2O.n(c),a=[PH.first(c).k];for(le
  const zk=r.z.map(x=>x.k).filter((k,i,a)=>!(i===0&&k===r.e[r.e.length-1]&&r.e[0]!==k));
  t('G13 C01 ★：選對圖片後說詞，也照首音 → 一字一字 → 整個詞',on&&r.step===3&&r.sw===3&&r.m==='speak'&&r.e.every((k,i)=>zk[i]===k),r);
  on=await begin(p,'C01',2);r=await p.evaluate(()=>({step:PS().step,sw:PS().sw,auto:PS().auto}));t('G14 C01 ★★ 不變（15 秒、不自動）',!r.step&&r.sw===15&&r.auto==='off',r);
+ on=await begin(p,'B01',1,'玉米濃湯');r=await p.evaluate(async()=>{const sl=t=>new Promise(r=>setTimeout(r,t));const iv=setInterval(()=>{ZQ.busy=true;MIC.lastV=performance.now()},50);await sl(16000);clearInterval(iv);ZQ.busy=false;return{n:__z.length,h:RE.cur.hints.map(x=>x.type)}});
+ t('G17 播放狀態或「正在說話」卡住：10 秒後照常給提示，不會一直停住',r.n>=1&&r.h[0]==='P3_voice',r);
  await p.evaluate(()=>{try{leave();home()}catch(e){}__z.length=0});await p.waitForTimeout(4000);t('G15 離開後不再念',await p.evaluate(()=>!__z.length));
  t('G16 沒有頁面錯誤',!p.errs.length,p.errs.slice(0,3));
  await b.close()}

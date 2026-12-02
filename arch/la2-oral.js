@@ -10,9 +10,11 @@ O.on=()=>{try{return !!(G&&G.on&&S.set.mode==='speak'&&LA2.cur()&&O.sec()>0)}cat
 O.oral=()=>{try{const r=LA2.cur();return !!(G&&G.on&&S.set.mode==='speak'&&r&&(r.sid==='B01'||r.sid==='C01'))}catch(e){return false}};
 O.n=c=>{const h=[...(c.text||'')].filter(x=>/[一-鿿]/.test(x)).length,z=zyToks(c.zy||'').length;return c.zy?Math.min(h,z):0};
 O.busy=()=>!!(G.paused||SP.speaking||AM.cur||ZQ.busy||document.querySelector('.ov'));
+/* 保險：播放或「正在說話」狀態卡住超過 10 秒（例如裝置沒有回報播放結束、環境聲音持續），就照常給下一個提示；暫停與彈出視窗仍會等 */
+O.HOLD=10000;O.held=(sk,why)=>{const now=Date.now();if(!why){sk.hold=0;return false}if(!sk.hold)sk.hold=now;return now-sk.hold<O.HOLD};O.hard=()=>!!(G.paused||document.querySelector('.ov'));
 /* 計時：等聲音播完，再等 step 秒 */
 O.arm=()=>{const sk=G.sk;if(!sk)return;clearTimeout(sk.t);sk.wt=0;
- const w=()=>{const s=G.sk;if(s!==sk||!G.on||G.lock)return;if(O.busy()){sk.t=setTimeout(w,200);return}sk.wt=Date.now();sk.t=setTimeout(()=>{if(G.sk===sk)SK.tick()},O.sec()*1000)};
+ const w=()=>{const s=G.sk;if(s!==sk||!G.on||G.lock)return;if(O.hard()||O.held(sk,O.busy())){sk.t=setTimeout(w,200);return}sk.hold=0;sk.wt=Date.now();sk.t=setTimeout(()=>{if(G.sk===sk)SK.tick()},O.sec()*1000)};
  sk.t=setTimeout(w,150)};
 {const _a=SK.arm;SK.arm=function(){if(O.on())return O.arm();return _a.apply(this,arguments)}}
 {const _s=SK.start;SK.start=function(){const r=_s.apply(this,arguments);try{if(G.sk&&O.on()){G.sk.lad={i:0,ch:[]};O.arm()}}catch(e){console.warn('LA2 oral start',e)}return r}}
@@ -27,9 +29,9 @@ O.step=()=>{const sk=G.sk,c=G.cur,L=sk.lad;const n=O.n(c);
  if(!(sk&&sk.lad&&O.on()))return _t.apply(this,arguments);
  try{if(G.lock||!RE.cur||RE.cur.sk!==sk)return;
   const now=performance.now();let wait=0;
-  if(O.busy())wait=600;else if(MIC.state==='speaking'||now-(MIC.lastV||-1e9)<P28.PAUSE)wait=1000;else if(now<(P28.procUntil||0))wait=800;
+  if(O.hard())wait=600;else if(O.held(sk,O.busy()||MIC.state==='speaking'||now-(MIC.lastV||-1e9)<P28.PAUSE||now<(P28.procUntil||0)))wait=800;
   if(wait){clearTimeout(sk.t);sk.t=setTimeout(()=>{if(G.sk===sk)SK.tick()},wait);return}
-  O.step()}catch(e){console.warn('LA2 oral tick',e)}}}
+  sk.hold=0;O.step()}catch(e){console.warn('LA2 oral tick',e)}}}
 /* 每個字都念過＝跟著說 */
 {const _c=SK.clsHints;SK.clsHints=function(h){const r=_c.apply(this,arguments);try{const sk=G&&G.sk;if(r==='ok_prompted'&&sk&&sk.lad&&G.cur){const n=O.n(G.cur);if(n&&sk.lad.ch.length>=n)return 'ok_imitated'}}catch(e){}return r}}
 /* ---------- 聲調不同也算過關 ---------- */
