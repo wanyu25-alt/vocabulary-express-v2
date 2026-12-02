@@ -1,38 +1,44 @@
-/* 詞彙特快車｜口語 ★ 引導說詞：每 3 秒一步的自動提示＋聲調不同也算過關（教師 2026-12-02 決定）
-   適用：口語練習「詞彙提取站」★（B01）、綜合練習「詞彙選擇表達站」★（C01，選圖後說詞）。關卡參數 step＝秒數。
-   順序：首音 → 第 1 個字 → 第 2 個字 … → 整個詞，之後每 step 秒重複整個詞，直到學生說出來。
-   秒數從聲音播完才開始算；學生正在說話、剛說完或辨識中時不插入（沿用 P28 規則）。
+/* 詞彙特快車｜口語 ★ 引導說詞：自動提示＋聲調不同也算過關（教師 2026-12-02 決定，同日第二次調整）
+   適用：口語練習「詞彙提取站」★（B01）、綜合練習「詞彙整合站」★（C01，選圖後說詞）。關卡參數 sw＝第一次等待秒數、step＝之後每一步秒數。
+   順序：sw 秒（3）沒說出 → 第一個注音；之後每 step 秒（5）：第 1 個字 → 前 2 個字 → 前 3 個字 … → 整個詞，之後每 step 秒重複整個詞。
+   秒數從聲音播完開始算。環境聲音不再延後提示（原本偵測到聲音會一直等，教室裡常空等十幾秒）；只有辨識中最多再等 2 秒。
    聲調不同：B01、C01 各星級，學生說的每個音聲母韻母都對、只差聲調，算過關，紀錄為「C 聲調接近」（by:'tone'）。 */
 if(LA2.on){
 const O={};window.LA2O=O;
 O.sec=()=>{try{return +PS().step||0}catch(e){return 0}};
+O.first=()=>{try{return +PS().sw||O.sec()}catch(e){return O.sec()}};
 O.on=()=>{try{return !!(G&&G.on&&S.set.mode==='speak'&&LA2.cur()&&O.sec()>0)}catch(e){return false}};
 O.oral=()=>{try{const r=LA2.cur();return !!(G&&G.on&&S.set.mode==='speak'&&r&&(r.sid==='B01'||r.sid==='C01'))}catch(e){return false}};
 O.n=c=>{const h=[...(c.text||'')].filter(x=>/[一-鿿]/.test(x)).length,z=zyToks(c.zy||'').length;return c.zy?Math.min(h,z):0};
-O.busy=()=>!!(G.paused||SP.speaking||AM.cur||ZQ.busy||document.querySelector('.ov'));
-/* 保險：播放或「正在說話」狀態卡住超過 10 秒（例如裝置沒有回報播放結束、環境聲音持續），就照常給下一個提示；暫停與彈出視窗仍會等 */
-O.HOLD=10000;O.held=(sk,why)=>{const now=Date.now();if(!why){sk.hold=0;return false}if(!sk.hold)sk.hold=now;return now-sk.hold<O.HOLD};O.hard=()=>!!(G.paused||document.querySelector('.ov'));
-/* 計時：等聲音播完，再等 step 秒 */
-O.arm=()=>{const sk=G.sk;if(!sk)return;clearTimeout(sk.t);sk.wt=0;
- const w=()=>{const s=G.sk;if(s!==sk||!G.on||G.lock)return;if(O.hard()||O.held(sk,O.busy())){sk.t=setTimeout(w,200);return}sk.hold=0;sk.wt=Date.now();sk.t=setTimeout(()=>{if(G.sk===sk)SK.tick()},O.sec()*1000)};
+O.busy=()=>!!(SP.speaking||AM.cur||ZQ.busy);
+O.hard=()=>!!(G.paused||document.querySelector('.ov'));
+/* 保險：播放狀態卡住超過 10 秒（裝置沒有回報播放結束）就照常計時；辨識中最多多等 2 秒 */
+O.held=(sk,k,why,max)=>{const now=Date.now();sk.hold=sk.hold||{};if(!why){sk.hold[k]=0;return false}if(!sk.hold[k])sk.hold[k]=now;return now-sk.hold[k]<max};
+O.go=sk=>{if(G.sk===sk)SK.tick()};
+/* 計時：等聲音播完，再等 sw（第一次）或 step 秒 */
+O.arm=()=>{const sk=G.sk;if(!sk)return;clearTimeout(sk.t);
+ const w=()=>{if(G.sk!==sk||!G.on||G.lock)return;if(O.hard()||O.held(sk,'play',O.busy(),10000)){sk.t=setTimeout(w,200);return}sk.hold={};const L=sk.lad;sk.t=setTimeout(()=>O.go(sk),(L&&L.i===0?O.first():O.sec())*1000)};
  sk.t=setTimeout(w,150)};
-{const _a=SK.arm;SK.arm=function(){if(O.on())return O.arm();return _a.apply(this,arguments)}}
+/* 自動提示的計時只由這裡控制：環境聲音、「有聽到你的聲音」、說錯等其他地方要求重新計時，一律不理會（原本教室有聲音就會一直重算，空等很久） */
+{const _a=SK.arm;SK.arm=function(){if(O.on()){if(G.sk&&G.sk.lad)return;return O.arm()}return _a.apply(this,arguments)}}
 {const _s=SK.start;SK.start=function(){const r=_s.apply(this,arguments);try{if(G.sk&&O.on()){G.sk.lad={i:0,ch:[]};O.arm()}}catch(e){console.warn('LA2 oral start',e)}return r}}
-O.play=(it,hint,det,msg)=>{const sk=G.sk;PH.say([it]);RE.hint(hint,{src:'auto',...det});G.used.voice=true;SK.msg(msg);try{SK.ui()}catch(e){}O.arm();return sk};
-O.step=()=>{const sk=G.sk,c=G.cur,L=sk.lad;const n=O.n(c);
- if(L.i===0){L.i=1;const f=PH.first(c);if(f){if(!sk.used.includes('P3v'))sk.used.push('P3v');O.play(f,'P3_voice',{level:3,audio:f.st,what:f.what},'聽聽看第一個音');return}}
- if(L.i>=1&&L.i<=n){const ci=L.i-1;L.i++;const it=ZG.charPlan(ci,c);if(!L.ch.includes(ci))L.ch.push(ci);
-  O.play(it,'P3_char',{level:3,audio:it.src==='tts'?'ai':'human',what:'第 '+(ci+1)+' 個字',how:it.how,n:ci+1,of:n},n>1?'聽聽看第 '+(ci+1)+' 個字':'聽聽看這個字');return}
+O.play=(items,hint,det,msg)=>{PH.say(items);RE.hint(hint,{src:'auto',...det});G.used.voice=true;SK.msg(msg);try{SK.ui()}catch(e){}O.arm()};
+/* 前 k 個字：逐字念；遇到輕聲等沒辦法單獨念準的字，改念整個詞 */
+O.prefix=(c,k)=>{const a=[];for(let i=0;i<k;i++){const it=ZG.charPlan(i,c);if(it.how==='context')return null;a.push(it)}return a};
+O.step=()=>{const sk=G.sk,c=G.cur,L=sk.lad,n=O.n(c);
+ if(L.i===0){L.i=1;const f=PH.first(c);if(f){if(!sk.used.includes('P3v'))sk.used.push('P3v');O.play([f],'P3_voice',{level:3,audio:f.st,what:f.what},'聽聽看第一個音');return}}
+ if(L.i>=1&&L.i<n){const k=L.i,a=O.prefix(c,k);if(a){L.i++;for(let i=0;i<k;i++)if(!L.ch.includes(i))L.ch.push(i);
+  O.play(a,'P3_char',{level:3,audio:a.some(x=>x.src==='tts')?'ai':'human',what:k===1?'第 1 個字':'前 '+k+' 個字',n:k,of:n},k===1?'聽聽看第一個字':'聽聽看前 '+k+' 個字');return}}
  L.i=n+1;const w=PH.word(c);sk.demo=true;if(!sk.used.includes('P4v'))sk.used.push('P4v');
- O.play(w,'P4_voice',{level:4,audio:w.st,what:'完整詞彙示範（自動重複）'},'跟著說說看')};
+ O.play([w],'P4_voice',{level:4,audio:w.st,what:'完整詞彙示範（自動重複）'},'跟著說說看')};
 {const _t=SK.tick;SK.tick=function(){const sk=G&&G.sk;
  if(!(sk&&sk.lad&&O.on()))return _t.apply(this,arguments);
  try{if(G.lock||!RE.cur||RE.cur.sk!==sk)return;
   const now=performance.now();let wait=0;
-  if(O.hard())wait=600;else if(O.held(sk,O.busy()||MIC.state==='speaking'||now-(MIC.lastV||-1e9)<P28.PAUSE||now<(P28.procUntil||0)))wait=800;
-  if(wait){clearTimeout(sk.t);sk.t=setTimeout(()=>{if(G.sk===sk)SK.tick()},wait);return}
-  sk.hold=0;O.step()}catch(e){console.warn('LA2 oral tick',e)}}}
-/* 每個字都念過＝跟著說 */
+  if(O.hard())wait=600;else if(O.held(sk,'play',O.busy(),10000))wait=300;else if(O.held(sk,'asr',now<(P28.procUntil||0),2000))wait=300;
+  if(wait){clearTimeout(sk.t);sk.t=setTimeout(()=>O.go(sk),wait);return}
+  sk.hold={};O.step()}catch(e){console.warn('LA2 oral tick',e)}}}
+/* 每個字都聽過＝跟著說 */
 {const _c=SK.clsHints;SK.clsHints=function(h){const r=_c.apply(this,arguments);try{const sk=G&&G.sk;if(r==='ok_prompted'&&sk&&sk.lad&&G.cur){const n=O.n(G.cur);if(n&&sk.lad.ch.length>=n)return 'ok_imitated'}}catch(e){}return r}}
 /* ---------- 聲調不同也算過關 ---------- */
 O.base=s=>(s||'').replace(/[ˊˇˋ˙]/g,'');

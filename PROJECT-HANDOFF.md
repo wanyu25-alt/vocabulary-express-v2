@@ -5,14 +5,14 @@
 > **重要教訓**：增量包必須以 GitHub 實際提交為基準（不是舊 ZIP）；交付前比對校驗碼；部署後用 Console `APP.build+' '+APP.id` 確認版本。教師以 GitHub 網頁版「Add file → Upload files」上傳，**只能拖入檔案本身，不能拖整個資料夾**（曾因此產生子資料夾 vocabulary-express-v22_2-patch／v22_3-patch，待刪除）。
 > 新對話請提供：GitHub 目前的實際檔案（或最新完整網站）＋本文件＋DEVELOPMENT-ROADMAP.md。
 
-## 0-Z. 新專案與第 02 階段（最新，v23.0.5）
+## 0-Z. 新專案與第 02 階段（最新，v23.0.6）
 - **升版注意**：`index.html` 載入 `arch/*.js` 的 7 行帶 `?v=版本號`（避免瀏覽器用舊快取），升版時和 `APP.build` 一起改。
 - 儲存庫改為 `vocabulary-express-v2`（獨立專案、沒有舊歷史）。`1124-1-TEST`、`1124-1-TEST-v2` 都不再修改。
 - **資料隔離不可改回**：`vocabExpressV2`、`vocab-express-v2`、`vx2-theme`（測試 W1）。
 - `arch/la2-stage02.js`：第 02 階段，全部是包裝。測試 `tests/e2e/stage02.js`。
 - `arch/la2-pick.js`：詞彙認識站三個層級（`LA2A1`；★★★ 文字辨認的紀錄是 `game:read`）；測試 `tests/e2e/a01.js`、`a01-read.js`。
 - `arch/la2-type.js`：注音打字站 ★★（`LA2T2`，沿用 P40.cfg(3)＋ZG，重播自己計時）；測試 `tests/e2e/a03-listen.js`。
-- `arch/la2-oral.js`：口語 ★ 引導說詞（B01 ★、C01 ★，層級參數 `p.step`）每 3 秒一步：首音 → 一字一字 → 整個詞重複（包裝 SK.arm／start／tick／clsHints，`LA2O`）；B01、C01 只差聲調算過關（包裝 MV.judge，`by:'tone'`，P28 類別 C）；測試 `tests/e2e/b01-guide.js`。
+- `arch/la2-oral.js`：口語 ★ 引導說詞（B01 ★、C01 ★，層級參數 `sw:3, step:5`）：3 秒第一個注音 → 每 5 秒第 1 個字 → 前 2 個字 → … → 整個詞重複（包裝 SK.arm／start／tick／clsHints，`LA2O`；計時只由自己控制，環境聲音不延後）；B01、C01 只差聲調算過關（包裝 MV.judge，`by:'tone'`，P28 類別 C）；測試 `tests/e2e/b01-guide.js`。
 - 沒有帶過來：舊批次報告、`voice-original/`、`backup/`、舊增量包（都在舊專案）。t33、t240 需要 `voice-original/`，跑完整回歸時從舊專案複製到測試副本。
 - 舊題型的回歸：在副本注入 `window.__LA2_OFF=true`、版本字串換回 v22.6.16 後執行。
 

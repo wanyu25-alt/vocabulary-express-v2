@@ -1,4 +1,4 @@
-// 口語 ★ 引導說詞：每 3 秒一步（首音 → 一字一字 → 整個詞重複）＋聲調不同也算過關（教師 2026-12-02 決定）
+// 口語 ★ 引導說詞：3 秒第一個注音，之後每 5 秒（第 1 個字 → 前 2 個字 → … → 整個詞重複）＋聲調不同也算過關（教師 2026-12-02 決定）
 const {chromium,webkit}=require('playwright');const fs=require('fs'),path=require('path');
 const BASE=process.env.BASE||'http://localhost:'+(process.env.E2E_PORT||8124)+'/1124-1-TEST/';let P=0,F=0;const T=(n,c,x)=>{c?P++:F++;console.log(c?'PASS':'FAIL',n,c?'':JSON.stringify(x===undefined?null:x).slice(0,1200))};
 const rd=f=>fs.readFileSync(path.join(__dirname,'lib',f),'utf8'),AS=rd('audio-stub.js')+'\n'+rd('mic-stub.js');
@@ -10,24 +10,24 @@ const begin=(p,sid,k,word)=>p.evaluate(async([sid,k,word])=>{const sl=t=>new Pro
  if(word&&S.set.mode==='speak'){const c=S.cards.find(c=>c.text===word&&c.lib);G.q[G.i]={...c,...(G.q[G.i]._step?{_step:G.q[G.i]._step,_sub:G.q[G.i]._sub,_la2:G.q[G.i]._la2}:{})};window.__t0=Date.now();ask();await sl(300)}
  __z.length=0;return G.on},[sid,k,word]);
 /* 預期的提示順序 */
-const plan=p=>p.evaluate(()=>{const c=G.cur,n=LA2O.n(c),a=[PH.first(c).k];for(let i=0;i<n;i++)a.push(ZG.charPlan(i,c).k);a.push(PH.word(c).k,PH.word(c).k);return{w:c.text,n,a}});
+const plan=p=>p.evaluate(()=>{const c=G.cur,n=LA2O.n(c),a=[PH.first(c).k];for(let k=1;k<n;k++){const x=LA2O.prefix(c,k);if(!x)break;a.push(x.map(i=>i.k).join('+'))}a.push(PH.word(c).k,PH.word(c).k);return{w:c.text,n,a}});
 (async()=>{for(const[nm,eng]of[['chromium',chromium],['webkit',webkit]]){const b=await eng.launch();const p=await open(b);const t=(n,c,x)=>T(`[${nm}] ${n}`,c,x);
  /* ---------- B01 ★ ---------- */
- let on=await begin(p,'B01',1,'蘋果');const ps=await p.evaluate(()=>({sw:PS().sw,step:PS().step,m:S.set.mode,w:G.cur.text}));t('G1 B01 ★：口說模式，等待 3 秒、每 3 秒一步',on&&ps.m==='speak'&&ps.sw===3&&ps.step===3&&ps.w==='蘋果',ps);
- let e=await plan(p);await p.waitForTimeout(3*(e.n+3)*1000+2500);let z=await p.evaluate(()=>__z.map(x=>({d:x.t-__t0,k:x.k})));
- t('G2 順序：首音 → 第 1 字 → 第 2 字 → 整個詞 → 整個詞（重複）',z.length>=e.a.length&&e.a.every((k,i)=>z[i].k===k),{e,z});
+ let on=await begin(p,'B01',1,'蘋果');const ps=await p.evaluate(()=>({sw:PS().sw,step:PS().step,m:S.set.mode,w:G.cur.text}));t('G1 B01 ★：口說模式，先等 3 秒，之後每 5 秒一步',on&&ps.m==='speak'&&ps.sw===3&&ps.step===5&&ps.w==='蘋果',ps);
+ let e=await plan(p);await p.waitForTimeout((3+5*(e.a.length-1))*1000+2500);let z=await p.evaluate(()=>__z.map(x=>({d:x.t-__t0,k:x.k})));
+ t('G2 順序：第一個注音 → 第 1 個字 → … → 整個詞 → 整個詞（重複）',z.length>=e.a.length&&e.a.every((k,i)=>z[i].k===k),{e,z});
  t('G3 第一個提示在 3 秒後才出現（不是馬上）',z[0]&&z[0].d>=2900&&z[0].d<5000,z[0]);
- const gap=z.slice(1).map((x,i)=>x.d-z[i].d);t('G4 每一步間隔：聲音播完後 3 秒（3～6 秒）',gap.length>=3&&gap.every(g=>g>=2900&&g<6500),gap);
+ const gap=z.slice(1).map((x,i)=>x.d-z[i].d);t('G4 之後每一步間隔：聲音播完後 5 秒',gap.length>=2&&gap.every(g=>g>=4900&&g<8500),gap);
  const ui=await p.evaluate(()=>({m:(document.querySelector('#msg')||{}).textContent,adult:!!document.querySelector('#spadult.att'),h:RE.cur.hints.map(h=>h.type)}));
- t('G5 念完每個字以後不停在「需要大人幫忙」，繼續念整個詞；提示都有記錄',/跟著說/.test(ui.m)&&!ui.adult&&ui.h[0]==='P3_voice'&&ui.h.filter(x=>x==='P3_char').length===e.n&&ui.h.includes('P4_voice'),ui);
+ t('G5 念完每個字以後不停在「需要大人幫忙」，繼續念整個詞；提示都有記錄',/跟著說/.test(ui.m)&&!ui.adult&&ui.h[0]==='P3_voice'&&ui.h.filter(x=>x==='P3_char').length===e.a.length-3&&ui.h.includes('P4_voice'),ui);
  /* 說話中不插入 */
- const sp=await p.evaluate(async()=>{const sl=t=>new Promise(r=>setTimeout(r,t));__z.length=0;const iv=setInterval(()=>{MIC.lastV=performance.now()},100);await sl(7000);clearInterval(iv);const a=__z.length;await sl(6500);return{during:a,after:__z.length}});
- t('G6 學生正在說話時不插入提示，說完後才繼續',sp.during===0&&sp.after>=1,sp);
+ const sp=await p.evaluate(async()=>{const sl=t=>new Promise(r=>setTimeout(r,t));__z.length=0;const iv=setInterval(()=>{MIC.lastV=performance.now();MIC.state='speaking'},100);await sl(12000);clearInterval(iv);return{during:__z.length}});
+ t('G6 環境聲音（偵測到聲音但沒有辨識結果）不會延後提示',sp.during>=2,sp);
  let r=await p.evaluate(async()=>{const sl=t=>new Promise(r=>setTimeout(r,t)),n=S.recs.length,s0=S.rw.stars;for(let i=0;i<40&&(ZQ.busy||AM.cur||Date.now()<ASR.skipUntil+100);i++)await sl(100);const dbg={sr:!!__srCur(),zb:ZQ.busy,su:ASR.skipUntil-Date.now()};__say('蘋果');await sl(1200);const x=S.recs[n]||{};return{add:S.rw.stars-s0,cls:x.sp&&x.sp.cls,ind:x.independent,o:x.ext&&x.ext.oral&&x.ext.oral.cls,dbg}});
  t('G7 每個字都念過以後說對：記為跟著說（不算自主），仍拿 1 顆星',r.add===1&&r.cls==='ok_imitated'&&r.ind===false&&r.o==='A',r);
  /* 只念到第 1 個字就說對 */
- on=await begin(p,'B01',1,'玉米濃湯');await p.waitForTimeout(7600);r=await p.evaluate(async()=>{const sl=t=>new Promise(r=>setTimeout(r,t)),n=S.recs.length,h=RE.cur.hints.map(x=>x.type);__say('玉米濃湯');await sl(1200);const x=S.recs[n]||{};return{h,cls:x.sp&&x.sp.cls,ind:x.independent}});
- t('G8 只念到第一個字就說對：記為有提示',r.h.join()==='P3_voice,P3_char'&&r.cls==='ok_prompted'&&r.ind===false,r);
+ on=await begin(p,'B01',1,'玉米濃湯');await p.waitForTimeout(10000);r=await p.evaluate(async()=>{const sl=t=>new Promise(r=>setTimeout(r,t)),n=S.recs.length,h=RE.cur.hints.map(x=>x.type);__say('玉米濃湯');await sl(1200);const x=S.recs[n]||{};return{h,cls:x.sp&&x.sp.cls,ind:x.independent}});
+ t('G8 只聽到第一個注音和第一個字就說對：記為有提示',r.h.join()==='P3_voice,P3_char'&&r.cls==='ok_prompted'&&r.ind===false,r);
  /* 聲調不同 */
  on=await begin(p,'B01',1,'蘋果');r=await p.evaluate(async()=>{const sl=t=>new Promise(r=>setTimeout(r,t)),j=a=>JSON.stringify(MV.judge(a));const o={tone:j(['瓶鍋']),one:j(['蘋']),diff:j(['蘋狗']),same:j(['平果'])};const n=S.recs.length,s0=S.rw.stars;__say('瓶鍋');await sl(1200);const x=S.recs[n]||{};o.add=S.rw.stars-s0;o.oral=x.ext&&x.ext.oral&&[x.ext.oral.cls,x.ext.oral.by];o.ok=x.outcome;return o});
  t('G9 只差聲調（瓶鍋）算過關；只說一個字、差一個音仍是「很接近」；同音照舊',r.tone==='{"by":"tone"}'&&r.one==='{"near":true}'&&r.diff==='{"near":true}'&&r.same==='{"by":"homophone"}',r);
@@ -37,12 +37,16 @@ const plan=p=>p.evaluate(()=>{const c=G.cur,n=LA2O.n(c),a=[PH.first(c).k];for(le
  on=await begin(p,'B01',2,'蘋果');await p.waitForTimeout(6000);r=await p.evaluate(()=>({sw:PS().sw,step:PS().step,n:__z.length,h:RE.cur.hints.length,tone:JSON.stringify(MV.judge(['瓶鍋']))}));
  t('G12 B01 ★★ 維持 15 秒、不自動提示；聲調不同也算過關',on&&r.sw===15&&!r.step&&r.n===0&&r.h===0&&r.tone==='{"by":"tone"}',r);
  /* C01 ★：選圖後說詞 */
- on=await begin(p,'C01',1);r=await p.evaluate(async()=>{const sl=t=>new Promise(r=>setTimeout(r,t));const o={step:PS().step,sw:PS().sw};PICK.choose(G.pk.opts.findIndex(x=>x.correct));for(let i=0;i<60&&S.set.mode!=='speak';i++)await sl(150);o.m=S.set.mode;__z.length=0;window.__t0=Date.now();const c=G.cur,n=LA2O.n(c);o.e=[PH.first(c).k];for(let i=0;i<n;i++)o.e.push(ZG.charPlan(i,c).k);o.e.push(PH.word(c).k);await sl(3*(n+2)*1000+2500);o.z=__z.map(x=>({d:x.t-__t0,k:x.k}));return o});
+ on=await begin(p,'C01',1);r=await p.evaluate(async()=>{const sl=t=>new Promise(r=>setTimeout(r,t));const o={step:PS().step,sw:PS().sw};PICK.choose(G.pk.opts.findIndex(x=>x.correct));for(let i=0;i<60&&S.set.mode!=='speak';i++)await sl(150);o.m=S.set.mode;__z.length=0;window.__t0=Date.now();const c=G.cur,n=LA2O.n(c);o.e=[PH.first(c).k];for(let k=1;k<n;k++){const x=LA2O.prefix(c,k);if(!x)break;o.e.push(x.map(i=>i.k).join('+'))}o.e.push(PH.word(c).k);await sl((3+5*(o.e.length-1))*1000+2500);o.z=__z.map(x=>({d:x.t-__t0,k:x.k}));return o});
  const zk=r.z.map(x=>x.k).filter((k,i,a)=>!(i===0&&k===r.e[r.e.length-1]&&r.e[0]!==k));
- t('G13 C01 ★：選對圖片後說詞，也照首音 → 一字一字 → 整個詞',on&&r.step===3&&r.sw===3&&r.m==='speak'&&r.e.every((k,i)=>zk[i]===k),r);
+ t('G13 C01 ★：選對圖片後說詞，也照第一個注音 → 第 1 個字 → … → 整個詞',on&&r.step===5&&r.sw===3&&r.m==='speak'&&r.e.every((k,i)=>zk[i]===k),r);
  on=await begin(p,'C01',2);r=await p.evaluate(()=>({step:PS().step,sw:PS().sw,auto:PS().auto}));t('G14 C01 ★★ 不變（15 秒、不自動）',!r.step&&r.sw===15&&r.auto==='off',r);
  on=await begin(p,'B01',1,'玉米濃湯');r=await p.evaluate(async()=>{const sl=t=>new Promise(r=>setTimeout(r,t));const iv=setInterval(()=>{ZQ.busy=true;MIC.lastV=performance.now()},50);await sl(16000);clearInterval(iv);ZQ.busy=false;return{n:__z.length,h:RE.cur.hints.map(x=>x.type)}});
  t('G17 播放狀態或「正在說話」卡住：10 秒後照常給提示，不會一直停住',r.n>=1&&r.h[0]==='P3_voice',r);
+ on=await begin(p,'B01',1,'蘋果');r=await p.evaluate(async()=>{const sl=t=>new Promise(r=>setTimeout(r,t)),t0=Date.now();const iv=setInterval(()=>{try{MV.voiceNoAsr();SK.arm()}catch(e){}},700);await sl(9000);clearInterval(iv);return __z.map(x=>x.t-t0)});
+ t('G19 一直有環境聲音（有聲音沒辨識、其他地方要求重新計時）：仍在 3 秒、再 5 秒給提示',r.length>=2&&r[0]<4500&&r[1]-r[0]<6500,r);
+ on=await begin(p,'B01',1,'玉米濃湯');e=await plan(p);await p.waitForTimeout(21000);z=await p.evaluate(()=>__z.map(x=>x.k));
+ t('G18 四個字的詞：ㄩ → 玉 → 玉米 → 玉米濃 → 玉米濃湯（累加）',e.a.length===6&&e.a[2].split('+').length===2&&e.a[3].split('+').length===3&&e.a.slice(0,4).every((k,i)=>z[i]===k),{e,z});
  await p.evaluate(()=>{try{leave();home()}catch(e){}__z.length=0});await p.waitForTimeout(4000);t('G15 離開後不再念',await p.evaluate(()=>!__z.length));
  t('G16 沒有頁面錯誤',!p.errs.length,p.errs.slice(0,3));
  await b.close()}

@@ -46,7 +46,7 @@ window.LA2_CONFIG={
   {star:3,n:'自主排列',d:'聽完句子，自己選圖卡排好',ic:'🧩',act:null,p:{},hint:'必要時提示',need:['sent'],impl:'modify',stage:4,gap:['sent'],spec:'干擾圖卡的數量'}]},
  /* ---------- 口語 ---------- */
  {id:'B01',mode:'oral',n:'詞彙提取站',ic:'💬',d:'看圖片，說出詞語',goal:'自主命名、詞彙提取',ind:['M4','M5','M7'],legacy:2,enabled:true,levels:[
-  {star:1,n:'引導說詞',d:'先自己想，卡住時會給提示',ic:'🖼️🗣️',act:'name',p:{hints:['P3v','P4v'],auto:'P3',sw:3,step:3},hint:'每 3 秒自動提示：首音 → 一個字一個字 → 整個詞（之後每 3 秒重複整個詞）',need:['name'],impl:'ready',stage:1,spec:'提示間隔（目前 3 秒，從聲音播完開始算）'},
+  {star:1,n:'引導說詞',d:'先自己想，卡住時會給提示',ic:'🖼️🗣️',act:'name',p:{hints:['P3v','P4v'],auto:'P3',sw:3,step:5},hint:'3 秒沒說出念第一個注音，之後每 5 秒：第 1 個字 → 前 2 個字 → … → 整個詞（重複）',need:['name'],impl:'ready',stage:1,spec:'提示秒數（目前 3 秒、之後每 5 秒，從聲音播完開始算）'},
   {star:2,n:'自主說詞',d:'自己想、自己說',ic:'🗣️',act:'name',p:{hints:['P3v'],auto:'off',sw:15},hint:'卡住時首音（由大人按）',need:['name'],impl:'ready',stage:1,spec:'首音是否自動播放（目前不自動）'}]},
  {id:'B02',mode:'oral',n:'詞彙連結表達站',ic:'🙋',d:'聽問題，說出答案',goal:'問句理解、語意提取與口語表達',ind:['M1','M4','M8','M5'],legacy:3,enabled:true,levels:[
   {star:1,n:'選擇後表達',d:'先選圖片，再說出答案',ic:'👉🗣️',act:null,p:{},hint:'答案圖片選項',need:['qa'],impl:'new',stage:3,gap:['qa']},
@@ -62,7 +62,7 @@ window.LA2_CONFIG={
   {star:3,n:'自主表達',d:'自己說出句子',ic:'🌟🗣️',act:null,p:{},hint:'必要時提示',need:['struct'],impl:'modify',stage:4,gap:['struct'],spec:'S0–S4 由教師設定或系統推薦的規則'}]},
  /* ---------- 綜合 ---------- */
  {id:'C01',mode:'integ',n:'詞彙整合站',ic:'🎯',d:'先聽詞選圖，再說出來',goal:'詞彙理解與提取的整合、不同表徵間的轉換',ind:['M1','M3','M4','M5'],legacy:1,enabled:true,levels:[
-  {star:1,n:'引導說詞',d:'選圖片，再跟著提示說',ic:'🖼️🗣️',act:'pickSay',p:{n:3,dist:'mix',nudge:1,hints:['P3v','P4v'],auto:'P3',sw:3,step:3},hint:'每 3 秒自動提示：首音 → 一個字一個字 → 整個詞',need:['name'],impl:'adapt',stage:1},
+  {star:1,n:'引導說詞',d:'選圖片，再跟著提示說',ic:'🖼️🗣️',act:'pickSay',p:{n:3,dist:'mix',nudge:1,hints:['P3v','P4v'],auto:'P3',sw:3,step:5},hint:'3 秒沒說出念第一個注音，之後每 5 秒：第 1 個字 → 前 2 個字 → … → 整個詞',need:['name'],impl:'adapt',stage:1},
   {star:2,n:'自主說詞',d:'選圖片，再自己說',ic:'👂🗣️',act:'pickSay',p:{n:3,dist:'mix',hints:['P3v','P4v'],auto:'off',sw:15},hint:'必要時由大人按提示',need:['name'],impl:'adapt',stage:1},
   {star:3,n:'自主辨認與表達',d:'選比較像的圖片，再自己說',ic:'🌟',act:'pickSay',p:{n:3,dist:'near',ph:['P1','P2'],hints:['P3v'],auto:'off',sw:15},hint:'首音（由大人按）',need:['name'],impl:'adapt',stage:1,spec:'何時加入注音輸入（目前不加入）'}]},
  {id:'C02',mode:'integ',n:'語意整合站',ic:'💡',d:'聽問題，選一選、說一說',goal:'語意理解與口語表達的整合',ind:['M1','M4','M8','M5'],legacy:3,enabled:true,levels:[
