@@ -5,7 +5,7 @@
 if(LA2.on){
 const U={};window.LA2UI=U;
 /* ---------- ② 隨機出題：這個層級練得少的詞先出，同樣次數的隨機 ---------- */
-U.cnt=()=>{const L=LA2.cur(),m=new Map();if(!L)return m;for(const r of S.recs||[]){const x=r&&r.ext&&r.ext.la2;if(x&&x.st===L.sid&&x.level===L.lv&&r.cid)m.set(r.cid,(m.get(r.cid)||0)+1)}return m};
+U.cnt=()=>{const L=LA2.cur(),m=new Map();if(!L)return m;for(const r of S.recs||[]){const x=r&&r.ext&&r.ext.la2;const id=r.itemId||r.cid;if(x&&x.st===L.sid&&x.level===L.lv&&id)m.set(id,(m.get(id)||0)+1)}return m};
 /* 先排好順序（練得少的先、同次數隨機），再讓原本的程式「依這個順序」取前幾個 */
 {const _p=SNAP.pick;SNAP.pick=function(cs){try{if(SNAP.on()&&!SNAP.s.ids&&LA2.cur()&&Array.isArray(cs)){const m=U.cnt(),o=S.set.order;
    const sorted=shuffle(cs.slice()).map((c,i)=>({c,i,n:m.get(c.id)||0})).sort((a,b)=>a.n-b.n||a.i-b.i).map(x=>x.c);

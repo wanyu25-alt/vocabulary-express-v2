@@ -15,7 +15,7 @@ const pos=p=>p.evaluate(()=>[...document.querySelectorAll('.la2g:not(.la2l) .la2
  const R=[];for(let i=0;i<4;i++){await begin(p,'A01',1);R.push(await p.evaluate(()=>G.q.map(c=>c.id).join()))}
  t('U4 系統推薦：每一輪的詞不一樣（不是永遠同樣 5 個）',new Set(R).size>=3,R);
  let r=await p.evaluate(async()=>{const sl=t=>new Promise(r=>setTimeout(r,t));const pool=LA2.pool().filter(c=>c.img),done=new Set(pool.slice(0,pool.length-3).map(c=>c.id));
-  const L={sid:'A01',lv:1},keep=S.recs;S.recs=[...pool.filter(c=>done.has(c.id)).map(c=>({cid:c.id,ext:{la2:{st:'A01',level:1}}}))];document.querySelectorAll('.ov').forEach(e=>e.remove());try{G.on=false;FL.end()}catch(e){}UI.navTo(1);await sl(200);FL.mem().range='rec';FL.setW(5);UI.pick('quiet');LA2.flow.toLevels('A01');LA2.flow.toSetup('A01',1);document.querySelector('#fl_go').click();await sl(800);
+  const L={sid:'A01',lv:1},keep=S.recs;S.recs=[...pool.filter(c=>done.has(c.id)).map(c=>({itemId:c.id,ext:{la2:{st:'A01',level:1}}}))];document.querySelectorAll('.ov').forEach(e=>e.remove());try{G.on=false;FL.end()}catch(e){}UI.navTo(1);await sl(200);FL.mem().range='rec';FL.setW(5);UI.pick('quiet');LA2.flow.toLevels('A01');LA2.flow.toSetup('A01',1);document.querySelector('#fl_go').click();await sl(800);
   const ids=G.q.map(c=>c.id),fresh=ids.filter(id=>!done.has(id)).length;S.recs=keep;return{fresh,n:ids.length}});
  t('U5 這個層級還沒練過的詞會先出',r.fresh===3,r);
  /* 上一步 */
