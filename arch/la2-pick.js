@@ -17,7 +17,7 @@ A1.part=(a,b)=>(A1.w(a.id).rel||[]).some(r=>r.id===b.id&&['上位','下位','整
 A1.clash=(a,b)=>a.id===b.id||a.img===b.img||a.text.includes(b.text)||b.text.includes(a.text)||A1.part(a,b)||A1.part(b,a)||A1.hy(a)===b.text||A1.hy(b)===a.text||LA2.C.params.confuse.some(g=>g.includes(a.text)&&g.includes(b.text));
 /* 同類程度：4 同細類、3 資料標為同類、2 同大類、1 同主題、0 不同 */
 A1.near=(a,b)=>{const h=A1.hy(a);return h&&h===A1.hy(b)?4:(A1.w(a.id).rel||[]).some(r=>r.t==='同類'&&r.id===b.id)?3:A1.any(A1.sem(a),A1.sem(b))?2:A1.any(A1.theme(a),A1.theme(b))?1:0};
-A1.pick=(c,n,same)=>{const scope=new Set((LRN.words(pool())||[]).map(x=>x.id)),cand=shuffle(S.cards.filter(x=>x.img&&!x.part&&(scope.has(x.id)||x.lib)&&!A1.clash(c,x))).map(x=>({x,k:A1.near(c,x),s:scope.has(x.id)?1:0}));
+A1.pick=(c,n,same)=>{const scope=new Set((LRN.words(pool())||[]).map(x=>x.id)),cand=shuffle(S.cards.filter(x=>x.img&&!x.part&&!(window.LA2H&&LA2H(x))&&(scope.has(x.id)||x.lib)&&!A1.clash(c,x))).map(x=>({x,k:A1.near(c,x),s:scope.has(x.id)?1:0}));
  cand.sort((a,b)=>same?b.k-a.k||b.s-a.s:a.k-b.k||b.s-a.s);const out=[];
  for(const pass of[1,0]){for(const{x}of cand){if(out.length>=n)break;if(out.includes(x)||out.some(y=>A1.clash(x,y)||(pass&&!same&&A1.near(x,y)>0)))continue;out.push(x)}}
  return out};

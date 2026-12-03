@@ -5,13 +5,14 @@
 > **重要教訓**：增量包必須以 GitHub 實際提交為基準（不是舊 ZIP）；交付前比對校驗碼；部署後用 Console `APP.build+' '+APP.id` 確認版本。教師以 GitHub 網頁版「Add file → Upload files」上傳，**只能拖入檔案本身，不能拖整個資料夾**（曾因此產生子資料夾 vocabulary-express-v22_2-patch／v22_3-patch，待刪除）。
 > 新對話請提供：GitHub 目前的實際檔案（或最新完整網站）＋本文件＋DEVELOPMENT-ROADMAP.md。
 
-## 0-Z. 新專案與第 02 階段（最新，v23.4.1）
+## 0-Z. 新專案與第 02 階段（最新，v23.5.0）
 - **升版注意**：`index.html` 載入 `arch/*.js` 的 7 行帶 `?v=版本號`（避免瀏覽器用舊快取），升版時和 `APP.build` 一起改。
 - 儲存庫改為 `vocabulary-express-v2`（獨立專案、沒有舊歷史）。`1124-1-TEST`、`1124-1-TEST-v2` 都不再修改。
 - **資料隔離不可改回**：`vocabExpressV2`、`vocab-express-v2`、`vx2-theme`（測試 W1）。
 - `arch/la2-stage02.js`：第 02 階段，全部是包裝。測試 `tests/e2e/stage02.js`。
 - `arch/la2-pick.js`：詞彙認識站三個層級（`LA2A1`；★★★ 文字辨認的紀錄是 `game:read`）；測試 `tests/e2e/a01.js`、`a01-read.js`。
 - `arch/la2-type.js`：注音打字站 ★★（`LA2T2`，沿用 P40.cfg(3)＋ZG，重播自己計時）；測試 `tests/e2e/a03-listen.js`。
+- `arch/la2-hide.js`：詞彙管理「隱藏／顯示」（`S.hideCards`、`LA2H`）；包裝 pool()、PICK.build、VP.quickCands、lst()；la2-pick／qa／phrase 直接排除。
 - `arch/la2-mic.js`：「放大聲音再辨識」（包裝 SpeechRecognition.prototype.start，電腦 Chrome 135+ 傳入放大後的 MediaStreamTrack；`S.set.asrBoost`／`asrGain`）。部分提示播放中接收回答在 la2-oral.js（`O.ppStart`、包裝 asrRes）。
 - `arch/la2-ui.js`：站別排列（column 方向）、隨機出題（包裝 SNAP.pick：這個層級練得少的先、同次數隨機）、遊戲中「上一步」（`#la2bk`）。站名編號直接寫在設定檔的 `n`。
 - `arch/la2-phrase.js`：短語組合站（`LA2PH`）。act `phrase`，題目項目帶 `_ph`；包裝 showS（圖卡）、SK.match／MV.judge（短語判定）、SK.give（完整示範）；自動提示由 la2-oral.js 的計時呼叫 `LA2PH.step`。
@@ -239,7 +240,7 @@
 ## 2. 目前版本
 - 程式 build：`v22.6.4`，建置 `20261128-05E`。**版本唯一來源**：index.html 主程式開頭 `const APP={build:'v22.6.4',id:''}`（建置 id 在 P27 設定）（備份清單、教師後臺、完整性檢查、診斷都讀它；升版只改這一處）。
 - 開發方式：分批增量更新；v22.4＝v22.1 完整 ZIP＋第01、02、03批增量包（依序覆蓋）。線上 GitHub Pages 仍為 v22.1（使用者確認，兩批預定一起推送）。
-- 正式教材：V077_merged（1000 詞／16 主題／20 Level）。2026-12-03 補圖後：979 張 WebP（其中 VOC0864_01 已不使用）／967 有圖詞／33 缺圖詞；對照見 `vocab/images-added-2026-12-03.csv`。
+- 正式教材：V077_merged（1000 詞／16 主題／20 Level）。2026-12-03 兩批補圖後：1011 張 WebP（其中 VOC0864_01 已不使用）／999 有圖詞／1 缺圖詞（溜冰 VOC0806）；對照見 `vocab/images-added-2026-12-03.csv`、`-batch2.csv`。
 - v22.1 基準 ZIP SHA-256：`8b5a66a1208b29175279e12ed61da84a8fc516f63efa20d8c24feec2f6bef9ce`；各批檔案校驗見 PATCH-MANIFEST.json。
 
 ## 3. 系統架構

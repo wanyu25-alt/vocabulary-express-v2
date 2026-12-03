@@ -1,19 +1,20 @@
 {
  "version": "V077_merged",
  "words": 1000,
- "withImages": 967,
- "images": 979,
+ "withImages": 999,
+ "images": 1011,
  "categories": 16,
  "pronunciationChanges": 50,
  "pngPreviewCount": 0,
- "missingImageWords": 33,
+ "missingImageWords": 1,
  "sourceVersions": [
   "V073",
   "V074-V077"
  ],
  "imageSizes": {
-  "(512, 512)": 979
+  "(512, 512)": 1011
  },
  "levels": 20,
- "update20261203": "新增 17 張、替換 1 張（等一下 VOC0864 改用 VOC0864_02.webp；舊檔 VOC0864_01.webp 保留但不再使用）"
+ "update20261203": "新增 17 張、替換 1 張（等一下 VOC0864 改用 VOC0864_02.webp；舊檔 VOC0864_01.webp 保留但不再使用）",
+ "update20261203b": "第二批新增 32 張（見 vocab/images-added-2026-12-03-batch2.csv）"
 }

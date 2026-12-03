@@ -33,11 +33,11 @@ QA.again=()=>{const q=G.rid+':'+G.i,same=()=>G.on&&!G.lock&&!G.paused&&QA.on()&&
 const MT={};window.LA2MT=MT;
 MT.on=()=>{try{return !!(G&&G.on&&S.set.mode==='pick'&&QA.lv()==='A02.2')}catch(e){return false}};
 MT.off=()=>new Set((LA2.C.params.matchOff||[]).map(x=>[...x].sort().join('|')));
-MT.card=id=>{const c=byId(id);return c&&c.img&&!c.part?c:null};
+MT.card=id=>{const c=byId(id);return c&&c.img&&!c.part&&!(window.LA2H&&LA2H(c))?c:null};
 MT.relOf=c=>((LM.map.get(c.id)||{}).rel||[]);
 /* 所有「常一起出現」的圖對圖配對（兩個方向合併，教師關閉的配對不出現） */
 MT.all=()=>{if(MT._all)return MT._all;const off=MT.off(),seen=new Set(),out=[];
- for(const c of S.cards){if(!c.img||c.part)continue;for(const r of MT.relOf(c)){if(r.t!=='常一起出現'||!r.id)continue;const d=MT.card(r.id);if(!d||d.id===c.id||d.img===c.img)continue;
+ for(const c of S.cards){if(!c.img||c.part||(window.LA2H&&LA2H(c)))continue;for(const r of MT.relOf(c)){if(r.t!=='常一起出現'||!r.id)continue;const d=MT.card(r.id);if(!d||d.id===c.id||d.img===c.img)continue;
   const k=[c.id,d.id].sort().join('|');if(seen.has(k)||off.has([c.text,d.text].sort().join('|')))continue;seen.add(k);out.push([c,d])}}
  return MT._all=out};
 MT.partners=c=>MT.all().filter(p=>p[0].id===c.id||p[1].id===c.id).map(p=>p[0].id===c.id?p[1]:p[0]);

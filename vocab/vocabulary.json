@@ -164,12 +164,14 @@
   "word": "伯父",
   "zhuyin": "ㄅㄛˊ ㄈㄨˋ",
   "category": "人物",
-  "images": [],
-  "primaryImage": "",
+  "images": [
+   "images/VOC0011_01.webp"
+  ],
+  "primaryImage": "images/VOC0011_01.webp",
   "categoryId": "CAT01",
   "reviewStatus": "pending_teacher_review",
   "pronunciationReview": "preliminary_not_dictionary_verified",
-  "hasImage": false,
+  "hasImage": true,
   "levelId": "LV10",
   "levelRank": 483
  },
@@ -178,12 +180,14 @@
   "word": "伯母",
   "zhuyin": "ㄅㄛˊ ㄇㄨˇ",
   "category": "人物",
-  "images": [],
-  "primaryImage": "",
+  "images": [
+   "images/VOC0012_01.webp"
+  ],
+  "primaryImage": "images/VOC0012_01.webp",
   "categoryId": "CAT01",
   "reviewStatus": "pending_teacher_review",
   "pronunciationReview": "preliminary_not_dictionary_verified",
-  "hasImage": false,
+  "hasImage": true,
   "levelId": "LV10",
   "levelRank": 484
  },
@@ -192,12 +196,14 @@
   "word": "叔叔",
   "zhuyin": "ㄕㄨ ㄕㄨ˙",
   "category": "人物",
-  "images": [],
-  "primaryImage": "",
+  "images": [
+   "images/VOC0013_01.webp"
+  ],
+  "primaryImage": "images/VOC0013_01.webp",
   "categoryId": "CAT01",
   "reviewStatus": "pending_teacher_review",
   "pronunciationReview": "preliminary_not_dictionary_verified",
-  "hasImage": false,
+  "hasImage": true,
   "levelId": "LV07",
   "levelRank": 343
  },
@@ -206,12 +212,14 @@
   "word": "阿姨",
   "zhuyin": "ㄚ ㄧˊ",
   "category": "人物",
-  "images": [],
-  "primaryImage": "",
+  "images": [
+   "images/VOC0014_01.webp"
+  ],
+  "primaryImage": "images/VOC0014_01.webp",
   "categoryId": "CAT01",
   "reviewStatus": "pending_teacher_review",
   "pronunciationReview": "preliminary_not_dictionary_verified",
-  "hasImage": false,
+  "hasImage": true,
   "levelId": "LV07",
   "levelRank": 342
  },
@@ -220,12 +228,14 @@
   "word": "舅舅",
   "zhuyin": "ㄐㄧㄡˋ ㄐㄧㄡ˙",
   "category": "人物",
-  "images": [],
-  "primaryImage": "",
+  "images": [
+   "images/VOC0015_01.webp"
+  ],
+  "primaryImage": "images/VOC0015_01.webp",
   "categoryId": "CAT01",
   "reviewStatus": "pending_teacher_review",
   "pronunciationReview": "preliminary_not_dictionary_verified",
-  "hasImage": false,
+  "hasImage": true,
   "levelId": "LV10",
   "levelRank": 485
  },
@@ -234,12 +244,14 @@
   "word": "舅媽",
   "zhuyin": "ㄐㄧㄡˋ ㄇㄚ",
   "category": "人物",
-  "images": [],
-  "primaryImage": "",
+  "images": [
+   "images/VOC0016_01.webp"
+  ],
+  "primaryImage": "images/VOC0016_01.webp",
   "categoryId": "CAT01",
   "reviewStatus": "pending_teacher_review",
   "pronunciationReview": "preliminary_not_dictionary_verified",
-  "hasImage": false,
+  "hasImage": true,
   "levelId": "LV10",
   "levelRank": 486
  },
@@ -248,12 +260,14 @@
   "word": "姑姑",
   "zhuyin": "ㄍㄨ ㄍㄨ˙",
   "category": "人物",
-  "images": [],
-  "primaryImage": "",
+  "images": [
+   "images/VOC0017_01.webp"
+  ],
+  "primaryImage": "images/VOC0017_01.webp",
   "categoryId": "CAT01",
   "reviewStatus": "pending_teacher_review",
   "pronunciationReview": "preliminary_not_dictionary_verified",
-  "hasImage": false,
+  "hasImage": true,
   "levelId": "LV10",
   "levelRank": 487
  },
@@ -262,12 +276,14 @@
   "word": "表哥",
   "zhuyin": "ㄅㄧㄠˇ ㄍㄜ",
   "category": "人物",
-  "images": [],
-  "primaryImage": "",
+  "images": [
+   "images/VOC0018_01.webp"
+  ],
+  "primaryImage": "images/VOC0018_01.webp",
   "categoryId": "CAT01",
   "reviewStatus": "pending_teacher_review",
   "pronunciationReview": "preliminary_not_dictionary_verified",
-  "hasImage": false,
+  "hasImage": true,
   "levelId": "LV10",
   "levelRank": 479
  },
@@ -276,12 +292,14 @@
   "word": "表姐",
   "zhuyin": "ㄅㄧㄠˇ ㄐㄧㄝˇ",
   "category": "人物",
-  "images": [],
-  "primaryImage": "",
+  "images": [
+   "images/VOC0019_01.webp"
+  ],
+  "primaryImage": "images/VOC0019_01.webp",
   "categoryId": "CAT01",
   "reviewStatus": "pending_teacher_review",
   "pronunciationReview": "preliminary_not_dictionary_verified",
-  "hasImage": false,
+  "hasImage": true,
   "levelId": "LV10",
   "levelRank": 480
  },
@@ -290,12 +308,14 @@
   "word": "堂哥",
   "zhuyin": "ㄊㄤˊ ㄍㄜ",
   "category": "人物",
-  "images": [],
-  "primaryImage": "",
+  "images": [
+   "images/VOC0020_01.webp"
+  ],
+  "primaryImage": "images/VOC0020_01.webp",
   "categoryId": "CAT01",
   "reviewStatus": "pending_teacher_review",
   "pronunciationReview": "preliminary_not_dictionary_verified",
-  "hasImage": false,
+  "hasImage": true,
   "levelId": "LV10",
   "levelRank": 481
  },
@@ -304,12 +324,14 @@
   "word": "堂姐",
   "zhuyin": "ㄊㄤˊ ㄐㄧㄝˇ",
   "category": "人物",
-  "images": [],
-  "primaryImage": "",
+  "images": [
+   "images/VOC0021_01.webp"
+  ],
+  "primaryImage": "images/VOC0021_01.webp",
   "categoryId": "CAT01",
   "reviewStatus": "pending_teacher_review",
   "pronunciationReview": "preliminary_not_dictionary_verified",
-  "hasImage": false,
+  "hasImage": true,
   "levelId": "LV10",
   "levelRank": 482
  },
@@ -334,12 +356,14 @@
   "word": "親戚",
   "zhuyin": "ㄑㄧㄣ ㄑㄧ",
   "category": "人物",
-  "images": [],
-  "primaryImage": "",
+  "images": [
+   "images/VOC0023_01.webp"
+  ],
+  "primaryImage": "images/VOC0023_01.webp",
   "categoryId": "CAT01",
   "reviewStatus": "pending_teacher_review",
   "pronunciationReview": "preliminary_not_dictionary_verified",
-  "hasImage": false,
+  "hasImage": true,
   "levelId": "LV10",
   "levelRank": 478
  },
@@ -412,12 +436,14 @@
   "word": "鄰居",
   "zhuyin": "ㄌㄧㄣˊ ㄐㄩ",
   "category": "人物",
-  "images": [],
-  "primaryImage": "",
+  "images": [
+   "images/VOC0028_01.webp"
+  ],
+  "primaryImage": "images/VOC0028_01.webp",
   "categoryId": "CAT01",
   "reviewStatus": "pending_teacher_review",
   "pronunciationReview": "preliminary_not_dictionary_verified",
-  "hasImage": false,
+  "hasImage": true,
   "levelId": "LV07",
   "levelRank": 335
  },
@@ -426,12 +452,14 @@
   "word": "客人",
   "zhuyin": "ㄎㄜˋ ㄖㄣˊ",
   "category": "人物",
-  "images": [],
-  "primaryImage": "",
+  "images": [
+   "images/VOC0029_01.webp"
+  ],
+  "primaryImage": "images/VOC0029_01.webp",
   "categoryId": "CAT01",
   "reviewStatus": "pending_teacher_review",
   "pronunciationReview": "preliminary_not_dictionary_verified",
-  "hasImage": false,
+  "hasImage": true,
   "levelId": "LV07",
   "levelRank": 334
  },
@@ -440,12 +468,14 @@
   "word": "主人",
   "zhuyin": "ㄓㄨˇ ㄖㄣˊ",
   "category": "人物",
-  "images": [],
-  "primaryImage": "",
+  "images": [
+   "images/VOC0030_01.webp"
+  ],
+  "primaryImage": "images/VOC0030_01.webp",
   "categoryId": "CAT01",
   "reviewStatus": "pending_teacher_review",
   "pronunciationReview": "preliminary_not_dictionary_verified",
-  "hasImage": false,
+  "hasImage": true,
   "levelId": "LV10",
   "levelRank": 489
  },
@@ -550,12 +580,14 @@
   "word": "大人",
   "zhuyin": "ㄉㄚˋ ㄖㄣˊ",
   "category": "人物",
-  "images": [],
-  "primaryImage": "",
+  "images": [
+   "images/VOC0037_01.webp"
+  ],
+  "primaryImage": "images/VOC0037_01.webp",
   "categoryId": "CAT01",
   "reviewStatus": "pending_teacher_review",
   "pronunciationReview": "preliminary_not_dictionary_verified",
-  "hasImage": false,
+  "hasImage": true,
   "levelId": "LV07",
   "levelRank": 336
  },
@@ -564,12 +596,14 @@
   "word": "老人",
   "zhuyin": "ㄌㄠˇ ㄖㄣˊ",
   "category": "人物",
-  "images": [],
-  "primaryImage": "",
+  "images": [
+   "images/VOC0038_01.webp"
+  ],
+  "primaryImage": "images/VOC0038_01.webp",
   "categoryId": "CAT01",
   "reviewStatus": "pending_teacher_review",
   "pronunciationReview": "preliminary_not_dictionary_verified",
-  "hasImage": false,
+  "hasImage": true,
   "levelId": "LV10",
   "levelRank": 474
  },
@@ -578,12 +612,14 @@
   "word": "夫妻",
   "zhuyin": "ㄈㄨ ㄑㄧ",
   "category": "人物",
-  "images": [],
-  "primaryImage": "",
+  "images": [
+   "images/VOC0039_01.webp"
+  ],
+  "primaryImage": "images/VOC0039_01.webp",
   "categoryId": "CAT01",
   "reviewStatus": "pending_teacher_review",
   "pronunciationReview": "preliminary_not_dictionary_verified",
-  "hasImage": false,
+  "hasImage": true,
   "levelId": "LV10",
   "levelRank": 488
  },
@@ -592,12 +628,14 @@
   "word": "兄弟",
   "zhuyin": "ㄒㄩㄥ ㄉㄧˋ",
   "category": "人物",
-  "images": [],
-  "primaryImage": "",
+  "images": [
+   "images/VOC0040_01.webp"
+  ],
+  "primaryImage": "images/VOC0040_01.webp",
   "categoryId": "CAT01",
   "reviewStatus": "pending_teacher_review",
   "pronunciationReview": "preliminary_not_dictionary_verified",
-  "hasImage": false,
+  "hasImage": true,
   "levelId": "LV10",
   "levelRank": 475
  },
@@ -606,12 +644,14 @@
   "word": "姊妹",
   "zhuyin": "ㄐㄧㄝˇ ㄇㄟˋ",
   "category": "人物",
-  "images": [],
-  "primaryImage": "",
+  "images": [
+   "images/VOC0041_01.webp"
+  ],
+  "primaryImage": "images/VOC0041_01.webp",
   "categoryId": "CAT01",
   "reviewStatus": "pending_teacher_review",
   "pronunciationReview": "preliminary_not_dictionary_verified",
-  "hasImage": false,
+  "hasImage": true,
   "levelId": "LV10",
   "levelRank": 476
  },
@@ -620,12 +660,14 @@
   "word": "父母",
   "zhuyin": "ㄈㄨˋ ㄇㄨˇ",
   "category": "人物",
-  "images": [],
-  "primaryImage": "",
+  "images": [
+   "images/VOC0042_01.webp"
+  ],
+  "primaryImage": "images/VOC0042_01.webp",
   "categoryId": "CAT01",
   "reviewStatus": "pending_teacher_review",
   "pronunciationReview": "preliminary_not_dictionary_verified",
-  "hasImage": false,
+  "hasImage": true,
   "levelId": "LV07",
   "levelRank": 344
  },
@@ -634,12 +676,14 @@
   "word": "兒子",
   "zhuyin": "ㄦˊ ㄗ˙",
   "category": "人物",
-  "images": [],
-  "primaryImage": "",
+  "images": [
+   "images/VOC0043_01.webp"
+  ],
+  "primaryImage": "images/VOC0043_01.webp",
   "categoryId": "CAT01",
   "reviewStatus": "pending_teacher_review",
   "pronunciationReview": "preliminary_not_dictionary_verified",
-  "hasImage": false,
+  "hasImage": true,
   "levelId": "LV10",
   "levelRank": 477
  },
@@ -11213,12 +11257,14 @@
   "word": "洗澡",
   "zhuyin": "ㄒㄧˇ ㄗㄠˇ",
   "category": "動作",
-  "images": [],
-  "primaryImage": "",
+  "images": [
+   "images/VOC0703_01.webp"
+  ],
+  "primaryImage": "images/VOC0703_01.webp",
   "categoryId": "CAT13",
   "reviewStatus": "pending_teacher_review",
   "pronunciationReview": "preliminary_not_dictionary_verified",
-  "hasImage": false,
+  "hasImage": true,
   "levelId": "LV03",
   "levelRank": 128
  },
@@ -15561,12 +15607,14 @@
   "word": "安全",
   "zhuyin": "ㄢ ㄑㄩㄢˊ",
   "category": "狀態情緒需求",
-  "images": [],
-  "primaryImage": "",
+  "images": [
+   "images/VOC0975_01.webp"
+  ],
+  "primaryImage": "images/VOC0975_01.webp",
   "categoryId": "CAT16",
   "reviewStatus": "pending_teacher_review",
   "pronunciationReview": "preliminary_not_dictionary_verified",
-  "hasImage": false,
+  "hasImage": true,
   "levelId": "LV07",
   "levelRank": 301
  },
@@ -15575,12 +15623,14 @@
   "word": "停止",
   "zhuyin": "ㄊㄧㄥˊ ㄓˇ",
   "category": "狀態情緒需求",
-  "images": [],
-  "primaryImage": "",
+  "images": [
+   "images/VOC0976_01.webp"
+  ],
+  "primaryImage": "images/VOC0976_01.webp",
   "categoryId": "CAT16",
   "reviewStatus": "pending_teacher_review",
   "pronunciationReview": "preliminary_not_dictionary_verified",
-  "hasImage": false,
+  "hasImage": true,
   "levelId": "LV01",
   "levelRank": 30
  },
@@ -15589,12 +15639,14 @@
   "word": "可以",
   "zhuyin": "ㄎㄜˇ ㄧˇ",
   "category": "狀態情緒需求",
-  "images": [],
-  "primaryImage": "",
+  "images": [
+   "images/VOC0977_01.webp"
+  ],
+  "primaryImage": "images/VOC0977_01.webp",
   "categoryId": "CAT16",
   "reviewStatus": "pending_teacher_review",
   "pronunciationReview": "preliminary_not_dictionary_verified",
-  "hasImage": false,
+  "hasImage": true,
   "levelId": "LV01",
   "levelRank": 4
  },
@@ -15603,12 +15655,14 @@
   "word": "不要",
   "zhuyin": "ㄅㄨˋ ㄧㄠˋ",
   "category": "狀態情緒需求",
-  "images": [],
-  "primaryImage": "",
+  "images": [
+   "images/VOC0978_01.webp"
+  ],
+  "primaryImage": "images/VOC0978_01.webp",
   "categoryId": "CAT16",
   "reviewStatus": "pending_teacher_review",
   "pronunciationReview": "preliminary_not_dictionary_verified",
-  "hasImage": false,
+  "hasImage": true,
   "levelId": "LV01",
   "levelRank": 3
  },
@@ -15617,12 +15671,14 @@
   "word": "謝謝",
   "zhuyin": "ㄒㄧㄝˋ ㄒㄧㄝ˙",
   "category": "狀態情緒需求",
-  "images": [],
-  "primaryImage": "",
+  "images": [
+   "images/VOC0979_01.webp"
+  ],
+  "primaryImage": "images/VOC0979_01.webp",
   "categoryId": "CAT16",
   "reviewStatus": "pending_teacher_review",
   "pronunciationReview": "preliminary_not_dictionary_verified",
-  "hasImage": false,
+  "hasImage": true,
   "levelId": "LV01",
   "levelRank": 15
  },
@@ -15679,12 +15735,14 @@
   "word": "你好",
   "zhuyin": "ㄋㄧˇ ㄏㄠˇ",
   "category": "狀態情緒需求",
-  "images": [],
-  "primaryImage": "",
+  "images": [
+   "images/VOC0983_01.webp"
+  ],
+  "primaryImage": "images/VOC0983_01.webp",
   "categoryId": "CAT16",
   "reviewStatus": "pending_teacher_review",
   "pronunciationReview": "preliminary_not_dictionary_verified",
-  "hasImage": false,
+  "hasImage": true,
   "levelId": "LV01",
   "levelRank": 16
  },
@@ -15693,12 +15751,14 @@
   "word": "再見",
   "zhuyin": "ㄗㄞˋ ㄐㄧㄢˋ",
   "category": "狀態情緒需求",
-  "images": [],
-  "primaryImage": "",
+  "images": [
+   "images/VOC0984_01.webp"
+  ],
+  "primaryImage": "images/VOC0984_01.webp",
   "categoryId": "CAT16",
   "reviewStatus": "pending_teacher_review",
   "pronunciationReview": "preliminary_not_dictionary_verified",
-  "hasImage": false,
+  "hasImage": true,
   "levelId": "LV01",
   "levelRank": 17
  },
@@ -15771,12 +15831,14 @@
   "word": "我",
   "zhuyin": "ㄨㄛˇ",
   "category": "狀態情緒需求",
-  "images": [],
-  "primaryImage": "",
+  "images": [
+   "images/VOC0989_01.webp"
+  ],
+  "primaryImage": "images/VOC0989_01.webp",
   "categoryId": "CAT16",
   "reviewStatus": "pending_teacher_review",
   "pronunciationReview": "preliminary_not_dictionary_verified",
-  "hasImage": false,
+  "hasImage": true,
   "levelId": "LV01",
   "levelRank": 1
  },
@@ -15785,12 +15847,14 @@
   "word": "你",
   "zhuyin": "ㄋㄧˇ",
   "category": "狀態情緒需求",
-  "images": [],
-  "primaryImage": "",
+  "images": [
+   "images/VOC0990_01.webp"
+  ],
+  "primaryImage": "images/VOC0990_01.webp",
   "categoryId": "CAT16",
   "reviewStatus": "pending_teacher_review",
   "pronunciationReview": "preliminary_not_dictionary_verified",
-  "hasImage": false,
+  "hasImage": true,
   "levelId": "LV01",
   "levelRank": 2
  },

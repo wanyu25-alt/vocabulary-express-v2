@@ -3,8 +3,8 @@
   "id": "CAT01",
   "name": "人物",
   "count": 43,
-  "withImages": 21,
-  "imageCount": 21
+  "withImages": 43,
+  "imageCount": 43
  },
  {
   "id": "CAT02",
@@ -87,8 +87,8 @@
   "id": "CAT13",
   "name": "動作",
   "count": 111,
-  "withImages": 109,
-  "imageCount": 109
+  "withImages": 110,
+  "imageCount": 110
  },
  {
   "id": "CAT14",
@@ -108,7 +108,7 @@
   "id": "CAT16",
   "name": "狀態情緒需求",
   "count": 106,
-  "withImages": 97,
-  "imageCount": 97
+  "withImages": 106,
+  "imageCount": 106
  }
 ]

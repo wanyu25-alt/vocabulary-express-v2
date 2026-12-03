@@ -9,7 +9,7 @@ const PHR={};window.LA2PH=PHR;
 PHR.FAM=['爸爸','媽媽','哥哥','姐姐','弟弟','妹妹','爺爺','奶奶'];
 /* 人物＋動作：家人都可以做的日常活動 */
 PHR.DAILY=['吃飯','喝水','睡覺','起床','洗手','刷牙','洗臉','走路','跑步','跳舞','拍手','唱歌','看書','寫字','畫畫','掃地','拖地','洗碗','煮飯','游泳','騎車'];
-PHR.card=t=>{const c=S.cards.find(x=>x.text===t&&x.lib&&x.img&&!x.part);return c||null};
+PHR.card=t=>{const c=S.cards.find(x=>x.text===t&&x.lib&&x.img&&!x.part);return c&&!(window.LA2H&&LA2H(c))?c:null};
 PHR.meta=c=>LM.map.get(c.id)||{};
 PHR.person=c=>!!c&&(c.cats||[]).some(k=>/CAT01$/.test(k));
 PHR.off=()=>new Set(LA2.C.params.phraseOff||[]);
