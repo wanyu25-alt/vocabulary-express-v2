@@ -19,7 +19,7 @@ O.go=sk=>{if(G.sk===sk)SK.tick()};
 /* 計時：等聲音播完，再等 sw（第一次）或 step 秒 */
 O.arm=()=>{const sk=G.sk;if(!sk)return;clearTimeout(sk.t);
  const w=()=>{if(G.sk!==sk||!G.on||G.lock)return;if(O.hard()||O.held(sk,'play',O.busy(),10000)){sk.t=setTimeout(w,200);return}sk.hold={};const L=sk.lad;sk.t=setTimeout(()=>O.go(sk),(L&&L.i===0?O.first():O.sec())*1000)};
- sk.t=setTimeout(w,O.qrep()&&!(sk.lad&&sk.lad.i)?900:150)};   /* 自主問答：問題在出題後 0.5 秒才開始念，先等它開始 */
+ sk.t=setTimeout(w,(O.qrep()||CLZ.is())&&!(sk.lad&&sk.lad.i)?900:150)};   /* 聽問題的題型：問題在出題後 0.5 秒才開始念，先等它開始 */
 /* 自動提示的計時只由這裡控制：環境聲音、「有聽到你的聲音」、說錯等其他地方要求重新計時，一律不理會（原本教室有聲音就會一直重算，空等很久） */
 {const _a=SK.arm;SK.arm=function(){if(O.on()){if(G.sk&&G.sk.lad)return;return O.arm()}return _a.apply(this,arguments)}}
 {const _s=SK.start;SK.start=function(){const r=_s.apply(this,arguments);try{if(G.sk&&O.on()){G.sk.lad={i:0,ch:[]};O.arm()}}catch(e){console.warn('LA2 oral start',e)}return r}}

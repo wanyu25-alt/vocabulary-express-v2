@@ -10,14 +10,20 @@ QA.lv=()=>{const r=LA2.cur();return r?r.sid+'.'+r.lv:''};
 /* 選圖時念問題：A02 ★，或 B02 ★ 的選圖步驟 */
 QA.on=()=>{try{return !!(G&&G.on&&G.cur&&S.set.mode==='pick'&&(QA.lv()==='A02.1'||G.cur._qa))}catch(e){return false}};
 LA2.ACT.qaPick=(s,l)=>({...FL.cPick('word',l.n,{pkN:l.p.n,pkDist:l.p.dist}),la2f:QA.f,ok:()=>LA2.cnt(QA.f,'有問句和圖片的詞語')});
-LA2.ACT.qaSay=(s,l)=>{const p=l.p,f=c=>QA.f(c)&&LA2.fName(c);return{...FL.cSpeak('clz',l.n,{hints:p.hints,auto:p.auto,sw:p.sw,qrep:p.qrep}),la2f:f,ok:()=>LA2.cnt(f,'有問句和圖片的名詞')}};
+LA2.ACT.qaSay=(s,l)=>{const p=l.p,f=c=>QA.f(c)&&LA2.fName(c);return{...FL.cSpeak('clz',l.n,{hints:p.hints,auto:p.auto,sw:p.sw,step:p.step,qrep:p.qrep}),la2f:f,ok:()=>LA2.cnt(f,'有問句和圖片的名詞')}};
 {const _p=LA2.ACT.pickSay;LA2.ACT.pickSay=(s,l)=>{const r=_p(s,l);if(!l.p.qa)return r;const f=c=>QA.f(c)&&LA2.fName(c);return{...r,la2f:f,ok:()=>LA2.cnt(f,'有問句和圖片的名詞'),go:()=>QA.goPickSay(f)}}};
 QA.goPickSay=f=>{const b=LA2.pool().filter(f),sn=SNAP.pick(b),ws=sn?sn.cards:shuffle(b).slice(0,+S.set.n||5);if(!ws.length)return false;
  const items=[];ws.forEach((c,i)=>{items.push({...c,_step:'pick',_sub:'word',_qa:1,_fw:i,_la2:{step:1,of:2}});items.push({...c,_step:'speak',_sub:'obj',_qa:1,_fw:i,_la2:{step:2,of:2,heard:true}})});
  S.set.mix=false;S.set.mode='listen';PH.m0=null;PH.qq={items,flow:true};save();startRound();return true};
 {const _i=PICK.item;PICK.item=function(c){try{if(QA.on()&&c&&!MT.on()){const q=CLZ.q(c);if(q)return{k:'QA:'+c.id,tts:q,src:'tts',st:'ai'}}}catch(e){}return _i.apply(this,arguments)}}
+/* 念完問題 3 秒還沒選：再念一次問題（一次；教師 2026-12-03）。已經選過、按過「聽題目」或提示就不再自動念 */
+QA.again=()=>{const q=G.rid+':'+G.i,same=()=>G.on&&!G.lock&&!G.paused&&QA.on()&&G.rid+':'+G.i===q&&G.pk&&!G.pk.ch.length&&!G.pk.replays&&!G.pk.qa2&&!(RE.cur&&RE.cur.hints.length);let n=0,t=0;
+ const tick=()=>{if(!same()||n++>200)return;if(!ZQ.busy&&!SP.speaking&&!AM.cur){if(!t)t=Date.now();if(Date.now()-t>=(LA2.C.params.qaRepeat||3000)){G.pk.qa2=1;PICK.play(0);return}}else t=0;setTimeout(tick,150)};setTimeout(tick,400)};
+{const _p=PICK.play;PICK.play=function(man){const r=_p.apply(this,arguments);try{if(!man&&QA.on()&&!MT.on()&&G.pk&&!G.pk.qa1){G.pk.qa1=1;QA.again()}}catch(e){}return r}}
 /* 畫面：題目上方顯示問句文字 */
 {const _s=PICK.show;PICK.show=function(){const r=_s.apply(this,arguments);try{if(QA.on()&&!MT.on()){const q=$('#mid .pkq'),t=CLZ.q(G.cur);if(q&&t&&!$('#qaq')){q.insertAdjacentHTML('afterbegin','<div id="qaq">'+esc(t)+'</div>');try{P46.run()}catch(e){}requestAnimationFrame(()=>{try{P46.run()}catch(e){}})}}}catch(e){console.warn('LA2 qa show',e)}return r}}
+/* 詞彙連結表達站 ★（教師 2026-12-03）：聽問題時圖片直接顯示，不用選圖 */
+{const _st=CLZ.st;CLZ.st=function(){const k=CLZ.key(),fresh=!G.clz||G.clz.k!==k,s=_st.apply(this,arguments);try{const l=LA2.curLv();if(fresh&&l&&l.p&&l.p.pic){s.shown=true;s.pic0=1}}catch(e){}return s}}
 /* 自主問答：自動再念問題的次數 */
 {const _c=RE.close;RE.close=function(){const r0=RE.cur,rec=_c.apply(this,arguments);try{if(rec&&r0&&r0.clzAuto&&rec.ext&&rec.ext.clz)rec.ext.clz.autoReplays=r0.clzAuto}catch(e){}return rec}}
 /* 紀錄：問句 */

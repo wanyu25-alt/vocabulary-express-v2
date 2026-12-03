@@ -16,6 +16,7 @@ window.LA2_CONFIG={
   typeRepeat:3000,       /* 注音打字 ★★：安靜多久沒有打字就再念一次（毫秒） */
   phraseOff:[],          /* 短語組合站：不要出現的短語，例如 '黑色木瓜'（教師檢查 PHRASE-REVIEW.md 後填入） */
   matchOff:[],           /* 語意連連看：不要出現的配對，例如 ['雞蛋','早上']（教師檢查 MATCH-PAIRS-REVIEW.md 後填入） */
+  qaRepeat:3000,         /* 語意選擇、選擇後表達：念完問題多久還沒選，就再念一次（一次） */
   readGap:1200,          /* ★ 引導辨認：念兩次之間停多久（毫秒） */
   confuse:[['桃子','水蜜桃'],['柳丁','橘子','柚子'],['爸爸','叔叔','伯伯','舅舅','姑丈','姨丈'],['媽媽','阿姨','姑姑','舅媽','嬸嬸','伯母'],['爺爺','外公'],['奶奶','外婆'],['哥哥','弟弟','兄弟','兒子'],['姐姐','妹妹','姊妹','女兒'],['青蛙','蟾蜍']],   /* 看圖分不出來、不同時當選項的詞 */
   counts:[5,10,15,20],
@@ -31,51 +32,51 @@ window.LA2_CONFIG={
   {id:'integ',n:'綜合練習',ic:'🧩',mic:true,goal:'整合語言理解與表達能力，促進不同語言能力之間的連結及類化。',d:'先聽懂，再說出來'}],
  stations:[
  /* ---------- 聽讀 ---------- */
- {id:'A01',mode:'quiet',n:'詞彙認識站',ic:'👂',d:'聽詞語或讀文字，找到對的圖片',goal:'聽覺詞彙辨認、語意理解、文字認讀',ind:['M1','M3','M5','M7'],legacy:1,enabled:true,levels:[
+ {id:'A01',mode:'quiet',n:'1｜詞彙認識站',ic:'👂',d:'聽詞語或讀文字，找到對的圖片',goal:'聽覺詞彙辨認、語意理解、文字認讀',ind:['M1','M3','M5','M7'],legacy:1,enabled:true,levels:[
   {star:1,n:'引導辨認',d:'看字、聽詞語，從三張圖裡選一張',ic:'🖼️',act:'pick',p:{n:3,dist:'diff',text:1,twice:1,clue:1,autoClue:1,nudge:1,ph:['R','P2','P4']},hint:'顯示國字、念兩次；選錯自動說線索；提示：再念一次 → 線索 → 指出答案',need:['img'],impl:'ready',stage:1},
   {star:2,n:'自主辨認',d:'只靠耳朵聽，從四張同類的圖裡選一張',ic:'🍎🍇🍌',act:'pick',p:{n:4,dist:'same',ph:['R']},hint:'只有「再念一次」（不算提示）',need:['img'],impl:'ready',stage:1,spec:'同類依語言屬性的細分類；不能同時出現的易混淆詞組（params.confuse）待教師補充'},
   {star:3,n:'文字辨認',d:'自己念念看，從三張圖裡選一張',ic:'字🖼️',act:'readPic',p:{n:3,dist:'diff',text:1,read:1,clue:1,ph:['P2']},hint:'題目是國字＋注音，不念出讀音；提示只說類別，不念出詞語',need:['imgZy'],impl:'ready',stage:2}]},
- {id:'A02',mode:'quiet',n:'詞彙連結站',ic:'🔗',d:'把有關係的連在一起',goal:'語意關聯、問句理解',ind:['M1','M8','M5'],legacy:3,enabled:true,levels:[
-  {star:1,n:'語意選擇',d:'聽問題，從三張圖裡選出答案',ic:'❓',act:'qaPick',p:{n:3,dist:'diff',clue:1,autoClue:1,nudge:1,ph:['R','P2','P4']},hint:'念問題並顯示文字；三張不同類；選錯自動說線索；提示：再念一次 → 線索 → 指出答案',need:['qa'],impl:'built',stage:3},
-  {star:2,n:'語意連連看',d:'把常常一起出現的東西連起來',ic:'🪢',act:'match',p:{pairs:3,ph:['P4'],nudge:1},hint:'一題 3 組圖對圖；點圖會念出詞語；點左邊再點右邊；連錯搖一下可以再試；提示：指出一組',need:['rel'],impl:'built',stage:3,spec:'配對資料（常一起出現）是自動整理的，請教師檢查'}]},
- {id:'A03',mode:'quiet',n:'注音打字站',ic:'⌨️',d:'用注音把詞語打出來',goal:'語音、圖像與文字符號的連結及轉換',ind:['M2','M3','M5','M7'],legacy:2,enabled:true,levels:[
+ {id:'A03',mode:'quiet',n:'2｜注音打字站',ic:'⌨️',d:'用注音把詞語打出來',goal:'語音、圖像與文字符號的連結及轉換',ind:['M2','M3','M5','M7'],legacy:2,enabled:true,levels:[
   {star:1,n:'看圖打字',d:'看圖、聽詞語，一個音一個音打',ic:'🖼️⌨️',act:'typePic',p:{},hint:'逐音語音引導',need:['imgZy'],impl:'ready',stage:1},
   {star:2,n:'聽音打字',d:'看國字、聽聲音，一個音一個音打',ic:'👂⌨️',act:'typeListen',p:{},hint:'畫面不顯示注音；一次念一個音，3 秒沒打就再念，直到打出來',need:['imgZy'],impl:'adapt',stage:1},
   {star:3,n:'看字打字',d:'看國字，打出注音',ic:'字⌨️',act:'typeWord',p:{},hint:'卡住時聽下一個音',need:['zy'],impl:'adapt',stage:1}]},
- {id:'A04',mode:'quiet',n:'語言理解站',ic:'📖',d:'聽句子，選圖片或排順序',goal:'短語理解、語句理解、語言元素辨識及順序組織',ind:['M1','M8','M9','M5'],legacy:5,enabled:true,levels:[
+ {id:'A02',mode:'quiet',n:'3｜詞彙連結站',ic:'🔗',d:'把有關係的連在一起',goal:'語意關聯、問句理解',ind:['M1','M8','M5'],legacy:3,enabled:true,levels:[
+  {star:1,n:'語意選擇',d:'聽問題，從三張圖裡選出答案',ic:'❓',act:'qaPick',p:{n:3,dist:'diff',clue:1,autoClue:1,nudge:1,ph:['R','P2','P4']},hint:'念問題並顯示文字；三張不同類；選錯自動說線索；提示：再念一次 → 線索 → 指出答案',need:['qa'],impl:'built',stage:3},
+  {star:2,n:'語意連連看',d:'把常常一起出現的東西連起來',ic:'🪢',act:'match',p:{pairs:3,ph:['P4'],nudge:1},hint:'一題 3 組圖對圖；點圖會念出詞語；點左邊再點右邊；連錯搖一下可以再試；提示：指出一組',need:['rel'],impl:'built',stage:3,spec:'配對資料（常一起出現）是自動整理的，請教師檢查'}]},
+ {id:'A04',mode:'quiet',n:'4｜語言理解站',ic:'📖',d:'聽句子，選圖片或排順序',goal:'短語理解、語句理解、語言元素辨識及順序組織',ind:['M1','M8','M9','M5'],legacy:5,enabled:true,levels:[
   {star:1,n:'語句辨認',d:'聽句子，選出對的情境',ic:'🖼️🖼️',act:null,p:{},hint:'待定',need:['sent','scene'],impl:'new',stage:4,gap:['sent','scene']},
   {star:2,n:'分段排列',d:'一段一段聽，把圖卡排好',ic:'🔢',act:null,p:{},hint:'圖卡引導',need:['sent'],impl:'modify',stage:4,gap:['sent']},
   {star:3,n:'自主排列',d:'聽完句子，自己選圖卡排好',ic:'🧩',act:null,p:{},hint:'必要時提示',need:['sent'],impl:'modify',stage:4,gap:['sent'],spec:'干擾圖卡的數量'}]},
  /* ---------- 口語 ---------- */
- {id:'B01',mode:'oral',n:'詞彙提取站',ic:'💬',d:'看圖片，說出詞語',goal:'自主命名、詞彙提取',ind:['M4','M5','M7'],legacy:2,enabled:true,levels:[
+ {id:'B01',mode:'oral',n:'1｜詞彙提取站',ic:'💬',d:'看圖片，說出詞語',goal:'自主命名、詞彙提取',ind:['M4','M5','M7'],legacy:2,enabled:true,levels:[
   {star:1,n:'引導說詞',d:'先自己想，卡住時會給提示',ic:'🖼️🗣️',act:'name',p:{hints:['P3v','P4v'],auto:'P3',sw:3,step:5},hint:'3 秒沒說出念第一個注音，之後每 5 秒：第 1 個字 → 前 2 個字 → … → 整個詞（重複）',need:['name'],impl:'ready',stage:1,spec:'提示秒數（目前 3 秒、之後每 5 秒，從聲音播完開始算）'},
   {star:2,n:'自主說詞',d:'自己想、自己說',ic:'🗣️',act:'name',p:{hints:['P3v'],auto:'off',sw:15},hint:'卡住時首音（由大人按）',need:['name'],impl:'ready',stage:1,spec:'首音是否自動播放（目前不自動）'}]},
- {id:'B02',mode:'oral',n:'詞彙連結表達站',ic:'🙋',d:'聽問題，說出答案',goal:'問句理解、語意提取與口語表達',ind:['M1','M4','M8','M5'],legacy:3,enabled:true,levels:[
-  {star:1,n:'選擇後表達',d:'聽問題，先選圖片，再說出答案',ic:'👉🗣️',act:'pickSay',p:{qa:1,n:3,dist:'diff',clue:1,autoClue:1,nudge:1,ph:['R','P2','P4'],hints:['P3v','P4v'],auto:'P3',sw:3,step:5},hint:'選圖同語意選擇；說的時候：3 秒沒說出念第一個注音，之後每 5 秒多念一個字',need:['qa'],impl:'built',stage:3},
-  {star:2,n:'自主問答',d:'聽問題，自己說出答案',ic:'❓🗣️',act:'qaSay',p:{hints:['P3v'],auto:'off',sw:10,qrep:10},hint:'不看圖片；10 秒沒說出就再念一次問題；大人可以按提示（看圖片 → 首音）',need:['qa'],impl:'adapt',stage:3}]},
- {id:'B03',mode:'oral',n:'短語組合站',ic:'➕',d:'把詞語組合起來說',goal:'語言組合、語意組織及組合彈性',ind:['M4','M8','M9','M5'],legacy:4,enabled:true,levels:[
+ {id:'B02',mode:'oral',n:'2｜詞彙連結表達站',ic:'🙋',d:'聽問題，說出答案',goal:'問句理解、語意提取與口語表達',ind:['M1','M4','M8','M5'],legacy:3,enabled:true,levels:[
+  {star:1,n:'看圖回答',d:'聽問題，看圖片，說出答案',ic:'🖼️🗣️',act:'qaSay',p:{pic:1,hints:['P3v','P4v'],auto:'P3',sw:3,step:5},hint:'圖片直接顯示（不用選）；3 秒沒說出念第一個注音，之後每 5 秒多念一個字',need:['qa'],impl:'adapt',stage:3},
+  {star:2,n:'選擇後表達',d:'聽問題，先選圖片，再說出答案',ic:'👉🗣️',act:'pickSay',p:{qa:1,n:3,dist:'diff',clue:1,autoClue:1,nudge:1,ph:['R','P2','P4'],hints:['P3v','P4v'],auto:'P3',sw:3,step:5},hint:'選圖同語意選擇；說的時候：3 秒沒說出念第一個注音，之後每 5 秒多念一個字',need:['qa'],impl:'built',stage:3}]},
+ {id:'B03',mode:'oral',n:'3｜短語組合站',ic:'➕',d:'把詞語組合起來說',goal:'語言組合、語意組織及組合彈性',ind:['M4','M8','M9','M5'],legacy:4,enabled:true,levels:[
   {star:1,n:'雙元素組合',d:'兩張圖卡合起來說',ic:'②',act:'phrase',p:{kinds:['vo','pa','co'],hints:['P4v'],auto:'P3',sw:3,step:5},hint:'動作＋物品、人物＋動作、顏色＋物品；點圖卡聽詞語；3 秒念每張圖卡，之後每 5 秒念整個短語',need:['phrase'],impl:'built',stage:4},
   {star:2,n:'三元素組合',d:'三張圖卡合起來說',ic:'③',act:'phrase',p:{kinds:['pvo'],part:2,hints:['P4v'],auto:'P3',sw:10,step:10},hint:'人物＋動作＋物品；點圖卡聽詞語；10 秒念第一張圖卡，再 10 秒念前兩張，之後由大人幫忙',need:['phrase'],impl:'built',stage:4},
   {star:3,n:'情境短語表達',d:'看情境圖，自己說短語',ic:'🏞️🗣️',act:null,p:{},hint:'必要時提示',need:['phrase','phraseScene'],impl:'modify',stage:4,gap:['phrase','phraseScene']}]},
- {id:'B04',mode:'oral',n:'語句表達站',ic:'📝',d:'說出完整的句子',goal:'語句建構、語言完整度及語句擴展',ind:['M4','M8','M9','M5'],legacy:5,enabled:true,
+ {id:'B04',mode:'oral',n:'4｜語句表達站',ic:'📝',d:'說出完整的句子',goal:'語句建構、語言完整度及語句擴展',ind:['M4','M8','M9','M5'],legacy:5,enabled:true,
   structures:[{id:'S0',n:'語句補充',ex:'妹妹吃＿＿。'},{id:'S1',n:'基本簡單句',ex:'妹妹吃蘋果。'},{id:'S2',n:'修飾語',ex:'妹妹吃紅色的蘋果。'},{id:'S3',n:'時間與地點',ex:'妹妹早上在家吃蘋果。'},{id:'S4',n:'因果複句',ex:'因為妹妹肚子餓，所以她吃蘋果。'}],levels:[
   {star:1,n:'引導表達',d:'跟著句子和圖卡說',ic:'🧭🗣️',act:null,p:{},hint:'語句框架、分段圖卡、語音引導',need:['struct'],impl:'new',stage:4,gap:['struct']},
   {star:2,n:'線索表達',d:'看線索，自己說句子',ic:'🔎🗣️',act:null,p:{},hint:'關鍵圖卡或部分語句',need:['struct'],impl:'modify',stage:4,gap:['struct']},
   {star:3,n:'自主表達',d:'自己說出句子',ic:'🌟🗣️',act:null,p:{},hint:'必要時提示',need:['struct'],impl:'modify',stage:4,gap:['struct'],spec:'S0–S4 由教師設定或系統推薦的規則'}]},
  /* ---------- 綜合 ---------- */
- {id:'C01',mode:'integ',n:'詞彙整合站',ic:'🎯',d:'先聽詞選圖，再說出來',goal:'詞彙理解與提取的整合、不同表徵間的轉換',ind:['M1','M3','M4','M5'],legacy:1,enabled:true,levels:[
+ {id:'C01',mode:'integ',n:'1｜詞彙整合站',ic:'🎯',d:'先聽詞選圖，再說出來',goal:'詞彙理解與提取的整合、不同表徵間的轉換',ind:['M1','M3','M4','M5'],legacy:1,enabled:true,levels:[
   {star:1,n:'引導說詞',d:'選圖片，再跟著提示說',ic:'🖼️🗣️',act:'pickSay',p:{n:3,dist:'mix',nudge:1,hints:['P3v','P4v'],auto:'P3',sw:3,step:5},hint:'3 秒沒說出念第一個注音，之後每 5 秒：第 1 個字 → 前 2 個字 → … → 整個詞',need:['name'],impl:'adapt',stage:1},
   {star:2,n:'自主說詞',d:'選圖片，再自己說',ic:'👂🗣️',act:'pickSay',p:{n:3,dist:'mix',hints:['P3v','P4v'],auto:'off',sw:15},hint:'必要時由大人按提示',need:['name'],impl:'adapt',stage:1},
   {star:3,n:'自主辨認與表達',d:'選比較像的圖片，再自己說',ic:'🌟',act:'pickSay',p:{n:3,dist:'near',ph:['P1','P2'],hints:['P3v'],auto:'off',sw:15},hint:'首音（由大人按）',need:['name'],impl:'adapt',stage:1,spec:'何時加入注音輸入（目前不加入）'}]},
- {id:'C02',mode:'integ',n:'語意整合站',ic:'💡',d:'聽問題，選一選、說一說',goal:'語意理解與口語表達的整合',ind:['M1','M4','M8','M5'],legacy:3,enabled:true,levels:[
+ {id:'C02',mode:'integ',n:'2｜語意整合站',ic:'💡',d:'聽問題，選一選、說一說',goal:'語意理解與口語表達的整合',ind:['M1','M4','M8','M5'],legacy:3,enabled:true,levels:[
   {star:1,n:'引導問答',d:'聽問題、選圖片，再跟著說',ic:'❓🖼️',act:null,p:{},hint:'引導口語回答',need:['qa'],impl:'new',stage:5,gap:['qa']},
   {star:2,n:'自選自答',d:'自己選答案，再自己說',ic:'👉🗣️',act:null,p:{},hint:'必要時提示',need:['qa'],impl:'new',stage:5,gap:['qa']},
   {star:3,n:'先說再選',d:'先說答案，再選圖片確認',ic:'🗣️👉',act:null,p:{},hint:'必要時提示',need:['qa'],impl:'new',stage:5,gap:['qa']}]},
- {id:'C03',mode:'integ',n:'語言組織站',ic:'🧩',d:'排圖卡，再說出來',goal:'語言元素的排列、組織及表達',ind:['M4','M8','M9','M5'],legacy:4,enabled:true,levels:[
+ {id:'C03',mode:'integ',n:'3｜語言組織站',ic:'🧩',d:'排圖卡，再說出來',goal:'語言元素的排列、組織及表達',ind:['M4','M8','M9','M5'],legacy:4,enabled:true,levels:[
   {star:1,n:'引導排列與表達',d:'照順序排圖卡，再說出來',ic:'🔢🗣️',act:null,p:{},hint:'排列順序及語音引導',need:['phrase','sent'],impl:'modify',stage:5,gap:['phrase','sent']},
   {star:2,n:'自主排列與表達',d:'自己排圖卡，再說出來',ic:'🧩🗣️',act:null,p:{},hint:'提供必要圖卡',need:['phrase','sent'],impl:'modify',stage:5,gap:['phrase','sent']},
   {star:3,n:'情境組織與表達',d:'看情境，自己選、排、說',ic:'🏞️🧩',act:null,p:{},hint:'必要時提示',need:['sent','scene'],impl:'new',stage:5,gap:['sent','scene']}]},
- {id:'C04',mode:'integ',n:'語言類化站',ic:'🌈',d:'換一張圖片，也認得、說得出',goal:'詞彙概念的遷移、語言運用的彈性',ind:['M6','M4','M9','M5'],legacy:6,enabled:true,levels:[
+ {id:'C04',mode:'integ',n:'4｜語言類化站',ic:'🌈',d:'換一張圖片，也認得、說得出',goal:'詞彙概念的遷移、語言運用的彈性',ind:['M6','M4','M9','M5'],legacy:6,enabled:true,levels:[
   {star:1,n:'引導類化',d:'看原來的圖，再認新的圖',ic:'⚓',act:null,p:{},hint:'定錨圖片及語音提示',need:['gen'],impl:'modify',stage:5,gap:['gen']},
   {star:2,n:'線索類化',d:'認新的圖，自己說',ic:'🔎',act:null,p:{},hint:'必要時提示',need:['gen'],impl:'modify',stage:5,gap:['gen']},
   {star:3,n:'自主類化',d:'沒看過的圖，也說得出來',ic:'🌈',act:null,p:{},hint:'不主動提示',need:['gen'],impl:'modify',stage:5,gap:['gen'],spec:'「未曾練習過」的判定方式'}]}]
