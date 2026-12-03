@@ -44,7 +44,7 @@ PHR.tap=i=>{if(!PHR.on()||G.lock||!RE.cur)return;const c=PHR.cards()[i];if(!c)re
 /* ---------- 自動提示（由 la2-oral.js 的計時呼叫） ---------- */
 PHR.step=sk=>{const L=sk.lad,cs=PHR.cards(),l=LA2.curLv(),max=l&&l.p.part;
  if(max){/* ★★：一次多念一張圖卡，最多 max 張，之後等大人 */
-  if(L.i<max){const k=++L.i;LA2O.play(cs.slice(0,k).map(c=>PH.word(c)),'P3_card',{level:3,what:k===1?'第一張圖卡':'前 '+k+' 張圖卡'},k===1?'聽聽看第一張圖卡':'聽聽看前 '+k+' 張圖卡');return}
+  if(L.i<max){const k=++L.i;LA2O.play(cs.slice(0,k).map(c=>PH.word(c)),'P3_card',{level:3,what:k===1?'第一張圖卡':'前 '+k+' 張圖卡',partial:1},k===1?'聽聽看第一張圖卡':'聽聽看前 '+k+' 張圖卡');return}
   SK.msg('需要大人幫忙嗎？可以按提示或確認按鈕');const a=$('#spadult');if(a)a.classList.add('att');return}
  /* ★：先念每一張圖卡，之後念整個短語（重複） */
  if(L.i===0){L.i=1;LA2O.play(cs.map(c=>PH.word(c)),'P3_card',{level:3,what:'每一張圖卡的詞語'},'聽聽看每一張圖卡');return}

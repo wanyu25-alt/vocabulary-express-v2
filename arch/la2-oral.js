@@ -23,17 +23,26 @@ O.arm=()=>{const sk=G.sk;if(!sk)return;clearTimeout(sk.t);
 /* 自動提示的計時只由這裡控制：環境聲音、「有聽到你的聲音」、說錯等其他地方要求重新計時，一律不理會（原本教室有聲音就會一直重算，空等很久） */
 {const _a=SK.arm;SK.arm=function(){if(O.on()){if(G.sk&&G.sk.lad)return;return O.arm()}return _a.apply(this,arguments)}}
 {const _s=SK.start;SK.start=function(){const r=_s.apply(this,arguments);try{if(G.sk&&O.on()){G.sk.lad={i:0,ch:[]};O.arm()}}catch(e){console.warn('LA2 oral start',e)}return r}}
-O.play=(items,hint,det,msg)=>{PH.say(items);RE.hint(hint,{src:'auto',...det});G.used.voice=true;SK.msg(msg);try{SK.ui()}catch(e){}O.arm()};
+/* 只念一部分答案的提示（首音、前幾個字、問題）：播放中與剛播完也接收學生的回答（教師 2026-12-03：小聲的學生常在提示時回答，原本會被丟掉）。
+   念出完整答案的提示（整個詞、整個短語）維持原本的保護：播放中不收，避免把喇叭的聲音當成學生說的。 */
+O.pp=null;
+O.ppStart=()=>{const pp=O.pp={base:typeof ASR!=='undefined'?ASR.base:0};const w=()=>{if(O.pp!==pp)return;if(ZQ.busy||SP.speaking||AM.cur){setTimeout(w,100);return}
+ try{ASR.base=Math.min(ASR.base,pp.base);ASR.skipUntil=0;MIC.deafUntil=0;MV.quietUntil=0}catch(e){}O.pp=null};setTimeout(w,150)};
+{const _r=asrRes;asrRes=function(e){const pp=O.pp;try{if(pp&&G.on&&!G.lock&&!G.paused&&S.set.mode==='speak'&&G.cur&&RE.cur){
+   let hit=null;for(let i=Math.max(e.resultIndex||0,0);i<e.results.length&&!hit;i++){const alts=[...e.results[i]].map(x=>nz(x.transcript));const m=SK.match(alts)||MV.judge(alts);if(m&&m.by)hit=m}
+   if(hit){O.pp=null;try{ZQ.stop()}catch(x){}ASR.base=Math.min(ASR.base,pp.base,e.resultIndex||0);ASR.skipUntil=0;MIC.deafUntil=0;MV.quietUntil=0;ZQ.busy=false;if(RE.cur)RE.cur.duringHint=(RE.cur.duringHint||0)+1}}}catch(x){console.warn('LA2 pp',x)}
+  return _r.apply(this,arguments)}}
+O.play=(items,hint,det,msg)=>{if(det&&det.partial)O.ppStart();else O.pp=null;PH.say(items);RE.hint(hint,{src:'auto',...det});G.used.voice=true;SK.msg(msg);try{SK.ui()}catch(e){}O.arm()};
 /* 前 k 個字：逐字念；遇到輕聲等沒辦法單獨念準的字，改念整個詞 */
 O.prefix=(c,k)=>{const a=[];for(let i=0;i<k;i++){const it=ZG.charPlan(i,c);if(it.how==='context')return null;a.push(it)}return a};
 O.step=()=>{const sk=G.sk,c=G.cur,L=sk.lad,n=O.n(c);
  /* 短語組合站：提示內容由 la2-phrase.js 決定 */
  if(c&&c._ph&&window.LA2PH)return LA2PH.step(sk);
  /* 自主問答：沒說出就再念一次問題（不算提示，記在 clzAuto） */
- if(O.qrep()){L.i++;try{CLZ.play(0);if(RE.cur)RE.cur.clzAuto=(RE.cur.clzAuto||0)+1}catch(e){}SK.msg('再聽一次問題');O.arm();return}
- if(L.i===0){L.i=1;const f=PH.first(c);if(f){if(!sk.used.includes('P3v'))sk.used.push('P3v');O.play([f],'P3_voice',{level:3,audio:f.st,what:f.what},'聽聽看第一個音');return}}
+ if(O.qrep()){L.i++;try{O.ppStart();CLZ.play(0);if(RE.cur)RE.cur.clzAuto=(RE.cur.clzAuto||0)+1}catch(e){}SK.msg('再聽一次問題');O.arm();return}
+ if(L.i===0){L.i=1;const f=PH.first(c);if(f){if(!sk.used.includes('P3v'))sk.used.push('P3v');O.play([f],'P3_voice',{level:3,audio:f.st,what:f.what,partial:1},'聽聽看第一個音');return}}
  if(L.i>=1&&L.i<n){const k=L.i,a=O.prefix(c,k);if(a){L.i++;for(let i=0;i<k;i++)if(!L.ch.includes(i))L.ch.push(i);
-  O.play(a,'P3_char',{level:3,audio:a.some(x=>x.src==='tts')?'ai':'human',what:k===1?'第 1 個字':'前 '+k+' 個字',n:k,of:n},k===1?'聽聽看第一個字':'聽聽看前 '+k+' 個字');return}}
+  O.play(a,'P3_char',{level:3,audio:a.some(x=>x.src==='tts')?'ai':'human',what:k===1?'第 1 個字':'前 '+k+' 個字',n:k,of:n,partial:1},k===1?'聽聽看第一個字':'聽聽看前 '+k+' 個字');return}}
  L.i=n+1;const w=PH.word(c);sk.demo=true;if(!sk.used.includes('P4v'))sk.used.push('P4v');
  O.play([w],'P4_voice',{level:4,audio:w.st,what:'完整詞彙示範（自動重複）'},'跟著說說看')};
 {const _t=SK.tick;SK.tick=function(){const sk=G&&G.sk;
