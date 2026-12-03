@@ -10,13 +10,13 @@ const open=async(b,o={})=>{const c=await b.newContext({viewport:{width:1180,heig
  await p.evaluate(seed=>{window.confirm=()=>true;window.alert=()=>{};S.recs=[];let t=Date.now()-1e6;const add=(st,id,ok,ind,o)=>S.recs.push({id:'T'+S.recs.length,itemId:id,itemText:byId(id).text,outcome:ok,independent:ind,ts:t++,ext:{la2:{st,level:1,...o}}});
   for(const [st,id,n,I,x] of seed){for(let i=0;i<n;i++){if(x==='twostep'){add(st,id,'correct',false,{step:1,of:2});add(st,id,'correct',i<I,{step:2,of:2})}else add(st,id,i<I?'correct':(i%2?'wrong':'correct'),i<I,{step:1,of:1})}
    if(x==='skip'){add(st,id,'skipped',false,{step:1,of:1});add(st,id,'tech',false,{step:1,of:1})}}},SEED);return p};
-const goLA=p=>p.evaluate(async()=>{const sl=t=>new Promise(r=>setTimeout(r,t));UI.navTo(2);await sl(300);sub='la';tch();await sl(600);return !!document.querySelector('#fmsec')});
+const goLA=p=>p.evaluate(async()=>{const sl=t=>new Promise(r=>setTimeout(r,t));UI.navTo(4);await sl(300);PAR.ui.sec='fam';home();await sl(600);const tabs=[...document.querySelectorAll('button')].map(b=>b.textContent.trim());return !!document.querySelector('#fmsec')&&tabs.includes('各站詞彙熟悉度')&&tabs.includes('學習成果')});
 const lists=p=>p.evaluate(()=>{const o={};document.querySelectorAll('#fmsec .fmst').forEach(s=>{const x={t:s.querySelector('.fmt').textContent,no:!!s.querySelector('.fmno'),leg:(s.querySelector('.fmleg')||{}).textContent||''};
  s.querySelectorAll('.fml').forEach(l=>{x[l.dataset.lv]=[...l.querySelectorAll('.fmw')].map(w=>w.textContent);x[l.dataset.lv+'Btn']=!l.querySelector('button').disabled});o[s.dataset.st]=x});return o});
 (async()=>{for(const[nm,eng]of[['chromium',chromium],['webkit',webkit]]){const b=await eng.launch();const p=await open(b);const t=(n,c,x)=>T(`[${nm}] ${n}`,c,x);
  let ok=await goLA(p);let L=await lists(p);const N=id=>p.evaluate(id=>byId(id).text,id);const w=await p.evaluate(ids=>Object.fromEntries(ids.map(i=>[i,byId(i).text])),['VOC0001','VOC0002','VOC0003','VOC0004','VOC0005','VOC0006','VOC0013','VOC0094']);
  const ord=await p.evaluate(()=>[...document.querySelectorAll('#fmsec .fmst')].map(s=>s.dataset.st));
- t('F1 學習分析最上方有「各站詞彙熟悉度」；聽讀 1～4、口語 1～4 各站分開、依編號排列',ok&&JSON.stringify(ord)==='["A01","A03","A02","A04","B01","B02","B03","B04"]'&&/1｜詞彙認識站/.test(L.A01.t),{ok,ord});
+ t('F1 上方「📊 學習分析」多一個「各站詞彙熟悉度」分頁；聽讀 1～4、口語 1～4 各站分開、依編號排列',ok&&JSON.stringify(ord)==='["A01","A03","A02","A04","B01","B02","B03","B04"]'&&/1｜詞彙認識站/.test(L.A01.t),{ok,ord});
  const A=L.A01,has=(arr,x)=>(arr||[]).some(s=>s.startsWith(x));
  t('F2 分級：4/5＝80% 熟悉；3/4＝75%、2/5＝40% 部分熟悉；1/3＝33% 完全陌生',has(A.fa,w.VOC0001)&&has(A.mid,w.VOC0002)&&has(A.mid,w.VOC0003)&&has(A.weak,w.VOC0004),A);
  t('F3 少於 3 次標「練習次數少」；略過與技術問題不算作答',A.fa.some(s=>s===w.VOC0005+'（練習次數少）')&&has(A.fa,w.VOC0006)&&!A.fa.find(s=>s.startsWith(w.VOC0006)).includes('練習次數少'),A);
@@ -37,5 +37,6 @@ const lists=p=>p.evaluate(()=>{const o={};document.querySelectorAll('#fmsec .fms
  /* 手機版面 */
  const m=await open(b,{viewport:{width:390,height:844},hasTouch:true});await goLA(m);const ov=await m.evaluate(()=>{const s=document.querySelector('#fmsec');return{x:document.documentElement.scrollWidth-innerWidth,w:s.scrollWidth-s.clientWidth}});
  t('F11 手機：不會左右超出畫面',ov.x<=2&&ov.w<=2,ov);await m.context().close();
+ const r2=await p.evaluate(async()=>{const sl=t=>new Promise(r=>setTimeout(r,t));UI.navTo(2);await sl(300);sub='la';tch();await sl(600);return{inTch:!!document.querySelector('#tch #fmsec'),la:!!document.querySelector('#tch')}});t('F13 後台更改的學習分析不再列出這一區',!r2.inTch&&r2.la,r2);
  t('F12 沒有頁面錯誤',!p.errs.length,p.errs.slice(0,3));await b.close()}
  console.log(`\n${P} 通過 / ${F} 失敗`);process.exit(F?1:0)})().catch(e=>{console.error('CRASH',e);process.exit(2)});
