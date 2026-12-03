@@ -13786,9 +13786,9 @@
   "zhuyin": "ㄉㄥˇ ㄧ ㄒㄧㄚˋ",
   "category": "時間方位",
   "images": [
-   "images/VOC0864_01.webp"
+   "images/VOC0864_02.webp"
   ],
-  "primaryImage": "images/VOC0864_01.webp",
+  "primaryImage": "images/VOC0864_02.webp",
   "categoryId": "CAT15",
   "reviewStatus": "pending_teacher_review",
   "pronunciationReview": "preliminary_not_dictionary_verified",
@@ -15631,12 +15631,14 @@
   "word": "對不起",
   "zhuyin": "ㄉㄨㄟˋ ㄅㄨˋ ㄑㄧˇ",
   "category": "狀態情緒需求",
-  "images": [],
-  "primaryImage": "",
+  "images": [
+   "images/VOC0980_01.webp"
+  ],
+  "primaryImage": "images/VOC0980_01.webp",
   "categoryId": "CAT16",
   "reviewStatus": "pending_teacher_review",
   "pronunciationReview": "preliminary_not_dictionary_verified",
-  "hasImage": false,
+  "hasImage": true,
   "levelId": "LV02",
   "levelRank": 60
  },
@@ -15645,12 +15647,14 @@
   "word": "沒關係",
   "zhuyin": "ㄇㄟˊ ㄍㄨㄢ ㄒㄧˋ",
   "category": "狀態情緒需求",
-  "images": [],
-  "primaryImage": "",
+  "images": [
+   "images/VOC0981_01.webp"
+  ],
+  "primaryImage": "images/VOC0981_01.webp",
   "categoryId": "CAT16",
   "reviewStatus": "pending_teacher_review",
   "pronunciationReview": "preliminary_not_dictionary_verified",
-  "hasImage": false,
+  "hasImage": true,
   "levelId": "LV02",
   "levelRank": 61
  },
@@ -15659,12 +15663,14 @@
   "word": "請問",
   "zhuyin": "ㄑㄧㄥˇ ㄨㄣˋ",
   "category": "狀態情緒需求",
-  "images": [],
-  "primaryImage": "",
+  "images": [
+   "images/VOC0982_01.webp"
+  ],
+  "primaryImage": "images/VOC0982_01.webp",
   "categoryId": "CAT16",
   "reviewStatus": "pending_teacher_review",
   "pronunciationReview": "preliminary_not_dictionary_verified",
-  "hasImage": false,
+  "hasImage": true,
   "levelId": "LV02",
   "levelRank": 62
  },
@@ -15701,12 +15707,14 @@
   "word": "加油",
   "zhuyin": "ㄐㄧㄚ ㄧㄡˊ",
   "category": "狀態情緒需求",
-  "images": [],
-  "primaryImage": "",
+  "images": [
+   "images/VOC0985_01.webp"
+  ],
+  "primaryImage": "images/VOC0985_01.webp",
   "categoryId": "CAT16",
   "reviewStatus": "pending_teacher_review",
   "pronunciationReview": "preliminary_not_dictionary_verified",
-  "hasImage": false,
+  "hasImage": true,
   "levelId": "LV02",
   "levelRank": 63
  },
@@ -15715,12 +15723,14 @@
   "word": "請進",
   "zhuyin": "ㄑㄧㄥˇ ㄐㄧㄣˋ",
   "category": "狀態情緒需求",
-  "images": [],
-  "primaryImage": "",
+  "images": [
+   "images/VOC0986_01.webp"
+  ],
+  "primaryImage": "images/VOC0986_01.webp",
   "categoryId": "CAT16",
   "reviewStatus": "pending_teacher_review",
   "pronunciationReview": "preliminary_not_dictionary_verified",
-  "hasImage": false,
+  "hasImage": true,
   "levelId": "LV06",
   "levelRank": 293
  },
@@ -15729,12 +15739,14 @@
   "word": "請坐",
   "zhuyin": "ㄑㄧㄥˇ ㄗㄨㄛˋ",
   "category": "狀態情緒需求",
-  "images": [],
-  "primaryImage": "",
+  "images": [
+   "images/VOC0987_01.webp"
+  ],
+  "primaryImage": "images/VOC0987_01.webp",
   "categoryId": "CAT16",
   "reviewStatus": "pending_teacher_review",
   "pronunciationReview": "preliminary_not_dictionary_verified",
-  "hasImage": false,
+  "hasImage": true,
   "levelId": "LV06",
   "levelRank": 291
  },
@@ -15743,12 +15755,14 @@
   "word": "請等一下",
   "zhuyin": "ㄑㄧㄥˇ ㄉㄥˇ ㄧ ㄒㄧㄚˋ",
   "category": "狀態情緒需求",
-  "images": [],
-  "primaryImage": "",
+  "images": [
+   "images/VOC0988_01.webp"
+  ],
+  "primaryImage": "images/VOC0988_01.webp",
   "categoryId": "CAT16",
   "reviewStatus": "pending_teacher_review",
   "pronunciationReview": "preliminary_not_dictionary_verified",
-  "hasImage": false,
+  "hasImage": true,
   "levelId": "LV06",
   "levelRank": 292
  },
@@ -15785,12 +15799,14 @@
   "word": "他",
   "zhuyin": "ㄊㄚ",
   "category": "狀態情緒需求",
-  "images": [],
-  "primaryImage": "",
+  "images": [
+   "images/VOC0991_01.webp"
+  ],
+  "primaryImage": "images/VOC0991_01.webp",
   "categoryId": "CAT16",
   "reviewStatus": "pending_teacher_review",
   "pronunciationReview": "preliminary_not_dictionary_verified",
-  "hasImage": false,
+  "hasImage": true,
   "levelId": "LV02",
   "levelRank": 52
  },
@@ -15799,12 +15815,14 @@
   "word": "她",
   "zhuyin": "ㄊㄚ",
   "category": "狀態情緒需求",
-  "images": [],
-  "primaryImage": "",
+  "images": [
+   "images/VOC0992_01.webp"
+  ],
+  "primaryImage": "images/VOC0992_01.webp",
   "categoryId": "CAT16",
   "reviewStatus": "pending_teacher_review",
   "pronunciationReview": "preliminary_not_dictionary_verified",
-  "hasImage": false,
+  "hasImage": true,
   "levelId": "LV02",
   "levelRank": 53
  },
@@ -15813,12 +15831,14 @@
   "word": "我們",
   "zhuyin": "ㄨㄛˇ ㄇㄣ˙",
   "category": "狀態情緒需求",
-  "images": [],
-  "primaryImage": "",
+  "images": [
+   "images/VOC0993_01.webp"
+  ],
+  "primaryImage": "images/VOC0993_01.webp",
   "categoryId": "CAT16",
   "reviewStatus": "pending_teacher_review",
   "pronunciationReview": "preliminary_not_dictionary_verified",
-  "hasImage": false,
+  "hasImage": true,
   "levelId": "LV02",
   "levelRank": 54
  },
@@ -15827,12 +15847,14 @@
   "word": "你們",
   "zhuyin": "ㄋㄧˇ ㄇㄣ˙",
   "category": "狀態情緒需求",
-  "images": [],
-  "primaryImage": "",
+  "images": [
+   "images/VOC0994_01.webp"
+  ],
+  "primaryImage": "images/VOC0994_01.webp",
   "categoryId": "CAT16",
   "reviewStatus": "pending_teacher_review",
   "pronunciationReview": "preliminary_not_dictionary_verified",
-  "hasImage": false,
+  "hasImage": true,
   "levelId": "LV03",
   "levelRank": 108
  },
@@ -15841,12 +15863,14 @@
   "word": "他們",
   "zhuyin": "ㄊㄚ ㄇㄣ˙",
   "category": "狀態情緒需求",
-  "images": [],
-  "primaryImage": "",
+  "images": [
+   "images/VOC0995_01.webp"
+  ],
+  "primaryImage": "images/VOC0995_01.webp",
   "categoryId": "CAT16",
   "reviewStatus": "pending_teacher_review",
   "pronunciationReview": "preliminary_not_dictionary_verified",
-  "hasImage": false,
+  "hasImage": true,
   "levelId": "LV03",
   "levelRank": 109
  },
@@ -15855,12 +15879,14 @@
   "word": "這裡",
   "zhuyin": "ㄓㄜˋ ㄌㄧˇ",
   "category": "狀態情緒需求",
-  "images": [],
-  "primaryImage": "",
+  "images": [
+   "images/VOC0996_01.webp"
+  ],
+  "primaryImage": "images/VOC0996_01.webp",
   "categoryId": "CAT16",
   "reviewStatus": "pending_teacher_review",
   "pronunciationReview": "preliminary_not_dictionary_verified",
-  "hasImage": false,
+  "hasImage": true,
   "levelId": "LV02",
   "levelRank": 58
  },
@@ -15869,12 +15895,14 @@
   "word": "那裡",
   "zhuyin": "ㄋㄚˋ ㄌㄧˇ",
   "category": "狀態情緒需求",
-  "images": [],
-  "primaryImage": "",
+  "images": [
+   "images/VOC0997_01.webp"
+  ],
+  "primaryImage": "images/VOC0997_01.webp",
   "categoryId": "CAT16",
   "reviewStatus": "pending_teacher_review",
   "pronunciationReview": "preliminary_not_dictionary_verified",
-  "hasImage": false,
+  "hasImage": true,
   "levelId": "LV02",
   "levelRank": 59
  },
@@ -15883,12 +15911,14 @@
   "word": "什麼",
   "zhuyin": "ㄕㄣˊ ㄇㄜ˙",
   "category": "狀態情緒需求",
-  "images": [],
-  "primaryImage": "",
+  "images": [
+   "images/VOC0998_01.webp"
+  ],
+  "primaryImage": "images/VOC0998_01.webp",
   "categoryId": "CAT16",
   "reviewStatus": "pending_teacher_review",
   "pronunciationReview": "preliminary_not_dictionary_verified",
-  "hasImage": false,
+  "hasImage": true,
   "levelId": "LV02",
   "levelRank": 55
  },
@@ -15897,12 +15927,14 @@
   "word": "誰",
   "zhuyin": "ㄕㄟˊ",
   "category": "狀態情緒需求",
-  "images": [],
-  "primaryImage": "",
+  "images": [
+   "images/VOC0999_01.webp"
+  ],
+  "primaryImage": "images/VOC0999_01.webp",
   "categoryId": "CAT16",
   "reviewStatus": "pending_teacher_review",
   "pronunciationReview": "preliminary_not_dictionary_verified",
-  "hasImage": false,
+  "hasImage": true,
   "levelId": "LV02",
   "levelRank": 56
  },
@@ -15911,12 +15943,14 @@
   "word": "哪裡",
   "zhuyin": "ㄋㄚˇ ㄌㄧˇ",
   "category": "狀態情緒需求",
-  "images": [],
-  "primaryImage": "",
+  "images": [
+   "images/VOC1000_01.webp"
+  ],
+  "primaryImage": "images/VOC1000_01.webp",
   "categoryId": "CAT16",
   "reviewStatus": "pending_teacher_review",
   "pronunciationReview": "preliminary_not_dictionary_verified",
-  "hasImage": false,
+  "hasImage": true,
   "levelId": "LV02",
   "levelRank": 57
  }
