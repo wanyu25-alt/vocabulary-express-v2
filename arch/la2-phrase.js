@@ -72,5 +72,8 @@ PHR.judge=alts=>{const ws=G.cur._ph.words,zs=ws.map((w,i)=>PHR.zys(w,G.cur._ph.i
  '#phc{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;flex-wrap:nowrap}'+
  '#phc .phk{flex:0 1 auto;width:min(38vw,240px);aspect-ratio:1;padding:4px;border:4px solid #d6dde8;border-radius:16px;background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}'+
  '#phc.n3 .phk{width:min(28vw,200px)}#phc .phk img{max-width:100%;max-height:100%;object-fit:contain;pointer-events:none}'+
- '#phc .php{font-size:30px;color:#7a8699}';document.head.appendChild(st)})();
+ '#phc .php{font-size:30px;color:#7a8699}'+
+ /* 2026-12-04 教師：圖卡依畫面可用空間放大（寬度與高度取小的，不會擠出畫面） */
+ '#phc .phk{width:min(calc((100% - 40px)/2),40vh,320px)}#phc.n3 .phk{width:min(calc((100% - 70px)/3),34vh,280px)}'+
+ '@media (max-width:560px){#phc{gap:2px}#phc .php{font-size:22px}#phc .phk{padding:2px;border-width:3px;border-radius:12px}#phc.n3 .phk{width:min(calc((100% - 44px)/3),34vh)}}';document.head.appendChild(st)})();
 }

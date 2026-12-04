@@ -89,5 +89,7 @@ LA2.ACT.match=(s,l)=>({...FL.cPick('word',l.n,{pkN:2,pkDist:'mix'}),la2f:MT.f,ok
  '.mto img{max-width:100%;max-height:100%;object-fit:contain;pointer-events:none}'+
  '.mto.sel{border-color:#f2c94c;box-shadow:0 0 0 4px #f2c94c88}.mto.ok{border-color:var(--mc)}.mto.glow{box-shadow:0 0 0 5px #2f80ed88}'+
  '.mto.no{animation:mtno .5s}@keyframes mtno{0%,100%{transform:none}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}'+
- '@media (prefers-reduced-motion:reduce){.mto.no{animation:none;border-color:#e0a0a0}}';document.head.appendChild(st)})();
+ '@media (prefers-reduced-motion:reduce){.mto.no{animation:none;border-color:#e0a0a0}}'+
+ /* 2026-12-04：高度有限的橫放畫面，縮小間距讓圖片大一點 */
+ '@media (orientation:landscape) and (max-height:900px){.mtc{gap:6px}.mth{margin:0 0 4px}.mto{padding:2px;border-width:3px}}';document.head.appendChild(st)})();
 }
