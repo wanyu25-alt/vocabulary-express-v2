@@ -1,0 +1,45 @@
+// 2026-12-03 教師：「答對囉」只在「題目唸完後 1 秒內、第一次就按對、沒用提示」時才說；其他答對只放音效；打字、口語題不說；過關語音不變
+const {chromium,webkit}=require('playwright');const fs=require('fs'),path=require('path');
+const BASE=process.env.BASE||'http://localhost:'+(process.env.E2E_PORT||8124)+'/1124-1-TEST/';let P=0,F=0;const T=(n,c,x)=>{c?P++:F++;console.log(c?'PASS':'FAIL',n,c?'':JSON.stringify(x===undefined?null:x).slice(0,1200))};
+const rd=f=>fs.readFileSync(path.join(__dirname,'lib',f),'utf8'),AS=rd('audio-stub.js')+'\n'+rd('mic-stub.js');
+const open=async b=>{const c=await b.newContext({viewport:{width:1180,height:820}});await c.addInitScript({content:AS});const p=await c.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));await p.goto(BASE);
+ await p.waitForFunction(()=>typeof LA2PZ!=='undefined'&&typeof LA2MT!=='undefined'&&S.cards&&S.cards.length>=1000&&LM.map.size>=1000,null,{timeout:60000});await p.waitForTimeout(800);
+ await p.evaluate(()=>{window.confirm=()=>true;window.alert=()=>{};S.set.vf=true});return p};
+const begin=(p,sid,k)=>p.evaluate(async([sid,k])=>{const sl=t=>new Promise(r=>setTimeout(r,t)),s=LA2.st(sid);document.querySelectorAll('.ov').forEach(e=>e.remove());try{G.on=false;FL.end()}catch(e){}UI.navTo(1);await sl(200);
+ FL.mem().range='rec';FL.setW(5);UI.pick(s.mode);LA2.flow.toLevels(sid);LA2.flow.toSetup(sid,k);const b=document.querySelector('#fl_go');if(b)b.click();await sl(500);for(const x of [1,0]){const g=document.querySelector('[onclick="V2.prepGo('+x+')"]');if(g){g.click();await sl(800);break}}await sl(1500);return G.on},[sid,k]);
+/* 等題目念完（ZQ 不再播放），再等 wait 毫秒，按下 fn；回傳之後有沒有播「答對囉」、過關語音、紀錄 */
+const answer=(p,wait,fn)=>p.evaluate(async([wait,fn])=>{const sl=t=>new Promise(r=>setTimeout(r,t));for(let i=0;i<80&&(!G.pk||G.lock);i++)await sl(100);for(let i=0;i<60&&!ZQ.busy;i++)await sl(50);for(let i=0;i<80&&ZQ.busy;i++)await sl(50);await sl(wait);
+ const a0=__al.length,n=S.recs.length,i0=G.i;await (new Function('sl','return ('+fn+')()'))(sl);await sl(1600);const al=__al.slice(a0).map(x=>x.a||'');const R=S.recs.slice(n).filter(r=>r.outcome==='correct');
+ return{ok:al.filter(a=>/voice\/ok\.m4a/.test(a)).length,pass:al.filter(a=>/voice\/(pass|done)\.m4a/.test(a)).length,pr:R.length?R[R.length-1].ext.praise:null,o:R.length?R[R.length-1].outcome:null,moved:G.i!==i0||!G.on}},[wait,fn]);
+const RIGHT="async()=>{PICK.choose(G.pk.opts.findIndex(o=>o.correct))}";
+(async()=>{for(const[nm,eng]of[['chromium',chromium],['webkit',webkit]]){const b=await eng.launch();const p=await open(b);const t=(n,c,x)=>T(`[${nm}] ${n}`,c,x);
+ /* ---------- 聽讀 1｜詞彙認識站 ★（選圖） ---------- */
+ let on=await begin(p,'A01',1);
+ let r=await answer(p,300,RIGHT);t('P1 題目念完 0.3 秒就按對：說「答對囉」，紀錄 fast',on&&r.ok===1&&r.pr&&r.pr.fast===true&&r.pr.ms<1000,r);
+ r=await answer(p,0,"async()=>{for(let i=0;i<120&&!G.pk.rr;i++)await sl(50);await sl(100);for(let i=0;i<80&&ZQ.busy;i++)await sl(50);await sl(2000);PICK.choose(G.pk.opts.findIndex(o=>o.correct))}");t('P2 題目（★ 會念兩次）第二次念完 2 秒才按對：只有音效，不說「答對囉」（仍然答對）',r.ok===0&&r.o==='correct'&&r.pr&&r.pr.fast===false&&r.pr.ms>=2000,r);
+ r=await answer(p,0,"async()=>{await sl(1800);PICK.play(1);for(let i=0;i<40&&!ZQ.busy;i++)await sl(25);for(let i=0;i<80&&ZQ.busy;i++)await sl(50);await sl(300);PICK.choose(G.pk.opts.findIndex(o=>o.correct))}");
+ t('P3 按「聽題目」重播，重播念完 1 秒內按對：說「答對囉」',r.ok===1&&r.pr&&r.pr.fast===true,r);
+ r=await answer(p,200,"async()=>{PICK.choose(G.pk.opts.findIndex(o=>!o.correct));await sl(150);PICK.choose(G.pk.opts.findIndex(o=>o.correct))}");
+ t('P4 第一次按錯、第二次才按對：不說「答對囉」',r.ok===0&&r.o==='correct'&&r.pr&&r.pr.fast===false,r);
+ r=await answer(p,100,"async()=>{const h=SK.order('pick').find(id=>PICK.hint(id));for(let i=0;i<60&&ZQ.busy;i++)await sl(50);PICK.choose(G.pk.opts.findIndex(o=>o.correct))}");
+ t('P5 用了提示才按對：不說「答對囉」；最後一題過關仍然說「恭喜過關」',r.ok===0&&r.o==='correct'&&r.pr&&r.pr.fast===false&&r.pass===1,r);
+ /* 題目還沒念完就按對 */
+ on=await begin(p,'A01',1);r=await p.evaluate(async()=>{const sl=t=>new Promise(r=>setTimeout(r,t));window.__dur=2500;for(let i=0;i<80&&!ZQ.busy;i++)await sl(50);const a0=__al.length,n=S.recs.length;PICK.choose(G.pk.opts.findIndex(o=>o.correct));await sl(1500);window.__dur=180;
+  const R=S.recs.slice(n).filter(x=>x.outcome==='correct');return{ok:__al.slice(a0).filter(x=>/voice\/ok\.m4a/.test(x.a||'')).length,pr:R[0]&&R[0].ext.praise}});
+ t('P6 題目還沒念完就按對：也算快，說「答對囉」',on&&r.ok===1&&r.pr&&r.pr.fast&&r.pr.ms===0,r);
+ /* 關閉老師鼓勵語音 */
+ await p.evaluate(()=>{S.set.vf=false});r=await answer(p,200,RIGHT);await p.evaluate(()=>{S.set.vf=true});
+ t('P7 關閉「老師鼓勵語音」：快又對也不說',r.ok===0&&r.o==='correct'&&r.pr&&r.pr.fast===true,r);
+ /* ---------- 2｜語意連連看（A02 ★★） ---------- */
+ on=await begin(p,'A02',2);r=await answer(p,200,"async()=>{const m=G.pk.mt;for(let i=0;i<m.L.length;i++){LA2MT.tap('L',i);await sl(120);LA2MT.tap('R',m.ans.indexOf(i));await sl(200)}await sl(800)}");
+ t('P8 連連看：全部連對、沒有連錯、每次很快：說「答對囉」',on&&r.ok===1&&r.pr&&r.pr.fast===true,r);
+ r=await answer(p,200,"async()=>{const m=G.pk.mt;for(let i=0;i<m.L.length;i++){LA2MT.tap('L',i);for(let k=0;k<40&&ZQ.busy;k++)await sl(50);await sl(1500);LA2MT.tap('R',m.ans.indexOf(i));await sl(200)}await sl(800)}");
+ t('P9 連連看：最後一組想了 1.5 秒才連：只有音效',r.ok===0&&r.o==='correct'&&r.pr&&r.pr.fast===false,r);
+ /* ---------- 口語 1｜詞彙提取站 ★★（自主說詞）：開口說的題目答對不說「答對囉」 ---------- */
+ on=await begin(p,'B01',2);r=await p.evaluate(async()=>{const sl=t=>new Promise(r=>setTimeout(r,t));for(let i=0;i<60&&(ZQ.busy||Date.now()<ASR.skipUntil+100);i++)await sl(100);await sl(300);const a0=__al.length,n=S.recs.length;__say(G.cur.text);await sl(1800);
+  const R=S.recs.slice(n);return{mode:S.set.mode,o:R.map(x=>x.outcome),ok:__al.slice(a0).filter(x=>/voice\/ok\.m4a/.test(x.a||'')).length,pr:R.some(x=>x.ext&&x.ext.praise)}});
+ t('P10 口語題說對：只有音效，不說「答對囉」，也不加 praise 欄位',on&&r.mode==='speak'&&r.o.includes('correct')&&r.ok===0&&!r.pr,r);
+ /* 其他語音不受影響：設定頁的試聽 */
+ r=await p.evaluate(()=>{const a0=__al.length;AM.say('ok',{test:1});return __al.slice(a0).some(x=>/voice\/ok\.m4a/.test(x.a||''))});t('P11 設定頁試聽「答對囉」仍然會播',r,r);
+ t('P12 沒有頁面錯誤',!p.errs.length,p.errs.slice(0,3));await b.close()}
+ console.log(`\n${P} 通過 / ${F} 失敗`);process.exit(F?1:0)})().catch(e=>{console.error('CRASH',e);process.exit(2)});
