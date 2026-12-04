@@ -27,6 +27,8 @@ const SIZES=[['手機',{width:390,height:660},1,'phone'],['iPad 直放',{width:8
    const wrong=[...document.querySelectorAll('.la2kb .tkb')].find(b=>b.textContent.length===1&&b.textContent!==K.seq[0][1]&&!/[ˊˇˋ˙]/.test(b.textContent));down(wrong);await sl(250);
    const bs=document.querySelector('.la2kb .kbbs');down(bs);await sl(250);return{ok1,evs:K.evs.slice(n0).map(e=>[e.e,e.a,e.ok])}});
   t('K6 按螢幕鍵盤可以打注音；⌫ 可以刪除',r.ok1&&r.evs.length>=2,r);
+  const gp=await p.evaluate(()=>{const ac=[...document.querySelectorAll('#word.ans>.ac')],o=[];for(let i=1;i<ac.length;i++){const a=[...ac[i-1].querySelectorAll('.zs')].at(-1).getBoundingClientRect(),b=ac[i].querySelector('.zs').getBoundingClientRect();if(b.top<a.bottom-2)o.push(Math.round(b.left-a.right))}return o});
+  t('K10 填答欄位：字和字之間至少留 16 像素（約 0.3 公分），不會黏在一起',gp.every(x=>x>=16&&x<=40),gp);
   if(SHOT)await p.screenshot({path:path.join(SHOT,`kb-${nm}-${kind}-${vp.width}.png`)});
   /* 不用滑動、圖片大小 */
   const lay=[];for(const [sid,k] of [['A03',1],['B03',1],['B03',2],['A02',2],['A01',2]]){await begin(p,sid,k);lay.push(await p.evaluate(sid=>{const de=document.documentElement,im=[...document.querySelectorAll('#mid img')].map(e=>e.getBoundingClientRect()).filter(r=>r.width>2);

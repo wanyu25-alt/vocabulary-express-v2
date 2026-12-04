@@ -22,6 +22,15 @@ KB.html=()=>{const k=KB.kind(),L=KB.L[k],m=k==='phone'?2:3,u=x=>`calc(${(x*100/L
 KB.swap=()=>{try{const b=$('#bot');if(!b||b.querySelector('.la2kb'))return;const rs=[...b.querySelectorAll(':scope>.tkr')];if(rs.length<5)return;
   rs[0].insertAdjacentHTML('beforebegin',KB.html());rs.forEach(r=>r.remove())}catch(e){console.warn('LA2 kb',e)}};
 {const _k=kBot;kBot=function(){const r=_k.apply(this,arguments);KB.swap();return r}}
+/* 填答欄位（會變藍色的格子）：字和字之間留約 0.3 公分（教師 2026-12-04）。
+   手機上每個格子會比欄位寬一點、左右各凸出幾像素，看起來兩個字黏在一起；這裡量實際看得到的距離，補到 KB.GAP。 */
+KB.GAP=18;   /* 像素；手機、iPad 上約 0.3 公分 */
+KB.space=()=>{try{const w=document.querySelector('#word.ans');if(!w)return;const ac=[...w.children].filter(e=>e.classList.contains('ac'));ac.forEach(e=>e.style.marginLeft='');
+  for(let i=1;i<ac.length;i++){const a=[...ac[i-1].querySelectorAll('.zs')],b=[...ac[i].querySelectorAll('.zs')];if(!a.length||!b.length)continue;
+   const r1=a.at(-1).getBoundingClientRect(),r2=b[0].getBoundingClientRect();if(r2.top>r1.bottom-2)continue;   /* 換到下一行就不用補 */
+   const vis=r2.left-r1.right;if(vis<KB.GAP-0.5)ac[i].style.marginLeft=(KB.GAP-vis)+'px'}}catch(e){console.warn('LA2 kb gap',e)}};
+{const _s=showK;showK=function(){const r=_s.apply(this,arguments);KB.space();return r}}
+addEventListener('resize',()=>{clearTimeout(KB.rt);KB.rt=setTimeout(KB.space,150)});
 (()=>{const st=document.createElement('style');st.textContent=
  '.la2kb{width:100%;max-width:min(880px,100%);margin:0 auto;flex:0 0 100%}'+
  '.la2kb .kbr{display:flex;justify-content:flex-start;gap:0;width:100%;max-width:none;margin:3px 0}'+
