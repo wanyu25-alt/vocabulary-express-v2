@@ -35,10 +35,20 @@ const RIGHT="async()=>{PICK.choose(G.pk.opts.findIndex(o=>o.correct))}";
  t('P8 連連看：全部連對、沒有連錯、每次很快：說「答對囉」',on&&r.ok===1&&r.pr&&r.pr.fast===true,r);
  r=await answer(p,200,"async()=>{const m=G.pk.mt;for(let i=0;i<m.L.length;i++){LA2MT.tap('L',i);for(let k=0;k<40&&ZQ.busy;k++)await sl(50);await sl(1500);LA2MT.tap('R',m.ans.indexOf(i));await sl(200)}await sl(800)}");
  t('P9 連連看：最後一組想了 1.5 秒才連：只有音效',r.ok===0&&r.o==='correct'&&r.pr&&r.pr.fast===false,r);
- /* ---------- 口語 1｜詞彙提取站 ★★（自主說詞）：開口說的題目答對不說「答對囉」 ---------- */
- on=await begin(p,'B01',2);r=await p.evaluate(async()=>{const sl=t=>new Promise(r=>setTimeout(r,t));for(let i=0;i<60&&(ZQ.busy||Date.now()<ASR.skipUntil+100);i++)await sl(100);await sl(300);const a0=__al.length,n=S.recs.length;__say(G.cur.text);await sl(1800);
-  const R=S.recs.slice(n);return{mode:S.set.mode,o:R.map(x=>x.outcome),ok:__al.slice(a0).filter(x=>/voice\/ok\.m4a/.test(x.a||'')).length,pr:R.some(x=>x.ext&&x.ext.praise)}});
- t('P10 口語題說對：只有音效，不說「答對囉」，也不加 praise 欄位',on&&r.mode==='speak'&&r.o.includes('correct')&&r.ok===0&&!r.pr,r);
+ /* ---------- 口語題（教師 2026-12-09：口語題也套用 1 秒規則） ---------- */
+ const SAY=(p,o)=>p.evaluate(async o=>{const sl=t=>new Promise(r=>setTimeout(r,t));for(let i=0;i<80&&(G.lock||!G.cur||S.set.mode!=='speak');i++)await sl(100);await sl(Math.max(0,700-(Date.now()-G.t0)));for(let i=0;i<80&&(LA2PZ.playing()||G.lock||Date.now()<ASR.skipUntil||Date.now()<(ASR.lockUntil||0)||!__srCur());i++)await sl(50);await sl(o.wait);
+  const a0=__al.length,n=S.recs.length,i0=G.i;  if(o.wrong){__mic.voice(.3);await sl(400);__say('火星人');__mic.voice(0);await sl(1500)}
+  if(o.teacher){await sl(300);SK.mark('correct')}else{__mic.voice(.3);await sl(400);__say(G.cur.text);await sl(200);__mic.voice(0)}
+  for(let i=0;i<80&&G.i===i0;i++)await sl(50);await sl(50);const R=S.recs.slice(n).filter(r=>r.outcome==='correct');return{mode:S.set.mode,ok:__al.slice(a0).filter(x=>/voice\/ok\.m4a/.test(x.a||'')).length,pr:R.length?R[R.length-1].ext.praise:null,o:R.map(x=>x.outcome),moved:G.i!==i0}},o);
+ on=await begin(p,'B01',2);
+ r=await SAY(p,{wait:2200});t('P10b 口語題：2 秒以後才開口：說對了也只有音效',r.ok===0&&r.o.includes('correct')&&r.pr&&r.pr.fast===false&&r.pr.ms>1000,r);
+ r=await SAY(p,{wait:200});t('P10 口語題：題目念完 1 秒內開口、第一次就說對：說「答對囉」，紀錄 by=voice',on&&r.mode==='speak'&&r.ok===1&&r.pr&&r.pr.fast===true&&r.pr.by==='voice'&&r.pr.ms<=1000,r);
+ r=await SAY(p,{wait:200,wrong:1});t('P10c 口語題：第一次說錯、第二次才說對：不說「答對囉」',r.ok===0&&r.o.includes('correct')&&r.pr&&r.pr.fast===false,r);
+ r=await SAY(p,{wait:200,teacher:1});t('P10d 口語題：老師按「正確說出」：不說「答對囉」',r.ok===0&&r.o.includes('correct')&&r.pr&&r.pr.fast===false,r);
+ /* 打注音題答對：仍然不說 */
+ on=await begin(p,'A03',1);r=await p.evaluate(async()=>{const sl=t=>new Promise(r=>setTimeout(r,t));for(let i=0;i<60&&(ZQ.busy||G.lock);i++)await sl(100);const a0=__al.length,n=S.recs.length;for(const w of K.seq)for(const x of w)kPress(x,'touch_keyboard');await sl(1800);
+  const R=S.recs.slice(n);return{o:R.map(x=>x.outcome),ok:__al.slice(a0).filter(x=>/voice\/ok\.m4a/.test(x.a||'')).length}});
+ t('P10e 打注音題答對：只有音效，不說「答對囉」',on&&r.o.includes('correct')&&r.ok===0,r);
  /* 其他語音不受影響：設定頁的試聽 */
  r=await p.evaluate(()=>{const a0=__al.length;AM.say('ok',{test:1});return __al.slice(a0).some(x=>/voice\/ok\.m4a/.test(x.a||''))});t('P11 設定頁試聽「答對囉」仍然會播',r,r);
  t('P12 沒有頁面錯誤',!p.errs.length,p.errs.slice(0,3));await b.close()}

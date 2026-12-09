@@ -5,7 +5,7 @@
 > **重要教訓**：增量包必須以 GitHub 實際提交為基準（不是舊 ZIP）；交付前比對校驗碼；部署後用 Console `APP.build+' '+APP.id` 確認版本。教師以 GitHub 網頁版「Add file → Upload files」上傳，**只能拖入檔案本身，不能拖整個資料夾**（曾因此產生子資料夾 vocabulary-express-v22_2-patch／v22_3-patch，待刪除）。
 > 新對話請提供：GitHub 目前的實際檔案（或最新完整網站）＋本文件＋DEVELOPMENT-ROADMAP.md。
 
-## 0-Z. 新專案與第 02 階段（最新，v23.6.4）
+## 0-Z. 新專案與第 02 階段（最新，v23.6.5）
 - **升版注意**：`index.html` 載入 `arch/*.js` 的 7 行帶 `?v=版本號`（避免瀏覽器用舊快取），升版時和 `APP.build` 一起改。
 - 儲存庫改為 `vocabulary-express-v2`（獨立專案、沒有舊歷史）。`1124-1-TEST`、`1124-1-TEST-v2` 都不再修改。
 - **資料隔離不可改回**：`vocabExpressV2`、`vocab-express-v2`、`vx2-theme`（測試 W1）。
@@ -14,6 +14,9 @@
 - `arch/la2-type.js`：注音打字站 ★★（`LA2T2`，沿用 P40.cfg(3)＋ZG，重播自己計時）；測試 `tests/e2e/a03-listen.js`。
 - `arch/la2-fam.js`：上方「📊 學習分析」的「各站詞彙熟悉度」分頁（`LA2FAM`；PAR.TABS 加 'fam'、PAR.sec.fam；後台 LA.view 不列出；讀 S.recs 的 ext.la2.st／itemId／independent）與下載複習教材（RE.dl）。
 - `arch/la2-praise.js`（v23.6.2）：「答對囉」只在有答案按鈕的題目「第一次就對、沒提示、題目念完 1 秒內按下」時才說（`LA2PZ`；包裝 PICK.show／ZQ.play／PICK.choose／LA2MT.tap／ok／AM.say，只攔 'ok'；紀錄 ext.praise）。
+  - v23.6.5：口語題也套用（VAD 的 vad_start＝開口；起點＝最後一次「還不能回答」的時間：ZQ／AM／TTS 在播、G.lock、ASR.skipUntil、ASR.lockUntil；第一次辨識就對；老師按「正確說出」不算；紀錄 by:'voice'）。注意 `ASR` 不在 window 上，要用 `typeof ASR`。
+- `arch/la2-safe.js`（v23.6.5）：後台「📦 資料搬家與備份」最上方「🛡 資料保護狀態」（`LA2SAFE`；包裝 tIO；沿用 BK.env／BK.days／BK.audit／BK.askPersist、ioExport('full')）。
+- `arch/la2-touch.js`（v23.6.5）：Android 觸控（`LA2TOUCH`；#stu 禁止選字／長按選單／拖曳；.pko／.mto／.phk／#bot .btn 觸控按下放開就呼叫 click()，擋掉之後 800ms 內同位置的 click）。測試 `tests/e2e/safe-touch-0209.js`；電腦 Chromium 模擬不會重現 Android「長按吃掉點擊」，這部分要真機確認。
 - `arch/la2-kb.js`（v23.6.3）：螢幕注音鍵盤依裝置排列（`LA2KB`；包裝 kBot，把原本的 .tkr 換成 .la2kb；phone／pad 兩種排列表 KB.L；按鍵仍呼叫 tkP／tkB）；v23.6.4 加 KB.space：包裝 showK，填答欄位字與字之間補到 KB.GAP=18px。
 - `arch/la2-hide.js`：詞彙管理「隱藏／顯示」（`S.hideCards`、`LA2H`）；包裝 pool()、PICK.build、VP.quickCands、lst()；la2-pick／qa／phrase 直接排除。
 - `arch/la2-mic.js`：「放大聲音再辨識」（包裝 SpeechRecognition.prototype.start，電腦 Chrome 135+ 傳入放大後的 MediaStreamTrack；`S.set.asrBoost`／`asrGain`）。部分提示播放中接收回答在 la2-oral.js（`O.ppStart`、包裝 asrRes）。

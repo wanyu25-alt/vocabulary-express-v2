@@ -391,7 +391,7 @@ body.aid-calm #scene{max-height:90px;overflow:hidden}body.aid-calm .stc .ste{dis
 <script src="lib/pinyin-pro.js"></script>
 <script>
 /* ===== 基本工具 ===== */
-const APP={build:'v23.6.4',id:''};/* 程式版本：唯一來源（教師後臺、備份、診斷都讀這裡） */
+const APP={build:'v23.6.5',id:''};/* 程式版本：唯一來源（教師後臺、備份、診斷都讀這裡） */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9);
@@ -7125,21 +7125,23 @@ P47.hint=()=>{const h=$('#sknx');if(h)h.classList.toggle('p46x',!P47.clz())};
 /*P47-END*/
 </script>
 <!-- 新版程式檔加上 ?v=版本號，讓瀏覽器在每次更新後重新下載（升版時這 13 行一起改） -->
-<script src="arch/learning-architecture-v2.js?v=23.6.4"></script>
-<script src="arch/la2-app.js?v=23.6.4"></script>
-<script src="arch/la2-stage02.js?v=23.6.4"></script>
-<script src="arch/la2-pick.js?v=23.6.4"></script>
-<script src="arch/la2-type.js?v=23.6.4"></script>
-<script src="arch/la2-oral.js?v=23.6.4"></script>
-<script src="arch/la2-qa.js?v=23.6.4"></script>
-<script src="arch/la2-phrase.js?v=23.6.4"></script>
-<script src="arch/la2-ui.js?v=23.6.4"></script>
-<script src="arch/la2-mic.js?v=23.6.4"></script>
-<script src="arch/la2-hide.js?v=23.6.4"></script>
-<script src="arch/la2-fam.js?v=23.6.4"></script>
-<script src="arch/la2-praise.js?v=23.6.4"></script>
-<script src="arch/la2-kb.js?v=23.6.4"></script>
-<script src="arch/la2-cleanup.js?v=23.6.4"></script>
+<script src="arch/learning-architecture-v2.js?v=23.6.5"></script>
+<script src="arch/la2-app.js?v=23.6.5"></script>
+<script src="arch/la2-stage02.js?v=23.6.5"></script>
+<script src="arch/la2-pick.js?v=23.6.5"></script>
+<script src="arch/la2-type.js?v=23.6.5"></script>
+<script src="arch/la2-oral.js?v=23.6.5"></script>
+<script src="arch/la2-qa.js?v=23.6.5"></script>
+<script src="arch/la2-phrase.js?v=23.6.5"></script>
+<script src="arch/la2-ui.js?v=23.6.5"></script>
+<script src="arch/la2-mic.js?v=23.6.5"></script>
+<script src="arch/la2-hide.js?v=23.6.5"></script>
+<script src="arch/la2-fam.js?v=23.6.5"></script>
+<script src="arch/la2-praise.js?v=23.6.5"></script>
+<script src="arch/la2-kb.js?v=23.6.5"></script>
+<script src="arch/la2-safe.js?v=23.6.5"></script>
+<script src="arch/la2-touch.js?v=23.6.5"></script>
+<script src="arch/la2-cleanup.js?v=23.6.5"></script>
 <script>
 (async()=>{let s=await load();if(s&&s.decks&&!s.v){await kvPut('backup-pre-v2',s);s=migrate(s)}const mb=await kvGet('music').catch(()=>null);if(mb)mus.url=URL.createObjectURL(mb);if(s)S={...DEF(),...s,set:{...DEF().set,...s.set}};if(s&&s.set&&s.set.vs==null&&s.set.vol!=null)S.set.vs=s.set.vol;
 await zaLoad();await LRN.ensure();try{if(await LIB.load()){await LIB.defBoot();LIB.sync()}}catch(e){console.warn('LIB boot',e)}if(S.set.stuName===undefined)S.set.stuName='';try{P28.init()}catch(e){}if(S.set.musSrc==='project'&&!S.set.musPicked)S.set.musSrc='builtin';if(!['key','listen','spell','speak'].includes(S.set.mode))S.set.mode='key';if(S.set.ttsMig!==3){S.set.ttsMig=3;S.set.ttsRate=.75;S.set.recRate=1.25;S.set.aiGain=1.5}if(!S.bankMap)S.bankMap={};if((S.banks||[]).some(b=>!(b.id in S.bankMap))||/^b:/.test(S.set.src||'')){if(!(await kvGet('backup-pre-bankmig')))await kvPut('backup-pre-bankmig',JSON.parse(JSON.stringify(S)));migrateBanks()}if(!S.set.musMig){S.set.musMig=1;S.set.musSrc='project';save()}FL.recover();try{FL.applyPref()}catch(e){}save();UI.init();home();mtLbl();packLoad();
