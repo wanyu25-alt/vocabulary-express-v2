@@ -5,13 +5,18 @@
 > **重要教訓**：增量包必須以 GitHub 實際提交為基準（不是舊 ZIP）；交付前比對校驗碼；部署後用 Console `APP.build+' '+APP.id` 確認版本。教師以 GitHub 網頁版「Add file → Upload files」上傳，**只能拖入檔案本身，不能拖整個資料夾**（曾因此產生子資料夾 vocabulary-express-v22_2-patch／v22_3-patch，待刪除）。
 > 新對話請提供：GitHub 目前的實際檔案（或最新完整網站）＋本文件＋DEVELOPMENT-ROADMAP.md。
 
-## 0-Z. 新專案與第 02 階段（最新，v23.9.0）
-- **升版注意**：`index.html` 載入 `arch/*.js` 的 23 行帶 `?v=版本號`（避免瀏覽器用舊快取），升版時和 `APP.build` 一起改。
+## 0-Z. 新專案與第 02 階段（最新，v23.10.0）
+- **升版注意**：`index.html` 載入 `arch/*.js` 的 24 行帶 `?v=版本號`（避免瀏覽器用舊快取），升版時和 `APP.build` 一起改。
 - 儲存庫改為 `vocabulary-express-v2`（獨立專案、沒有舊歷史）。`1124-1-TEST`、`1124-1-TEST-v2` 都不再修改。
 - **資料隔離不可改回**：`vocabExpressV2`、`vocab-express-v2`、`vx2-theme`（測試 W1）。
 - `arch/la2-stage02.js`：第 02 階段，全部是包裝。測試 `tests/e2e/stage02.js`。
 - `arch/la2-pick.js`：詞彙認識站三個層級（`LA2A1`）。**v23.7.0 起（教師 2026-12-10）**：★ 聽詞選圖（lid `pic4`，原 ★★，題目加國字＋注音 `p.zyq`）、★★ 文字辨認（lid `readPic`，原 ★★★）、★★★ 看圖選字（lid `picText`，新；題目一張圖不念，三個國字＋注音選項、字數一樣的同類詞 `A1.pickT`，版面包裝 `P46.run`）。原 ★ 引導辨認已刪除。★★、★★★ 的紀錄是 `game:read`。測試 `tests/e2e/a01.js`、`a01-read.js`、`a01-pictext.js`。
 - `arch/la2-micfix.js`（v23.7.1，`LA2MF`）：麥克風「全是 0」（Android 麥克風存取權、其他 App 占用、語音辨識搶麥克風）與聲音處理暫停的偵測、自動重試與白話說明；取代 `V2.prepMic`（v23.7.2 起另外檢查「說話時有沒有比背景大 12 dB」，沒有就改 `{audio:true}` 重開並記在 `localStorage` 的 `vx2-micplain`）；練習中 `micStart` 後檢查，「電腦語音辨識」判定時改由辨識事件驅動聲波與 `MV.evs` 的 vad_start（`src:'asr'`）。測試 `tests/e2e/mic-android-0210.js`。
+- v23.10.0（第 04-B 階段，教師 2026-12-10）：4｜語言理解站（A04）＋4｜語句表達站（B04）六個層級接入，全部在 `arch/la2-sent.js`（`LA2SX`，包裝 `PICK.build/show/play/hint/choose`、`showS`、`LA2PH` 的 `cards/step/sayItem`、`LA2REP.unit/sched`、`RE.close`、`LM.panel`、`GV.naming/say`、`asrMsg`）。
+  - 句子題庫 `vocab/lang/sent-bank.json`（`node tools/make-sent.mjs` 產生，約 3,200 句、997 個詞；S0 790、S1 1,540、S2 145、S3 665、S4 96）；`segs` 的 `w`＝有圖片的詞、`c`＝文字卡、`f`＝固定小字；`blank`/`dx`＝填空與干擾卡；`sw`＝比一比可以換的卡；`dn`＝變長挑戰的上一階。產生規則、`FIX`、`VOBAD`、`MODBAD`、`HAND` 補句表都在工具裡。全部句子列在 `SENT-REVIEW.md`。新句子錄音：`bash tools/make-tts-audio.sh dist/sent-tts-list.txt`。
+  - 層級參數在 `learning-architecture-v2.js` 的 `p`：`sx`（pick／train／tail／built／grow）、`ss`（S0–S4 範圍）、`seg`（分段）、`extra`（干擾卡數）。
+  - 教師關掉的句子存在 `S.set.sentOff`（句子 id）；這台裝置最近出過的句子存在 `localStorage` 的 `vx2-sxu`（只有句子編號）。紀錄 `ext.la2.sent:{id,s,text,mode,step,wrong,glow,taps}`。
+  - 測試 `tests/e2e/a04-b04.js`（Chromium＋WebKit）。
 - v23.9.0：題庫擴充到 999 詞、2,021 題（六種問法 f／u／a／p／o／c，含動作、情緒、時間方位、數字）。第二批產生規則與人工修正（`Object.assign(FIX,…)`、`HAND` 補題表）寫在 `tools/make-qa.mjs`；B02 仍只用名詞。
 - v23.8.0：詞彙連結站題庫 `vocab/lang/qa-bank.json`（`node tools/make-qa.mjs` 重新產生；句子修正寫在 `tools/lang-src/qa-src.mjs` 的 FIX；新句子要用 `bash tools/make-tts-audio.sh dist/qa-tts-list.txt` 錄音）；`arch/la2-qbank.js` 包裝 `CLZ.q`（輪流問法）、`PICK.build`（避開 x）、`MT.all`（五種配對 `MT.KIND`）。
 - v23.7.3：聲調置中（`A1.toneFix` 用畫布掃描墨跡，設定 `--la2t1..3`）；`arch/la2-pictap.js` 讓 ★★★ 點選項先念詞、1 秒後說「再一次喔」或「答對了」（`LA2PZ.forceOk`）。

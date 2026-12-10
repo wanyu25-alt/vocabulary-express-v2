@@ -46,9 +46,9 @@ window.LA2_CONFIG={
   {star:1,n:'語意選擇',d:'聽問題，從三張圖裡選出答案',ic:'❓',act:'qaPick',p:{n:3,dist:'diff',clue:1,autoClue:1,nudge:1,ph:['R','P2','P4']},hint:'念問題並顯示文字；三張不同類；選錯自動說線索；提示：再念一次 → 線索 → 指出答案',need:['qa'],impl:'built',stage:3},
   {star:2,n:'語意連連看',d:'把常常一起出現的東西連起來',ic:'🪢',act:'match',p:{pairs:3,ph:['P4'],nudge:1},hint:'一題 3 組圖對圖；點圖會念出詞語；點左邊再點右邊；連錯搖一下可以再試；提示：指出一組',need:['rel'],impl:'built',stage:3,spec:'配對資料（常一起出現）是自動整理的，請教師檢查'}]},
  {id:'A04',mode:'quiet',n:'4｜語言理解站',ic:'📖',d:'聽句子，選圖片或排順序',goal:'短語理解、語句理解、語言元素辨識及順序組織',ind:['M1','M8','M9','M5'],legacy:5,enabled:true,levels:[
-  {star:1,n:'語句辨認',d:'聽句子，選出對的情境',ic:'🖼️🖼️',act:null,p:{},hint:'待定',need:['sent','scene'],impl:'new',stage:4,gap:['sent','scene']},
-  {star:2,n:'分段排列',d:'一段一段聽，把圖卡排好',ic:'🔢',act:null,p:{},hint:'圖卡引導',need:['sent'],impl:'modify',stage:4,gap:['sent']},
-  {star:3,n:'自主排列',d:'聽完句子，自己選圖卡排好',ic:'🧩',act:null,p:{},hint:'必要時提示',need:['sent'],impl:'modify',stage:4,gap:['sent'],spec:'干擾圖卡的數量'}]},
+  {star:1,n:'語句辨認',d:'聽句子，補上少了的圖卡，或選出對的那一組',ic:'🖼️🖼️',act:'sentPick',p:{sx:'pick',ss:['S0','S1']},hint:'「句子填空」和「比一比」輪流出；3 秒沒選再念一次句子；大人提示：再念一次 → 指出答案',need:['sent'],impl:'built',stage:4,spec:'情境圖：目前用圖卡組合代替，之後有情境圖再換（教師 2026-12-10）'},
+  {star:2,n:'分段排列',d:'一段一段聽，把圖卡放進火車車廂',ic:'🔢',act:'sentPick',p:{sx:'train',seg:1,ss:['S1','S2']},hint:'一次念一段；4 秒沒放，該放的圖卡輕輕發亮；可以拖曳或點一下圖卡',need:['sent'],impl:'built',stage:4},
+  {star:3,n:'自主排列',d:'聽完句子，自己選圖卡排進火車',ic:'🧩',act:'sentPick',p:{sx:'train',extra:2,ss:['S2','S3','S4']},hint:'念完整句；月台多 2 張干擾卡；第一次放錯後，該放的圖卡發亮',need:['sent'],impl:'built',stage:4,spec:'干擾圖卡的數量（目前 2 張，p.extra）'}]},
  /* ---------- 口語 ---------- */
  {id:'B01',mode:'oral',n:'1｜詞彙提取站',ic:'💬',d:'看圖片，說出詞語',goal:'自主命名、詞彙提取',ind:['M4','M5','M7'],legacy:2,enabled:true,levels:[
   {star:1,n:'引導說詞',d:'先自己想，卡住時會給提示',ic:'🖼️🗣️',act:'name',p:{hints:['P3v','P4v'],auto:'P3',sw:3,step:5},hint:'3 秒沒說出念第一個注音，之後每 5 秒：第 1 個字 → 前 2 個字 → … → 整個詞（重複）',need:['name'],impl:'ready',stage:1,spec:'提示秒數（目前 3 秒、之後每 5 秒，從聲音播完開始算）'},
@@ -62,9 +62,9 @@ window.LA2_CONFIG={
   {star:3,n:'情境短語表達',d:'看情境圖，自己說短語',ic:'🏞️🗣️',act:null,p:{},hint:'必要時提示',need:['phrase','phraseScene'],impl:'modify',stage:4,gap:['phrase','phraseScene']}]},
  {id:'B04',mode:'oral',n:'4｜語句表達站',ic:'📝',d:'說出完整的句子',goal:'語句建構、語言完整度及語句擴展',ind:['M4','M8','M9','M5'],legacy:5,enabled:true,
   structures:[{id:'S0',n:'語句補充',ex:'妹妹吃＿＿。'},{id:'S1',n:'基本簡單句',ex:'妹妹吃蘋果。'},{id:'S2',n:'修飾語',ex:'妹妹吃紅色的蘋果。'},{id:'S3',n:'時間與地點',ex:'妹妹早上在家吃蘋果。'},{id:'S4',n:'因果複句',ex:'因為妹妹肚子餓，所以她吃蘋果。'}],levels:[
-  {star:1,n:'引導表達',d:'跟著句子和圖卡說',ic:'🧭🗣️',act:null,p:{},hint:'語句框架、分段圖卡、語音引導',need:['struct'],impl:'new',stage:4,gap:['struct']},
-  {star:2,n:'線索表達',d:'看線索，自己說句子',ic:'🔎🗣️',act:null,p:{},hint:'關鍵圖卡或部分語句',need:['struct'],impl:'modify',stage:4,gap:['struct']},
-  {star:3,n:'自主表達',d:'自己說出句子',ic:'🌟🗣️',act:null,p:{},hint:'必要時提示',need:['struct'],impl:'modify',stage:4,gap:['struct'],spec:'S0–S4 由教師設定或系統推薦的規則'}]},
+  {star:1,n:'引導表達',d:'聽前面，看圖卡說出後面',ic:'🧭🗣️',act:'sentSay',p:{sx:'tail',ss:['S0','S1'],hints:['P4v'],auto:'P3',sw:3,step:5},hint:'句子補說：念前半句；3 秒沒說出念後半句第一個詞，之後每 5 秒多念一個，最後念整句',need:['struct'],impl:'built',stage:4},
+  {star:2,n:'線索表達',d:'先排好火車，再說出整句',ic:'🔎🗣️',act:'sentSay',p:{sx:'built',extra:1,ss:['S1','S2'],hints:['P4v'],auto:'P3',sw:5,step:5},hint:'先排火車（多 1 張干擾卡），再說；5 秒沒說出念每張圖卡，之後每 5 秒念整句',need:['struct'],impl:'built',stage:4},
+  {star:3,n:'自主表達',d:'句子變長挑戰：火車加長，再說一次',ic:'🌟🗣️',act:'sentSay',p:{sx:'grow',ss:['S2','S3','S4'],hints:['P4v'],auto:'P3',sw:5,step:5},hint:'從短句開始說，過關後加掛車廂再說（最多 3 階）；5 秒沒說出念每張圖卡，之後每 5 秒念整句',need:['struct'],impl:'built',stage:4,spec:'S0–S4 依星級自動分配（教師 2026-12-10），p.ss 可調整'}]},
  /* ---------- 綜合 ---------- */
  {id:'C01',mode:'integ',n:'1｜詞彙整合站',ic:'🎯',d:'先聽詞選圖，再說出來',goal:'詞彙理解與提取的整合、不同表徵間的轉換',ind:['M1','M3','M4','M5'],legacy:1,enabled:true,levels:[
   {star:1,n:'引導說詞',d:'選圖片，再跟著提示說',ic:'🖼️🗣️',act:'pickSay',p:{n:3,dist:'mix',nudge:1,hints:['P3v','P4v'],auto:'P3',sw:3,step:5},hint:'3 秒沒說出念第一個注音，之後每 5 秒：第 1 個字 → 前 2 個字 → … → 整個詞',need:['name'],impl:'adapt',stage:1},
