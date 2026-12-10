@@ -1,0 +1,103 @@
+/* 詞彙特快車｜Android 麥克風完全沒有音波（教師 2026-12-10）
+   真機上「拿到麥克風、但收到的聲音全是 0」，長條就完全不動。常見原因：
+   ① Android 12 以上快速設定的「麥克風存取權」關閉（網頁照樣拿得到麥克風，系統只給靜音）
+   ② 系統沒有給 Chrome 麥克風權限，或麥克風被其他 App 占用（Android 兩個程式同時收音，只有一個收得到）
+   ③ 語音辨識（Google）優先拿走麥克風，網頁自己的麥克風變成全是 0
+   ④ 音訊處理器（AudioContext）停在暫停狀態（原本只呼叫 resume()，沒有等、也沒有檢查）
+   做法：測試麥克風時自動判斷原因、自動重試一次、用白話寫出要怎麼修；
+         練習中如果網頁麥克風全是 0、但語音辨識開著，聲波與「有沒有開口」改由語音辨識的事件驅動（題目照常判定）。
+   真的麥克風一定有一點背景雜音，所以「全是 0」只會在上面這些情況出現；電腦、iPad 正常時完全不會切換。 */
+if(LA2.on){
+const MF={asrMode:false,lv:0,recs:new Set()};window.LA2MF=MF;
+MF.ua=navigator.userAgent||'';
+MF.android=/Android/i.test(MF.ua);
+MF.inApp=/\bLine\/|FBAN|FBAV|Instagram|MicroMessenger|KAKAOTALK/i.test(MF.ua);
+MF.AC=()=>window.AudioContext||window.webkitAudioContext;
+/* ---------- 叫醒音訊處理器：按下的瞬間先叫一次（不用等），拿到麥克風後再等它真的開始 ---------- */
+MF.kick=()=>{try{const AC=MF.AC();if(!AC)return;ac=ac||new AC();if(ac.state!=='running'&&ac.resume)ac.resume().catch(()=>{})}catch(e){}};
+MF.wake=async(fresh)=>{const AC=MF.AC();if(!AC)return null;try{ac=ac||new AC();if(ac.state!=='running'&&ac.resume)await Promise.race([ac.resume(),new Promise(r=>setTimeout(r,600))])}catch(e){}
+ if(ac.state!=='running'&&fresh){try{const n=new AC();if(n.resume)await Promise.race([n.resume(),new Promise(r=>setTimeout(r,600))]);if(n.state==='running'){try{ac.close&&ac.close()}catch(e){}ac=n}}catch(e){}}
+ return ac.state};
+/* 畫面任何地方被點一下：把暫停的音訊處理器叫醒（涵蓋所有用到麥克風、播放的地方） */
+['pointerdown','touchend','keydown'].forEach(k=>addEventListener(k,()=>{try{if(typeof ac!=='undefined'&&ac&&ac.state==='suspended')ac.resume().catch(()=>{})}catch(e){}},{capture:true,passive:true}));
+/* ---------- 檢查收到的聲音：1.5 秒內是不是全部是 0 ---------- */
+MF.track=st=>{try{return st&&st.getAudioTracks&&st.getAudioTracks()[0]||null}catch(e){return null}};
+MF.peek=an=>{const b=new Float32Array(an.fftSize);if(an.getFloatTimeDomainData)an.getFloatTimeDomainData(b);else{const u=new Uint8Array(an.fftSize);an.getByteTimeDomainData(u);for(let i=0;i<u.length;i++)b[i]=(u[i]-128)/128}
+ let m=0,s=0,pk=0;for(const x of b)m+=x;m/=b.length;for(const x of b){const d=x-m;s+=d*d;const a=Math.abs(x);if(a>pk)pk=a}return{db:20*Math.log10(Math.sqrt(s/b.length)+1e-12),pk}};
+MF.probe=async(st,ms)=>{const tr=MF.track(st),o={label:tr&&tr.label||'',muted:!!(tr&&tr.muted),ended:!tr||tr.readyState==='ended',ac:typeof ac!=='undefined'&&ac?ac.state:'none',zero:true,db:-240};
+ if(o.ended||!ac)return{...o,why:'ended'};let src,an;try{src=ac.createMediaStreamSource(st);an=ac.createAnalyser();an.fftSize=1024;src.connect(an)}catch(e){return{...o,why:'fail',err:String(e&&e.name)}}
+ const end=performance.now()+(ms||1500);while(performance.now()<end){await new Promise(r=>setTimeout(r,100));const p=MF.peek(an);if(p.db>o.db)o.db=p.db;if(p.pk>1e-6){o.zero=false;break}}
+ try{src.disconnect()}catch(e){}o.ac=ac.state;o.muted=!!(tr&&tr.muted);o.db=Math.round(o.db);
+ o.why=!o.zero?'ok':o.ac!=='running'?'suspended':o.muted?'muted':'zero';return o};
+/* ---------- 停掉所有語音辨識（Android 上它會搶走麥克風）---------- */
+MF.stopAsr=()=>{try{if(typeof stopAsr==='function'&&typeof ASR!=='undefined'&&ASR.r)stopAsr()}catch(e){}for(const r of MF.recs){try{r.abort()}catch(e){}}MF.recs.clear()};
+/* 記下每一個開始的語音辨識，並聽它的「聽到聲音」事件 */
+(()=>{const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R||!R.prototype)return;const s=R.prototype.start;
+ R.prototype.start=function(){const r=this;MF.recs.add(r);if(!r.__mf&&r.addEventListener){r.__mf=1;
+   ['audiostart','soundstart','speechstart'].forEach(k=>r.addEventListener(k,()=>MF.sound(k==='speechstart'?1:.6)));
+   ['speechend','soundend'].forEach(k=>r.addEventListener(k,()=>MF.quiet()));
+   r.addEventListener('end',()=>{MF.recs.delete(r);if(MF.afterAsr){const f=MF.afterAsr;MF.afterAsr=null;setTimeout(f,300)}})}
+  return s.apply(this,arguments)}})();
+/* ---------- 白話說明 ---------- */
+MF.HELP={
+ zero:'麥克風有開，但收到的聲音<b>全是靜音</b>。請檢查：<br>① 從螢幕最上方往下滑兩次，把「<b>麥克風存取權</b>」打開（Android 12 以上）<br>② 手機「設定 → 應用程式 → Chrome → 權限 → 麥克風」選「允許」<br>③ 關掉正在用麥克風的 App（語音助理、錄音、通話）<br>做完再按一次「🎤 測試麥克風」。',
+ muted:'麥克風<b>被系統暫停</b>了，可能有其他 App 正在用麥克風（語音助理、錄音、通話、其他網頁分頁）。請關掉它們，再按一次「🎤 測試麥克風」。',
+ suspended:'聲音處理還沒有開始。請<b>點一下畫面</b>，再按一次「🎤 測試麥克風」。',
+ ended:'麥克風被關掉了，請再按一次「🎤 測試麥克風」。',
+ inApp:'現在是在 LINE 等 App 裡面打開，麥克風常常不能用。請按右上角「⋯」選「用瀏覽器開啟」，改用 Chrome。'};
+MF.note=(h,c)=>{let e=$('#pp4');const m=$('#pmeter');if(!e&&m){e=document.createElement('p');e.id='pp4';e.style.cssText='margin:4px 0;font-size:15px;line-height:1.5';m.insertAdjacentElement('afterend',e)}if(e){e.innerHTML=h||'';e.style.color=c||'#1f3a5f'}};
+MF.stat=(st,db,z)=>{const tr=MF.track(st),e=$('#pp5');let x=e;const m=$('#pmeter');if(!x&&m){x=document.createElement('p');x.id='pp5';x.style.cssText='margin:2px 0;font-size:13px;color:#5a6b80';m.insertAdjacentElement('afterend',x)}
+ if(x)x.textContent=`🎤 ${tr&&tr.label?tr.label.slice(0,40):'麥克風'}｜音量 ${db<-200?'—':Math.round(db)+' dB'}｜聲音處理 ${ac?ac.state:'—'}｜${z?'全是靜音':'收到聲音'}${tr&&tr.muted?'｜被系統暫停':''}`};
+/* ---------- 「開始前的裝置準備」→ 🎤 測試麥克風（取代原本的 V2.prepMic）---------- */
+MF.cons=plain=>plain?{audio:true}:((typeof MV!=='undefined'&&MV.constraints)?MV.constraints():{audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+MF.prepMic=async function(plain){V2.prepStop();MF.kick();MF.note('');if(MF.inApp)MF.note(MF.HELP.inApp,'#b8322b');
+ if(MF.android)MF.stopAsr();
+ const p1=$('#pp1');let st;
+ try{try{st=await navigator.mediaDevices.getUserMedia(MF.cons(plain))}catch(e){if(e&&/Overconstrained/.test(e.name))st=await navigator.mediaDevices.getUserMedia({audio:true});else throw e}}
+ catch(e){if(p1)p1.textContent='麥克風權限：'+(/NotAllowed|Security/.test(e&&e.name)?'被拒絕。請開啟權限，或選「不使用麥克風」':'找不到可用的麥克風');
+  if(/NotAllowed/.test(e&&e.name))MF.note('請點網址列左邊的圖示 → 權限 → 麥克風「允許」；如果沒有詢問視窗，請到手機「設定 → 應用程式 → Chrome → 權限 → 麥克風」選「允許」。','#b8322b');return}
+ if(!$('#prep')){st.getTracks().forEach(t=>t.stop());return}
+ await MF.wake(plain);V2.pst=st;
+ let an,src;try{src=ac.createMediaStreamSource(st);an=ac.createAnalyser();an.fftSize=1024;src.connect(an)}catch(e){MF.note('聲音處理無法啟動（'+(e&&e.name)+'），請重新整理網頁再試。','#b8322b');return}
+ V2.pan=an;V2.psrc=src;let floor=-60,last=0,zero=true;
+ const loop=()=>{if(V2.pan!==an)return;const p=MF.peek(an);if(p.pk>1e-6)zero=false;
+  /* 依「比背景大多少」顯示：背景自動慢慢跟上，小聲也看得到跳動 */
+  if(p.db>-200)floor=p.db<floor?p.db:floor+.02;const lv=Math.max(0,Math.min(1,(p.db-floor-3)/28));
+  document.querySelectorAll('#pmeter i').forEach((e,i)=>e.style.opacity=lv*12>i?1:.18);
+  const now=performance.now();if(now-last>300){last=now;MF.stat(st,p.db,zero)}V2.praf=requestAnimationFrame(loop)};loop();
+ if(p1)p1.textContent='麥克風權限：已允許 ✔　麥克風運作中';
+ const r=await MF.probe(st,1500);MF.last=r;if(V2.pan!==an)return;
+ if(r.why==='ok'){MF.note('✔ 有收到聲音。請說「啊」，長條會跟著跳動。','var(--leaf)');return}
+ if(!plain&&(r.why==='zero'||r.why==='suspended'||r.why==='muted')){MF.note('沒有收到聲音，正在自動重新開啟麥克風…','#b06a00');return MF.prepMic(true)}
+ MF.note(MF.HELP[r.why]||MF.HELP.zero,'#b8322b');try{RE.tech&&RE.tech('mic_'+r.why)}catch(e){}};
+V2.prepMic=MF.prepMic;
+/* 🗣 測試語音辨識：Android 上先把音波的麥克風關掉，辨識結束後自動恢復（看得出「辨識聽得到、音波聽不到」） */
+{const _a=V2.prepAsr;V2.prepAsr=function(){if(MF.android&&V2.pst&&typeof asrOK==="function"&&asrOK()&&S.asrAgreed){V2.prepStop();MF.afterAsr=()=>{if($('#prep'))V2.prepMic()}}return _a.apply(this,arguments)}}
+/* ---------- 練習中：拿到麥克風後檢查；全是 0 時自動補救 ---------- */
+MF.plain=false;
+{const _c=MV.constraints;MV.constraints=function(){return MF.plain?{audio:true}:_c.apply(this,arguments)}}
+MF.asrJudge=()=>typeof asrOK==='function'&&asrOK()&&(S.set.oj||'A')==='C';
+MF.watch=async()=>{const st=MIC.st;if(!st||!G.on)return;await MF.wake(false);const r=await MF.probe(st,1500);MF.last=r;if(MIC.st!==st||!G.on)return;
+ if(r.why==='ok'){MF.asrMode=false;return}
+ try{RE.tech&&RE.tech('mic_'+r.why)}catch(e){}
+ /* 語音辨識負責判定：讓聲波跟著辨識走（Android 上辨識會搶走麥克風，這是正常的） */
+ if(MF.asrJudge()){MF.asrMode=true;return}
+ /* 只偵測有沒有聲音：自動用最單純的方式重開一次 */
+ if(!MF.plain){MF.plain=true;try{micStop()}catch(e){}await micStart(true);return}
+ if(typeof toast==='function')toast('🎤 麥克風收不到聲音：請打開手機的「麥克風存取權」，或關掉正在用麥克風的 App；也可以請大人按「正確說出」。')};
+{const _s=micStart;micStart=async function(){const r=await _s.apply(this,arguments);try{if(r&&MIC.st&&MIC.st!==MF.wst){MF.wst=MIC.st;MF.watch()}}catch(e){}return r}}
+{const _s=micStop;micStop=function(){MF.wst=null;MF.lv=0;MF.inUtt=0;return _s.apply(this,arguments)}}
+/* ---------- 改由語音辨識驅動聲波與「有沒有開口」---------- */
+MF.on=()=>MF.asrMode&&G.on&&S.set.mode==='speak';
+MF.sound=v=>{if(!MF.on())return;if(MV.busy&&MV.busy())return;MF.lv=Math.max(MF.lv,v||.6);const now=performance.now();MF.lastS=now;
+ if(!MF.inUtt){MF.inUtt=1;MV.evs=MV.evs||[];MV.evs.push({ev:'vad_start',t:Date.now(),src:'asr'});if(MV.evs.length>60)MV.evs.shift();if(MV.cnt)MV.cnt.voice++;
+  const r=RE.cur;if(r){const x=r.vad=r.vad||{n:0,ms:0,peakDb:null,avgDb:null,noVoice:0,voiceNoAsr:0,asrFail:0};x.n++;x.src='asr'}}
+ MIC.state='speaking';MIC.lastV=now;IDL.act=Date.now()};
+MF.quiet=()=>{if(!MF.inUtt)return;MF.inUtt=0;MV.evs.push({ev:'vad_end',t:Date.now(),src:'asr'});if(MIC.state==='speaking')MIC.state='done'};
+{const _r=asrRes;asrRes=function(e){try{if(MF.on()&&!(MV.busy&&MV.busy()))MF.sound(1)}catch(x){}return _r.apply(this,arguments)}}
+MF.draw=()=>{if(!MF.on())return;MF.lv*=.92;if(MF.inUtt){MIC.state='speaking';MIC.lastV=Math.max(MIC.lastV||0,MF.lastS||0)}MIC.sm=MF.lv;const bars=document.querySelectorAll('#wave i');bars.forEach((b,i)=>{const e=MF.lv*(.55+.45*Math.abs(Math.sin(performance.now()/90+i*1.7)));b.style.height=(8+Math.min(92,e*100))+'%'});
+ if(MF.inUtt&&MF.lv<.05&&performance.now()-(MF.lastS||0)>1500)MF.quiet()};
+{const _m=micLoop;micLoop=function(){const r=_m.apply(this,arguments);try{MF.draw()}catch(e){}return r}}
+/* 辨識已經聽到聲音：不要再提醒「靠近麥克風」 */
+{const _n=MV.noVoice;MV.noVoice=function(){if(MF.on()&&RE.cur&&RE.cur.vad&&RE.cur.vad.n)return;return _n.apply(this,arguments)}}
+}
