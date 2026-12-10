@@ -23,7 +23,7 @@ const begin=(p,sid,k)=>p.evaluate(async([sid,k])=>{const sl=t=>new Promise(r=>se
  /* ---------- A02 ★★ 語意連連看 ---------- */
  on=await begin(p,'A02',2);r=await p.evaluate(()=>{const m=G.pk.mt,rel=(a,b)=>LA2MT.rel(a,b);let cross=0;m.L.forEach((a,i)=>m.R.forEach((b,j)=>{if(m.ans[j]!==i&&rel(a,b))cross++}));
   return{n:m.L.length,L:m.L.map(c=>c.text),R:m.R.map(c=>c.text),cross,btn:document.querySelectorAll('.mto').length,z:__z.map(x=>x.k),all:LA2MT.all().length,pairOk:m.L.every((c,i)=>LA2MT.partners(c).some(d=>d.id===m.R[m.ans.indexOf(i)].id))}});
- t('S5 一題 3 組圖對圖，答案都是「常一起出現」，不會有其他也能連的組合；開始時說明怎麼做',on&&r.n===3&&r.btn===6&&r.cross===0&&r.pairOk&&r.z.includes('MT:intro')&&r.all>=100,r);if(SHOT)await p.screenshot({path:path.join(SHOT,'s3-a02-2.png')});
+ t('S5 一題 3 組圖對圖，答案都是「常一起出現」，不會有其他也能連的組合；開始時說明怎麼做',on&&r.n===3&&r.btn===6&&r.cross===0&&r.pairOk&&r.z.some(k=>k.startsWith('MT:intro'))&&r.all>=100,r);if(SHOT)await p.screenshot({path:path.join(SHOT,'s3-a02-2.png')});
  r=await p.evaluate(async()=>{const sl=t=>new Promise(r=>setTimeout(r,t)),m=G.pk.mt,s0=S.rw.stars;__z.length=0;const j=m.ans.findIndex(i=>i!==0);LA2MT.tap('L',0);await sl(100);LA2MT.tap('R',j);await sl(300);
   return{z:__z.map(x=>x.k),tries:G.tries,done:m.done.length,add:S.rw.stars-s0,lock:G.lock,shake:!!document.querySelector('.mto.no'),msg:document.querySelector('#msg').textContent}});
  t('S6 點圖會念出詞；連錯：搖一下、不算連上、可以再試',r.z.length===2&&r.z.every(k=>k.startsWith('W:'))&&r.tries===1&&r.done===0&&r.add===0&&!r.lock&&r.shake&&/再想想看/.test(r.msg),r);
