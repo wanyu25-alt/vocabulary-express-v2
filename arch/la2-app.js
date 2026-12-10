@@ -8,7 +8,15 @@ LA2.st=id=>LA2.C.stations.find(s=>s.id===id);
 LA2.of=mode=>LA2.C.stations.filter(s=>s.mode===mode);
 LA2.lv=(s,k)=>s&&s.levels.find(l=>l.star===k);
 LA2.key=(sid,k)=>sid+'.'+k;
-LA2.offList=()=>Array.isArray(S.set.la2off)?S.set.la2off:[];
+/* 教師 2026-12-10 詞彙認識站改層級：舊紀錄沒有 lid，舊 ★★ → 新 ★、舊 ★★★ → 新 ★★、舊 ★（已刪除）→ 0（不算進任何層級）。舊紀錄本身不改。 */
+LA2.A01OLD={1:0,2:1,3:2};
+LA2.lvOf=x=>{if(!x)return 0;const s=LA2.st(x.st);if(x.lid&&s){const l=s.levels.find(l=>l.lid===x.lid);return l?l.star:0}return x.st==='A01'?(LA2.A01OLD[x.level]||0):x.level};
+/* 設定換算（每台裝置、每位學生各做一次；換算前先另存一份，可以回復） */
+LA2.migBak=(k,v)=>{try{kvGet(k).then(o=>{if(!o)kvPut(k,JSON.parse(JSON.stringify(v)))})}catch(e){}};
+LA2.migOff=()=>{const st=S.set;if(!st||st.la2a01===2)return;const a=Array.isArray(st.la2off)?st.la2off:null;
+ if(a&&a.some(k=>/^A01\.\d$/.test(k))){LA2.migBak('backup-la2off-a01v2',{la2off:a,at:Date.now()});const m={'A01.1':null,'A01.2':'A01.1','A01.3':'A01.2'};st.la2off=[...new Set(a.map(k=>k in m?m[k]:k).filter(Boolean))]}
+ st.la2a01=2};
+LA2.offList=()=>{LA2.migOff();return Array.isArray(S.set.la2off)?S.set.la2off:[]};
 LA2.enabled=(s,l)=>s.enabled!==false&&!LA2.offList().includes(s.id)&&(!l||l.enabled!==false&&!LA2.offList().includes(LA2.key(s.id,l.star)));
 LA2.built=l=>!!(l&&l.act&&LA2.ACT[l.act]&&(l.impl==='ready'||l.impl==='adapt'||l.impl==='built'));
 LA2.IMPL={ready:'已有題型，直接沿用',adapt:'已有題型，修改後已接入',built:'新建題型，已接入',modify:'已有題型，需要修改',new:'尚無題型，需要新建'};
@@ -43,7 +51,7 @@ LA2.cur=()=>FL.run&&FL.run.la2||null;
 /* 綜合題只有最後一步才算整題的獎勵；中間步驟不給鼓勵星，避免重複發放 */
 {const _e=FL.encourage;FL.encourage=function(rec){const x=G.cur&&G.cur._la2;if(LA2.cur()&&x&&x.step<x.of)return;return _e.apply(this,arguments)}}
 {const _c=RE.close;RE.close=function(){const r0=RE.cur,rv=LA2.on&&!LA2.cur()&&LA2.revOn,it=G&&G.cur&&r0&&G.cur.id===r0.cid?G.cur._la2:null,rec=_c.apply(this,arguments);try{const L=LA2.cur();if(rec&&L){rec.ext=rec.ext||{};
-  rec.ext.la2={v:LA2.C.version,mode:L.mode,st:L.sid,level:L.lv,act:L.act,step:it?it.step:1,of:it?it.of:1,heard:!!(it&&it.heard)};
+  rec.ext.la2={v:LA2.C.version,mode:L.mode,st:L.sid,level:L.lv,lid:((LA2.lv(LA2.st(L.sid),L.lv)||{}).lid)||undefined,act:L.act,step:it?it.step:1,of:it?it.of:1,heard:!!(it&&it.heard)};
   /* 剛聽過完整詞彙才說：不當作「自主提取」的證據 */
   if(it&&it.heard)rec.independent=false}else if(rec&&rv){rec.ext=rec.ext||{};rec.ext.la2={v:LA2.C.version,mode:FL.modeOf(),st:'REV',level:0,act:rec.game,step:1,of:1,heard:false}}}catch(e){console.warn('LA2 rec',e)}return rec}}
 /* 紀錄的任務代號保留原題型（分析沿用），新站別與層級存在 ext.la2 */
@@ -71,7 +79,8 @@ LA2.top=()=>{try{const m=$('#mid');if(m)m.scrollTop=0;window.scrollTo(0,0)}catch
 /* 日後由地圖或夥伴分類進入時使用：LA2.enter({mode,range,dim,sel}) 先設定教材範圍，再進站別頁 */
 LA2.enter=o=>{o=o||{};const m=FL.mem();LA2.entry=o.from||null;if(o.range)m.range=o.range;if(o.dim){m.dim=o.dim;m.sel={...(m.sel||{}),[o.dim]:o.sel||[]};m.cat='sel'}save();UI.pick(o.mode||'quiet')};
 /* 每位學生各自記住各站的學習層級；和獎勵星星（S.rw.stars）、舊版五星（ext.fl.star）是不同欄位 */
-LA2.mem=()=>{const p=LRN.cur();p.ext=p.ext||{};const x=p.ext.la2=p.ext.la2||{lv:{}};x.lv=x.lv||{};return x};
+LA2.mem=()=>{const p=LRN.cur();p.ext=p.ext||{};const nw=!p.ext.la2,x=p.ext.la2=p.ext.la2||{lv:{}};x.lv=x.lv||{};
+ if(x.a01!==2){if(!nw&&x.lv.A01!=null){LA2.migBak('backup-la2lv-a01v2-'+(p.id||'p'),{lv:{...x.lv},at:Date.now()});x.lv.A01={1:1,2:1,3:2}[x.lv.A01]||1}x.a01=2}return x};
 LA2.chk=(s,l)=>{if(!LA2.enabled(s,l))return{ok:false,msg:'老師已停用'};if(!LA2.built(l))return{ok:false,soon:1,msg:'準備中'};const m=FL.mem();if((m.range||'rec')==='pick')FL.migDim();return FL.chk(LA2.cfg(s,l),m.range||'rec',m.cat||'all')};
 LA2.back=t=>`<p class="bk"><button class="btn alt" onclick="${t==='home'?'UI.navTo(1)':'LA2.flow.back()'}">← ${t==='home'?'回首頁':'上一步'}</button></p>`;
 LA2.head=m=>P37.band(m,'',0).replace('｜</span>','</span>');

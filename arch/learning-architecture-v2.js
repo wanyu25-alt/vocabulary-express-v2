@@ -8,7 +8,7 @@
      stage 預定完成的開發階段｜gap 缺少的教材｜spec 尚待確認的教學規格
    學習站停用：enabled:false（程式預設）；教師端另可個別停用，存在 S.set.la2off。 */
 window.LA2_CONFIG={
- version:'2.0-stage02',
+ version:'2.1-a01v2',
  params:{/* 可調整的測試設定，尚待教師與語言治療師確認 */
   rewardPerQuestion:1,   /* 每完成一題的獎勵星星（教師 2026-12-01 決定：一律 1 顆）；與學習層級無關 */
   pickHints:['P1','P2','P4'],  /* 選圖題的提示順序：慢慢想 → 線索 → 指出答案；各層級可用 p.ph 另訂 */
@@ -32,10 +32,12 @@ window.LA2_CONFIG={
   {id:'integ',n:'綜合練習',ic:'🧩',mic:true,goal:'整合語言理解與表達能力，促進不同語言能力之間的連結及類化。',d:'先聽懂，再說出來'}],
  stations:[
  /* ---------- 聽讀 ---------- */
- {id:'A01',mode:'quiet',n:'1｜詞彙認識站',ic:'👂',d:'聽詞語或讀文字，找到對的圖片',goal:'聽覺詞彙辨認、語意理解、文字認讀',ind:['M1','M3','M5','M7'],legacy:1,enabled:true,levels:[
-  {star:1,n:'引導辨認',d:'看字、聽詞語，從三張圖裡選一張',ic:'🖼️',act:'pick',p:{n:3,dist:'diff',text:1,twice:1,clue:1,autoClue:1,nudge:1,ph:['R','P2','P4']},hint:'顯示國字、念兩次；選錯自動說線索；提示：再念一次 → 線索 → 指出答案',need:['img'],impl:'ready',stage:1},
-  {star:2,n:'自主辨認',d:'只靠耳朵聽，從四張同類的圖裡選一張',ic:'🍎🍇🍌',act:'pick',p:{n:4,dist:'same',ph:['R']},hint:'只有「再念一次」（不算提示）',need:['img'],impl:'ready',stage:1,spec:'同類依語言屬性的細分類；不能同時出現的易混淆詞組（params.confuse）待教師補充'},
-  {star:3,n:'文字辨認',d:'自己念念看，從三張圖裡選一張',ic:'字🖼️',act:'readPic',p:{n:3,dist:'diff',text:1,read:1,clue:1,ph:['P2']},hint:'題目是國字＋注音，不念出讀音；提示只說類別，不念出詞語',need:['imgZy'],impl:'ready',stage:2}]},
+ {id:'A01',mode:'quiet',n:'1｜詞彙認識站',ic:'👂',d:'聽詞語、讀文字、看圖選字',goal:'聽覺詞彙辨認、語意理解、文字認讀',ind:['M1','M3','M5','M7'],legacy:1,enabled:true,levels:[
+  /* 教師 2026-12-10：刪除原 ★「引導辨認」（太簡單）；原 ★★ → ★（題目加國字＋注音）、原 ★★★ → ★★、新增 ★★★「看圖選字」。
+     lid 是固定代號：舊紀錄只有星數，換算見 la2-app.js 的 LA2.lvOf */
+  {star:1,lid:'pic4',n:'聽詞選圖',d:'聽詞語、看文字，從四張同類的圖裡選一張',ic:'🍎🍇🍌',act:'pick',p:{n:4,dist:'same',zyq:1,ph:['R']},hint:'題目會念，也顯示國字＋注音；提示只有「再念一次」（不算提示）',need:['img'],impl:'ready',stage:1,spec:'同類依語言屬性的細分類；不能同時出現的易混淆詞組（params.confuse）待教師補充'},
+  {star:2,lid:'readPic',n:'文字辨認',d:'自己念念看，從三張圖裡選一張',ic:'字🖼️',act:'readPic',p:{n:3,dist:'diff',text:1,read:1,clue:1,ph:['P2']},hint:'題目是國字＋注音，不念出讀音；提示只說類別，不念出詞語',need:['imgZy'],impl:'ready',stage:2},
+  {star:3,lid:'picText',n:'看圖選字',d:'看圖片，從三個詞語裡選出對的文字',ic:'🖼️字',act:'picText',p:{n:3,dist:'same',len:1,opt:'zy',text:1,read:1,ph:['P2','P4']},hint:'題目只有圖片、不念；三個選項是國字＋注音、字數一樣的同類詞；提示：語意線索 → 指出答案',need:['imgZy'],impl:'ready',stage:2}]},
  {id:'A03',mode:'quiet',n:'2｜注音打字站',ic:'⌨️',d:'用注音把詞語打出來',goal:'語音、圖像與文字符號的連結及轉換',ind:['M2','M3','M5','M7'],legacy:2,enabled:true,levels:[
   {star:1,n:'看圖打字',d:'看圖、聽詞語，一個音一個音打',ic:'🖼️⌨️',act:'typePic',p:{},hint:'逐音語音引導',need:['imgZy'],impl:'ready',stage:1},
   {star:2,n:'聽音打字',d:'看國字、聽聲音，一個音一個音打',ic:'👂⌨️',act:'typeListen',p:{},hint:'畫面不顯示注音；一次念一個音，3 秒沒打就再念，直到打出來',need:['imgZy'],impl:'adapt',stage:1},

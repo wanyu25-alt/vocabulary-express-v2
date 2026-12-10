@@ -22,8 +22,8 @@ A1.pick=(c,n,same)=>{const scope=new Set((LRN.words(pool())||[]).map(x=>x.id)),c
  for(const pass of[1,0]){for(const{x}of cand){if(out.length>=n)break;if(out.includes(x)||out.some(y=>A1.clash(x,y)||(pass&&!same&&A1.near(x,y)>0)))continue;out.push(x)}}
  return out};
 {const _b=PICK.build;PICK.build=function(c){const r=_b.apply(this,arguments),l=A1.lv();if(!r||!l||r.sub!=='word')return r;
- const ok=r.opts.find(o=>o.correct),d=A1.pick(c,l.p.n-1,l.p.dist==='same');if(!d.length)return r;
- r.opts=shuffle([ok,...d.map(x=>({cid:x.id,img:x.img,imgId:WD.imgId(x),correct:false,gen:false}))]);r.ci=r.opts.findIndex(o=>o.correct);if(l.p.text)r.txt=1;return r}}
+ const ok=r.opts.find(o=>o.correct),d=l.act==='picText'?A1.pickT(c,l.p.n-1):A1.pick(c,l.p.n-1,l.p.dist==='same');if(!d.length)return r;
+ r.opts=shuffle([ok,...d.map(x=>({cid:x.id,img:x.img,imgId:WD.imgId(x),correct:false,gen:false}))]);if(l.act==='picText'&&d.length<l.p.n-1)return r;r.ci=r.opts.findIndex(o=>o.correct);if(l.p.text)r.txt=1;return r}}
 /* ---------- 國字：★ 直接顯示；★★ 不顯示（聲音播不出來時，原本的文字備援照常出現）---------- */
 {const _s=PICK.show;PICK.show=function(){const r=_s.apply(this,arguments);try{const l=A1.lv(),b=$('#pkt');if(l&&b)b.style.display='none'}catch(e){}return r}}
 /* ---------- 念題：★ 念兩次，中間停一下；學生已經作答或按了按鈕就不再念 ---------- */
@@ -44,25 +44,65 @@ A1.help=()=>{const q=G.rid+':'+G.i,same=()=>G.on&&!G.lock&&!G.paused&&G.rid+':'+
  const used=RE.cur&&RE.cur.hints.some(h=>h.type==='P2');if(!used&&LA2.phOrder().includes('P2'))PICK.hint('P2');else PICK.play(0);LA2.phUi()};setTimeout(tick,350)};
 {const _c=PICK.choose;PICK.choose=function(){const n=G.tries,r=_c.apply(this,arguments);try{const l=A1.lv();if(l&&l.p.autoClue&&G.on&&!G.lock&&G.tries>n)A1.help()}catch(e){}return r}}
 /* 紀錄：這一題有沒有顯示國字、幾個選項、是不是同類 */
-{const _c=RE.close;RE.close=function(){const l=A1.lv(),pk=G&&G.pk,rec=_c.apply(this,arguments);try{if(rec&&l&&pk&&rec.ext&&rec.ext.la2){rec.ext.la2.text=pk.txt?1:0;rec.ext.la2.opts=pk.opts.length;rec.ext.la2.dist=l.p.dist}}catch(e){}return rec}}
+{const _c=RE.close;RE.close=function(){const l=A1.lv(),pk=G&&G.pk,rec=_c.apply(this,arguments);try{if(rec&&l&&pk&&rec.ext&&rec.ext.la2){rec.ext.la2.text=pk.txt||l.p.zyq?1:0;rec.ext.la2.opts=pk.opts.length;rec.ext.la2.dist=l.p.dist}}catch(e){}return rec}}
 /* ==================== ★★★ 文字辨認 ==================== */
 A1.rd=()=>{const l=A1.lv();return l&&l.p.read?l:null};
+A1.pt=()=>{const l=A1.lv();return l&&l.act==='picText'?l:null};
 /* 一個國字配一組注音才能出題 */
 A1.toks=c=>{const t=zyToks(c.zy||'');return t.length===[...(c.text||'')].length?t:null};
 A1.fRead=c=>!!(c.img&&c.zy&&c.text&&!c.part&&A1.toks(c)&&PH.ok(c,'pick','word'));
 LA2.ACT.readPic=(s,l)=>({...FL.cPick('word',l.n,{pkN:l.p.n,pkDist:l.p.dist}),ok:()=>LA2.cnt(A1.fRead,'有圖片和注音的詞彙'),la2f:A1.fRead});
+LA2.ACT.picText=LA2.ACT.readPic;
+A1.card=id=>S.cards.find(x=>x.id===id);
 /* 直式注音：輕聲在最上面，其他聲調在右邊 */
 A1.zyHtml=c=>{const t=A1.toks(c)||[];return[...c.text].map((x,i)=>{const a=(t[i]||[]).filter(s=>s!==' '),sy=a.filter(s=>!/[ˊˇˋ˙]/.test(s)),tn=a.find(s=>/[ˊˇˋ]/.test(s))||'',li=a.includes('˙');
  return`<span class="la2z"><b>${esc(x)}</b><span class="la2zc"><i>${li?'<s class="q">˙</s>':''}${sy.map(s=>`<s>${esc(s)}</s>`).join('')}</i><u>${tn}</u></span></span>`}).join('')};
-{const _s=PICK.show;PICK.show=function(){const r=_s.apply(this,arguments);try{const m=$('#mid'),q=m&&m.querySelector('.pkq'),c=G.cur;if(A1.rd()&&q&&c){const rep=q.querySelector('.rep'),t=$('#pkt'),w=$('#pkw');if(rep)rep.remove();if(t)t.parentNode.remove();if(w)w.remove();const d=m.querySelector('#word');
+{const _s=PICK.show;PICK.show=function(){const r=_s.apply(this,arguments);try{const m=$('#mid'),q=m&&m.querySelector('.pkq'),c=G.cur;if(A1.rd()&&!A1.pt()&&q&&c){const rep=q.querySelector('.rep'),t=$('#pkt'),w=$('#pkw');if(rep)rep.remove();if(t)t.parentNode.remove();if(w)w.remove();const d=m.querySelector('#word');
  if(d)d.remove();q.insertAdjacentHTML('afterbegin',`<div id="la2rd" aria-label="${esc(c.text)}">${A1.zyHtml(c)}</div>`)}}catch(e){console.warn('LA2 read',e)}return r}}
 /* 這個層級不播放題目 */
 {const _p=PICK.play;PICK.play=function(){if(A1.rd())return;return _p.apply(this,arguments)}}
-{const _c=PICK.choose;PICK.choose=function(){const n=G.tries,r=_c.apply(this,arguments);try{const m=$('#msg');if(A1.rd()&&m&&G.on&&!G.lock&&G.tries>n)m.textContent='再看一次字，念念看'}catch(e){}return r}}
-{const _t=V2.tasks;V2.tasks=function(){return A1.rd()?[['read','👀 看字'],['pick','🖼 選']]:_t.apply(this,arguments)}}
+{const _c=PICK.choose;PICK.choose=function(){const n=G.tries,r=_c.apply(this,arguments);try{const m=$('#msg');if(A1.rd()&&m&&G.on&&!G.lock&&G.tries>n)m.textContent=A1.pt()?'再看看圖，念念看每個詞':'再看一次字，念念看'}catch(e){}return r}}
+{const _t=V2.tasks;V2.tasks=function(){return A1.pt()?[['read','🖼 看圖'],['pick','字 選字']]:A1.rd()?[['read','👀 看字'],['pick','🖼 選']]:_t.apply(this,arguments)}}
 /* 紀錄：自己讀字不是聽覺理解，改記為「認讀文字」，不進入聽覺理解統計，也不排進聽力複習 */
-GAMEN.read='認讀文字（看字選圖）';
+GAMEN.read='認讀文字（看字選圖、看圖選字）';
 {const _u=REV.upd;REV.upd=function(){if(A1.rd())return;return _u.apply(this,arguments)}}
 {const _c=RE.close;RE.close=function(){const l=A1.rd(),rec=_c.apply(this,arguments);if(rec&&l&&rec.game==='pick'){rec.game='read';rec.channel='literacy';rec.taskId='S1.read';rec.indicators=(LA2.st('A01').ind||[]).filter(x=>x!=='M1')}return rec}}
-{const st=document.createElement('style');st.textContent='#la2rd{display:flex;justify-content:center;flex-wrap:nowrap;gap:clamp(6px,1.2vw,16px);line-height:1;font-size:clamp(34px,min(9vh,11vw),76px);padding:2px 0}.la2z{display:inline-flex;align-items:center;gap:.06em}.la2z b{font-weight:800}.la2zc{display:inline-flex;align-items:center;font-size:.4em;font-weight:700;min-width:1.7em}.la2zc i{display:flex;flex-direction:column;font-style:normal;line-height:1}.la2zc s{text-decoration:none;display:block;text-align:center}.la2zc s.q{font-size:1.9em;height:.35em;line-height:.6}.la2zc u{text-decoration:none;font-size:1.5em;line-height:1;margin-left:.02em;min-width:.5em}';document.head.appendChild(st)}
+{const st=document.createElement('style');st.textContent='#la2rd,#la2zq{display:flex;justify-content:center;flex-wrap:nowrap;gap:clamp(6px,1.2vw,16px);line-height:1;font-size:clamp(34px,min(9vh,11vw),76px);padding:2px 0}.la2z{display:inline-flex;align-items:center;gap:.06em}.la2z b{font-weight:800}.la2zc{display:inline-flex;align-items:center;font-size:.4em;font-weight:700;min-width:1.7em}.la2zc i{display:flex;flex-direction:column;font-style:normal;line-height:1}.la2zc s{text-decoration:none;display:block;text-align:center}.la2zc s.q{font-size:1.9em;height:.35em;line-height:.6}.la2zc u{text-decoration:none;font-size:1.5em;line-height:1;margin-left:.02em;min-width:.5em}';document.head.appendChild(st)}
+
+/* ==================== 教師 2026-12-10：★ 聽詞選圖的題目加國字＋注音（照樣念題目）==================== */
+{const _s=PICK.show;PICK.show=function(){const r=_s.apply(this,arguments);try{const l=A1.lv(),m=$('#mid'),q=m&&m.querySelector('.pkq'),c=G.cur;
+ if(l&&l.p.zyq&&q&&c&&!q.querySelector('#la2zq'))q.insertAdjacentHTML('afterbegin',`<div id="la2zq" aria-label="${esc(c.text)}">${A1.zyHtml(c)}</div>`)}catch(e){console.warn('LA2 zyq',e)}return r}}
+/* ==================== ★★★ 看圖選字：題目只有圖片、不念；三個選項是國字＋注音、字數一樣的同類詞 ==================== */
+A1.len=c=>[...(c.text||'')].length;
+/* 錯的選項：字數一樣＞同類＞教材範圍內；不夠時放寬字數。仍然避開互相包含、上下位、易混淆的詞 */
+A1.pickT=(c,n)=>{const scope=new Set((LRN.words(pool())||[]).map(x=>x.id)),L=A1.len(c),
+  cand=shuffle(S.cards.filter(x=>x.id!==c.id&&A1.fRead(x)&&!(window.LA2H&&LA2H(x))&&(scope.has(x.id)||x.lib)&&!A1.clash(c,x))).map(x=>({x,l:A1.len(x)===L?1:0,k:A1.near(c,x),s:scope.has(x.id)?1:0}));
+ cand.sort((a,b)=>b.l-a.l||b.k-a.k||b.s-a.s);const out=[];
+ for(const{x}of cand){if(out.length>=n)break;if(out.some(y=>A1.clash(x,y)||y.text===x.text))continue;out.push(x)}return out};
+{const _s=PICK.show;PICK.show=function(){const r=_s.apply(this,arguments);try{const m=$('#mid'),q=m&&m.querySelector('.pkq'),c=G.cur,pk=G.pk;if(A1.pt()&&q&&c&&pk){
+  ['.rep','#pkw','#word','#la2rd','#la2zq'].forEach(k=>{const e=q.querySelector(k);if(e)e.remove()});const t=$('#pkt');if(t&&t.parentNode)t.parentNode.remove();
+  const g=q.querySelector('.pkg');if(g){g.classList.add('la2pt');const mx=Math.max(...pk.opts.map(o=>A1.len(A1.card(o.cid)||{text:''}))) ;g.style.setProperty('--ptl',mx||2);
+   [...g.querySelectorAll('.pko')].forEach((b,i)=>{const o=pk.opts[i],w=o&&A1.card(o.cid);if(!w)return;b.innerHTML=`<span class="la2ptw">${A1.zyHtml(w)}</span>`;b.setAttribute('aria-label',w.text)})}
+  if(!q.querySelector('#la2pq'))q.insertAdjacentHTML('afterbegin',`<div id="la2pq"><img src="${esc(c.img)}" alt=""></div>`)}}catch(e){console.warn('LA2 picText',e)}return r}}
+/* 版面：手機直放或窄畫面三個選項排一欄，其他排一列；圖片和字依畫面大小自動調整，不用捲動 */
+{const _r=P46.run;P46.run=function(){const m=$('#mid'),g=m&&m.querySelector('.pkg.la2pt'),pq=m&&m.querySelector('#la2pq');if(!g||!pq||!G.on||!A1.pt())return _r.apply(this,arguments);
+ try{const cs=getComputedStyle(m),H=m.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),W=m.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),set=(k,v)=>m.style.setProperty(k,v),
+  over=()=>m.scrollHeight>m.clientHeight+1||m.scrollWidth>m.clientWidth+1,L=+g.style.getPropertyValue('--ptl')||2;
+  [...m.children].forEach(e=>{e.style.zoom=''});g.classList.remove('p46');
+  let rest=0;[...g.parentNode.children].forEach(e=>{if(e!==g&&e!==pq)rest+=e.getBoundingClientRect().height+8});
+  const fr=(W/3-70)/(L*2),fc=(W-70)/(L*2),col=W<560||W/H<.8||(fr<38&&H-rest-3*(Math.min(64,fc)*1.3+30)-24>=200);g.classList.toggle('la2col',col);
+  let f=Math.floor(Math.min(64,col?fc:fr));f=Math.max(24,f);
+  const optH=f=>col?3*(f*1.3+30)+24:f*1.3+30;
+  let s=Math.floor(Math.min(420,W*(col?.8:.6),H-rest-optH(f)-24));
+  while(s<120&&f>28){f-=2;s=Math.floor(Math.min(420,W*(col?.8:.6),H-rest-optH(f)-24))}
+  set('--ptf',f+'px');set('--pts',Math.max(80,s)+'px');
+  const wide=()=>m.scrollWidth>m.clientWidth+1||g.scrollWidth>g.clientWidth+1,tall=()=>m.scrollHeight>m.clientHeight+1;
+  for(let i=0;i<30&&wide()&&f>24;i++){f-=2;set('--ptf',f+'px')}
+  for(let i=0;i<40&&tall()&&s>80;i++){s-=8;set('--pts',s+'px')}
+  for(let i=0;i<20&&over()&&f>24;i++){f-=2;set('--ptf',f+'px')}}catch(e){console.warn('LA2 picText fit',e)}}}
+{const st=document.createElement('style');st.textContent='#la2pq{display:flex;justify-content:center}#la2pq img{width:var(--pts,260px);height:var(--pts,260px);object-fit:contain;border-radius:18px;background:#fff;border:3px solid #dbe5f3}'
+ +'#la2zq{font-size:clamp(30px,min(7vh,9vw),60px)}'
+ +'.pkg.la2pt{grid-template-columns:repeat(3,auto);gap:12px;width:auto}.pkg.la2pt.la2col{grid-template-columns:1fr;width:min(100%,560px)}'
+ +'.pkg.la2pt .pko{min-height:0;display:flex;align-items:center;justify-content:center;padding:10px 18px;font-size:var(--ptf,44px);color:#1f3a5f}'
+ +'.la2ptw{display:flex;justify-content:center;flex-wrap:nowrap;gap:.12em;line-height:1;pointer-events:none}';document.head.appendChild(st)}
 }

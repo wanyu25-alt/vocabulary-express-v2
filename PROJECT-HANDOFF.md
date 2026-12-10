@@ -5,12 +5,13 @@
 > **重要教訓**：增量包必須以 GitHub 實際提交為基準（不是舊 ZIP）；交付前比對校驗碼；部署後用 Console `APP.build+' '+APP.id` 確認版本。教師以 GitHub 網頁版「Add file → Upload files」上傳，**只能拖入檔案本身，不能拖整個資料夾**（曾因此產生子資料夾 vocabulary-express-v22_2-patch／v22_3-patch，待刪除）。
 > 新對話請提供：GitHub 目前的實際檔案（或最新完整網站）＋本文件＋DEVELOPMENT-ROADMAP.md。
 
-## 0-Z. 新專案與第 02 階段（最新，v23.6.6）
-- **升版注意**：`index.html` 載入 `arch/*.js` 的 7 行帶 `?v=版本號`（避免瀏覽器用舊快取），升版時和 `APP.build` 一起改。
+## 0-Z. 新專案與第 02 階段（最新，v23.7.0）
+- **升版注意**：`index.html` 載入 `arch/*.js` 的 20 行帶 `?v=版本號`（避免瀏覽器用舊快取），升版時和 `APP.build` 一起改。
 - 儲存庫改為 `vocabulary-express-v2`（獨立專案、沒有舊歷史）。`1124-1-TEST`、`1124-1-TEST-v2` 都不再修改。
 - **資料隔離不可改回**：`vocabExpressV2`、`vocab-express-v2`、`vx2-theme`（測試 W1）。
 - `arch/la2-stage02.js`：第 02 階段，全部是包裝。測試 `tests/e2e/stage02.js`。
-- `arch/la2-pick.js`：詞彙認識站三個層級（`LA2A1`；★★★ 文字辨認的紀錄是 `game:read`）；測試 `tests/e2e/a01.js`、`a01-read.js`。
+- `arch/la2-pick.js`：詞彙認識站三個層級（`LA2A1`）。**v23.7.0 起（教師 2026-12-10）**：★ 聽詞選圖（lid `pic4`，原 ★★，題目加國字＋注音 `p.zyq`）、★★ 文字辨認（lid `readPic`，原 ★★★）、★★★ 看圖選字（lid `picText`，新；題目一張圖不念，三個國字＋注音選項、字數一樣的同類詞 `A1.pickT`，版面包裝 `P46.run`）。原 ★ 引導辨認已刪除。★★、★★★ 的紀錄是 `game:read`。測試 `tests/e2e/a01.js`、`a01-read.js`、`a01-pictext.js`。
+- **層級換算（不可移除）**：舊紀錄 `ext.la2` 只有 `level`，新紀錄多存 `lid`；統計一律用 `LA2.lvOf(x)`（詞彙認識站舊 2→1、3→2、1→0 不算）。`S.set.la2off` 與每位學生 `ext.la2.lv.A01` 各自只換算一次（旗標 `S.set.la2a01`、`ext.la2.a01`），換算前備份到 IndexedDB `backup-la2off-a01v2`、`backup-la2lv-a01v2-個案ID`。舊紀錄本身不改。
 - `arch/la2-type.js`：注音打字站 ★★（`LA2T2`，沿用 P40.cfg(3)＋ZG，重播自己計時）；測試 `tests/e2e/a03-listen.js`。
 - `arch/la2-fam.js`：上方「📊 學習分析」的「各站詞彙熟悉度」分頁（`LA2FAM`；PAR.TABS 加 'fam'、PAR.sec.fam；後台 LA.view 不列出；讀 S.recs 的 ext.la2.st／itemId／independent）與下載複習教材（RE.dl）。
 - `arch/la2-praise.js`（v23.6.2）：「答對囉」只在有答案按鈕的題目「第一次就對、沒提示、題目念完 1 秒內按下」時才說（`LA2PZ`；包裝 PICK.show／ZQ.play／PICK.choose／LA2MT.tap／ok／AM.say，只攔 'ok'；紀錄 ext.praise）。
