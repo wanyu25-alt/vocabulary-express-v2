@@ -13,11 +13,20 @@ const prep=(p,setup,wait)=>p.evaluate(async([setup,wait])=>{const sl=t=>new Prom
 (async()=>{const b=await chromium.launch();let p=await open(b);
  /* 1 正常 */
  let r=await prep(p,null,2600);
- T('M1 正常：長條會動，寫「有收到聲音」，狀態列寫收到聲音',r.mx>=3&&/有收到聲音/.test(r.pp4)&&/收到聲音/.test(r.pp5)&&r.gum===1,r);
+ T('M1 正常：長條會動，寫「有聽到說話的聲音」，狀態列寫收到聲音',r.mx>=3&&/有聽到說話的聲音/.test(r.pp4)&&/收到聲音/.test(r.pp5)&&r.gum===1,r);
+ /* 1b 版本號 */
+ T('M1b 裝置準備畫面顯示版本號',await p.evaluate(()=>{V2.prep(()=>{});const t=(document.querySelector('#prepver')||{}).textContent||'';V2.prepX();return t.includes(APP.build)}));
+ /* 1c 收得到一點點聲音、但說話時長條不跳（真機照片：只亮第一格）→ 換最單純的方式重開，成功就記住 */
+ r=await prep(p,"async()=>{localStorage.removeItem('vx2-micplain');LA2MF.plain=false;const md=navigator.mediaDevices,g=md.getUserMedia.bind(md);md.getUserMedia=async c=>{const s=await g(c);__mic.voice(c&&c.audio===true?.3:0);return s}}",12000);
+ const kp=await p.evaluate(()=>{delete navigator.mediaDevices.getUserMedia;return localStorage.getItem('vx2-micplain')});
+ T('M1c 很小聲、說話長條不跳：自動換方式重開，成功後記住這台裝置',r.gum===2&&/有聽到說話的聲音/.test(r.pp4)&&kp==='1',{r,kp});
+ r=await prep(p,"async()=>{const md=navigator.mediaDevices,g=md.getUserMedia.bind(md);md.getUserMedia=async c=>{const s=await g(c);__mic.voice(0);return s}}",20000);
+ await p.evaluate(()=>{delete navigator.mediaDevices.getUserMedia;localStorage.removeItem('vx2-micplain');LA2MF.plain=false});
+ T('M1d 一直沒有說話的聲音：寫出靠近麥克風、拔耳機、麥克風存取權等步驟',/沒有聽到說話的聲音/.test(r.pp4)&&/拔掉耳機/.test(r.pp4)&&/麥克風存取權/.test(r.pp4),r);
  /* 2 全是 0，重開後就好（例如剛打開麥克風存取權） */
  r=await prep(p,"async()=>{window.__micZ=1;const md=navigator.mediaDevices,g=md.getUserMedia.bind(md);md.getUserMedia=async c=>{const s=await g(c);window.__micZ=0;window.__cons=(window.__cons||[]).concat([JSON.stringify(c)]);return s}}",5200);
  const cs=await p.evaluate(()=>{const c=window.__cons;delete navigator.mediaDevices.getUserMedia;return c});
- T('M2 全是 0：自動用最單純的方式重開一次，重開後長條會動',r.gum===2&&/有收到聲音/.test(r.pp4)&&r.mx>=3&&cs[1]==='{"audio":true}',{r,cs});
+ T('M2 全是 0：自動用最單純的方式重開一次，重開後長條會動',r.gum===2&&/有聽到說話的聲音/.test(r.pp4)&&r.mx>=3&&cs[1]==='{"audio":true}',{r,cs});
  /* 3 一直全是 0 */
  r=await prep(p,"async()=>{window.__micZ=1}",5200);await p.evaluate(()=>{window.__micZ=0});
  T('M3 一直全是 0：寫出「麥克風存取權」與 Chrome 權限的步驟，狀態列寫全是靜音',r.gum===2&&/麥克風存取權/.test(r.pp4)&&/設定 → 應用程式 → Chrome/.test(r.pp4)&&/全是靜音/.test(r.pp5)&&r.why==='zero',r);
@@ -27,7 +36,7 @@ const prep=(p,setup,wait)=>p.evaluate(async([setup,wait])=>{const sl=t=>new Prom
  T('M4 被系統暫停：說明有其他 App 正在用麥克風',/被系統暫停/.test(r.pp4)&&/其他 App/.test(r.pp4)&&r.why==='muted',r);
  /* 5 音訊處理器叫不醒 → 自動換新的 */
  r=await prep(p,"async()=>{await ac.suspend();ac.resume=()=>Promise.resolve()}",5200);
- T('M5 聲音處理停住、叫不醒：自動換一個新的，長條會動',/有收到聲音/.test(r.pp4)&&r.ac==='running'&&r.mx>=3,r);
+ T('M5 聲音處理停住、叫不醒：自動換一個新的，長條會動',/有聽到說話的聲音/.test(r.pp4)&&r.ac==='running'&&r.mx>=3,r);
  /* 6 點一下畫面就叫醒 */
  const w=await p.evaluate(async()=>{await ac.suspend();const a=ac.state;document.body.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));await new Promise(r=>setTimeout(r,300));return[a,ac.state]});
  T('M6 聲音處理暫停時，點一下畫面就恢復',w.join()==='suspended,running',w);

@@ -44,6 +44,7 @@ MF.HELP={
  muted:'麥克風<b>被系統暫停</b>了，可能有其他 App 正在用麥克風（語音助理、錄音、通話、其他網頁分頁）。請關掉它們，再按一次「🎤 測試麥克風」。',
  suspended:'聲音處理還沒有開始。請<b>點一下畫面</b>，再按一次「🎤 測試麥克風」。',
  ended:'麥克風被關掉了，請再按一次「🎤 測試麥克風」。',
+ quiet:'麥克風有開，但<b>沒有聽到說話的聲音</b>（長條不跳）。請試試：<br>① 對著平板（手機）上方的麥克風孔，大聲說「啊」<br>② 拔掉耳機、關掉藍牙耳機<br>③ 從螢幕最上方往下滑兩次，確認「<b>麥克風存取權</b>」是打開的<br>④ 關掉其他正在用麥克風的 App<br>再按一次「🎤 測試麥克風」。還是不行，請選「不使用麥克風（由老師確認）」，並把長條下面那行小字拍照回報。',
  inApp:'現在是在 LINE 等 App 裡面打開，麥克風常常不能用。請按右上角「⋯」選「用瀏覽器開啟」，改用 Chrome。'};
 MF.note=(h,c)=>{let e=$('#pp4');const m=$('#pmeter');if(!e&&m){e=document.createElement('p');e.id='pp4';e.style.cssText='margin:4px 0;font-size:15px;line-height:1.5';m.insertAdjacentElement('afterend',e)}if(e){e.innerHTML=h||'';e.style.color=c||'#1f3a5f'}};
 MF.stat=(st,db,z)=>{const tr=MF.track(st),e=$('#pp5');let x=e;const m=$('#pmeter');if(!x&&m){x=document.createElement('p');x.id='pp5';x.style.cssText='margin:2px 0;font-size:13px;color:#5a6b80';m.insertAdjacentElement('afterend',x)}
@@ -59,22 +60,31 @@ MF.prepMic=async function(plain){V2.prepStop();MF.kick();MF.note('');if(MF.inApp
  if(!$('#prep')){st.getTracks().forEach(t=>t.stop());return}
  await MF.wake(plain);V2.pst=st;
  let an,src;try{src=ac.createMediaStreamSource(st);an=ac.createAnalyser();an.fftSize=1024;src.connect(an)}catch(e){MF.note('聲音處理無法啟動（'+(e&&e.name)+'），請重新整理網頁再試。','#b8322b');return}
- V2.pan=an;V2.psrc=src;let floor=-60,last=0,zero=true;
- const loop=()=>{if(V2.pan!==an)return;const p=MF.peek(an);if(p.pk>1e-6)zero=false;
+ V2.pan=an;V2.psrc=src;let floor=-60,last=0,zero=true;const t0=performance.now();MF.rise=0;
+ const loop=()=>{if(V2.pan!==an)return;const p=MF.peek(an);if(p.pk>1e-6)zero=false;if(performance.now()-t0>600&&p.db>-200){const d=p.db-floor;if(d>MF.rise)MF.rise=d}
   /* 依「比背景大多少」顯示：背景自動慢慢跟上，小聲也看得到跳動 */
   if(p.db>-200)floor=p.db<floor?p.db:floor+.02;const lv=Math.max(0,Math.min(1,(p.db-floor-3)/28));
   document.querySelectorAll('#pmeter i').forEach((e,i)=>e.style.opacity=lv*12>i?1:.18);
   const now=performance.now();if(now-last>300){last=now;MF.stat(st,p.db,zero)}V2.praf=requestAnimationFrame(loop)};loop();
  if(p1)p1.textContent='麥克風權限：已允許 ✔　麥克風運作中';
  const r=await MF.probe(st,1500);MF.last=r;if(V2.pan!==an)return;
- if(r.why==='ok'){MF.note('✔ 有收到聲音。請說「啊」，長條會跟著跳動。','var(--leaf)');return}
+ if(r.why==='ok'){MF.note('麥克風有開。請對著平板（手機）說「啊」，看長條有沒有跳動…','#2f6fe4');
+  /* v23.7.2：收得到一點點聲音、但說話時長條不跳（真機照片：只亮第一格）→ 換最單純的方式重開一次；成功就記住這台裝置用這個方式 */
+  for(let i=0;i<70&&V2.pan===an&&MF.rise<MF.SPEAK;i++)await new Promise(r=>setTimeout(r,100));if(V2.pan!==an)return;
+  if(MF.rise>=MF.SPEAK){MF.note('✔ 有聽到說話的聲音，麥克風可以使用。','var(--leaf)');if(plain)MF.keepPlain(true);return}
+  if(!plain){MF.note('沒有聽到說話的聲音，正在換一種方式重新開麥克風…','#b06a00');return MF.prepMic(true)}
+  MF.note(MF.HELP.quiet,'#b8322b');try{RE.tech&&RE.tech('mic_quiet')}catch(e){}return}
  if(!plain&&(r.why==='zero'||r.why==='suspended'||r.why==='muted')){MF.note('沒有收到聲音，正在自動重新開啟麥克風…','#b06a00');return MF.prepMic(true)}
  MF.note(MF.HELP[r.why]||MF.HELP.zero,'#b8322b');try{RE.tech&&RE.tech('mic_'+r.why)}catch(e){}};
 V2.prepMic=MF.prepMic;
+/* 裝置準備畫面顯示版本，確認平板拿到的是新版 */
+{const _p=V2.prep;V2.prep=function(){const r=_p.apply(this,arguments);try{const b=$('#prep .box');if(b&&!$('#prepver'))b.insertAdjacentHTML('beforeend',`<div id="prepver" style="text-align:right;font-size:12px;color:#8a97a8">版本 ${esc(APP.build)}</div>`)}catch(e){}return r}}
 /* 🗣 測試語音辨識：Android 上先把音波的麥克風關掉，辨識結束後自動恢復（看得出「辨識聽得到、音波聽不到」） */
 {const _a=V2.prepAsr;V2.prepAsr=function(){if(MF.android&&V2.pst&&typeof asrOK==="function"&&asrOK()&&S.asrAgreed){V2.prepStop();MF.afterAsr=()=>{if($('#prep'))V2.prepMic()}}return _a.apply(this,arguments)}}
 /* ---------- 練習中：拿到麥克風後檢查；全是 0 時自動補救 ---------- */
-MF.plain=false;
+MF.SPEAK=12;   /* 比背景大 12 dB 以上才算「有聽到說話」 */
+MF.keepPlain=v=>{MF.plain=!!v;try{localStorage.setItem('vx2-micplain',v?'1':'0')}catch(e){}};
+MF.plain=(()=>{try{return localStorage.getItem('vx2-micplain')==='1'}catch(e){return false}})();
 {const _c=MV.constraints;MV.constraints=function(){return MF.plain?{audio:true}:_c.apply(this,arguments)}}
 MF.asrJudge=()=>typeof asrOK==='function'&&asrOK()&&(S.set.oj||'A')==='C';
 MF.watch=async()=>{const st=MIC.st;if(!st||!G.on)return;await MF.wake(false);const r=await MF.probe(st,1500);MF.last=r;if(MIC.st!==st||!G.on)return;
