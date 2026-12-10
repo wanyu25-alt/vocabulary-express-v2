@@ -11,9 +11,12 @@ const begin=(p,sid,k)=>p.evaluate(async([sid,k])=>{const sl=t=>new Promise(r=>se
  /* 題庫 */
  let r=await p.evaluate(()=>{let n=0,bad=[],noimg=[];const ks={};for(const [id,qs] of LA2QB.map){const c=byId(id);if(!c||!c.img)noimg.push(id);for(const q of qs){n++;ks[q.k]=(ks[q.k]||0)+1;if(c&&q.q.includes(c.text))bad.push(q.q)}}
   return{w:LA2QB.map.size,n,ks,bad,noimg,orig:S.cards.filter(c=>{const w=LM.map.get(c.id);return w&&w.clz}).length}});
- t('Q1 題庫：700 多個詞、1100 題以上，四種問法都有；問句裡沒有答案；都有圖片',r.w>=700&&r.n>=1100&&['f','u','a','p'].every(k=>r.ks[k]>=100)&&!r.bad.length&&!r.noimg.length,r);
- r=await p.evaluate(()=>{const w=['狗','剪刀','醫生','醫院','頭','爸爸'].map(t=>S.cards.find(c=>c.text===t));return{qa:w.map(c=>[c.text,LA2QA.f(c)]),orig:w.map(c=>[c.text,!!(LM.map.get(c.id)||{}).clz])}});
- t('Q2 人物、職業、地點、身體的詞也能出題（原本沒有問句）',r.qa.every(x=>x[1]),r);
+ t('Q1 題庫：990 個詞以上、2000 題以上，六種問法都有；問句裡沒有答案；都有圖片',r.w>=990&&r.n>=2000&&['f','u','a','p','o','c'].every(k=>r.ks[k]>=100)&&!r.bad.length&&!r.noimg.length,r);
+ r=await p.evaluate(async()=>{const V=await(await fetch('vocab/vocabulary.json')).json(),L={},C={};for(const c of V){if(!c.hasImage)continue;const qs=LA2QB.map.get(c.id)||[],l=L[c.levelId]=L[c.levelId]||{w:0,has:0,n:0},k=C[c.category]=C[c.category]||{w:0,has:0};l.w++;k.w++;if(qs.length){l.has++;k.has++;l.n+=qs.length}}return{L,C}});
+ t('Q1b 每個 Level 的詞幾乎都有題（≥96%），每個 Level 至少 75 題',Object.keys(r.L).length===20&&Object.values(r.L).every(l=>l.has>=l.w*0.96&&l.n>=75),r.L);
+ t('Q1c 每個分類的詞幾乎都有題（≥95%）',Object.keys(r.C).length>=10&&Object.values(r.C).every(k=>k.has>=k.w*0.95),r.C);
+ r=await p.evaluate(()=>{const w=['狗','剪刀','醫生','醫院','頭','爸爸','吃飯','開心','大','早上','五','左邊','謝謝','紅色'].map(t=>S.cards.find(c=>c.text===t));return{qa:w.map(c=>[c.text,LA2QA.f(c)]),orig:w.map(c=>[c.text,!!(LM.map.get(c.id)||{}).clz])}});
+ t('Q2 人物、職業、地點、身體，以及動作、情緒、形容、時間、方位、數字、禮貌用語、顏色的詞都能出題',r.qa.every(x=>x[1]),r);
  /* 輪流換問法 */
  r=await p.evaluate(()=>{localStorage.removeItem('vx2-qbu');const c=S.cards.find(x=>x.text==='鉛筆'),L=LA2QB.list(c),out=[];const g={on:G.on,cur:G.cur,rid:G.rid};
   G.on=true;G.cur=c;for(let i=0;i<L.length*2;i++){G.rid='qbt'+i;out.push(CLZ.q(c))}const same=CLZ.q(c);G.on=g.on;G.cur=g.cur;G.rid=g.rid;
@@ -26,7 +29,11 @@ const begin=(p,sid,k)=>p.evaluate(async([sid,k])=>{const sl=t=>new Promise(r=>se
    const n=S.recs.length;PICK.choose(G.pk.opts.findIndex(o=>o.correct));for(let j=0;j<30&&S.recs.length===n;j++)await sl(100);const rc=S.recs[n];out[out.length-1].qk=rc&&rc.ext&&rc.ext.la2&&rc.ext.la2.qk;out[out.length-1].rq=rc&&rc.ext&&rc.ext.la2&&rc.ext.la2.qa;
    for(let j=0;j<40&&G.on&&(G.lock||!G.pk||G.pk.ch.length);j++)await sl(150);__z.length=0;await sl(300)}return out});seen.push(...r)}
  t('Q4 A02 ★：念的、顯示的、紀錄的都是同一句；三張圖；干擾圖不會也符合問句',seen.length>=6&&seen.every(s=>s.q&&s.qaq===s.q&&(!s.said||s.said===s.q)&&s.rq===s.q&&s.n===3&&!s.bad.length),seen);
- t('Q5 紀錄記下問法種類',seen.every(s=>['f','u','a','p'].includes(s.qk)),seen.map(s=>[s.w,s.qk]));
+ t('Q5 紀錄記下問法種類',seen.every(s=>['f','u','a','p','o','c'].includes(s.qk)),seen.map(s=>[s.w,s.qk]));
+ /* 非名詞的詞（動作、情緒、時間…）出題時的三張圖 */
+ {await begin(p,'A02',1);r=await p.evaluate(()=>{const g={cur:G.cur,rid:G.rid,pk:G.pk},out=[];for(const t of['吃飯','開心','大','早上','五','左邊','謝謝','刷牙','害怕','星期六']){const c=S.cards.find(x=>x.text===t);G.cur=c;G.rid='nn'+t;const q=CLZ.q(c),h=LA2QB.of(c,q),x=new Set((h&&h.x)||[]),pk=PICK.build(c);
+   out.push({w:t,q,n:pk&&pk.opts.length,ok:pk&&pk.opts.filter(o=>o.correct).length===1&&pk.opts.find(o=>o.correct).cid===c.id,bad:pk?pk.opts.filter(o=>!o.correct&&x.has(o.cid)).map(o=>byId(o.cid).text):['?'],img:pk&&pk.opts.every(o=>o.img),opts:pk&&pk.opts.map(o=>byId(o.cid).text)})}G.cur=g.cur;G.rid=g.rid;G.pk=g.pk;return out});
+  t('Q4b 動作、情緒、形容、時間、方位、數字的詞：有問句、三張圖都有圖片、只有一個對、干擾圖不會也符合',r.every(s=>s.q&&s.n===3&&s.ok&&s.img&&!s.bad.length),r)}
  /* 教師關掉問句 */
  r=await p.evaluate(()=>{const c=S.cards.find(x=>x.text==='剪刀'),L=LA2QB.all(c);for(let i=1;i<L.length;i++)LA2QB.tog(c.id,i,false);const a=LA2QB.list(c).map(q=>q.q),g={on:G.on,cur:G.cur,rid:G.rid};G.on=true;G.cur=c;const qs=[];for(let i=0;i<5;i++){G.rid='off'+i;qs.push(CLZ.q(c))}G.on=g.on;G.cur=g.cur;G.rid=g.rid;
   const h=LM.panel(c.id),box=(h.match(/詞彙連結站問句（(\d+) 種問法/)||[])[1],unchk=(h.match(/type="checkbox" (?!checked)/g)||[]).length;for(let i=1;i<L.length;i++)LA2QB.tog(c.id,i,true);return{n:L.length,a,qs:[...new Set(qs)],box,unchk,back:LA2QB.list(c).length,off:(S.set.qaOff||[]).length}});

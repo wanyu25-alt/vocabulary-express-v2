@@ -1,12 +1,12 @@
 /* 詞彙特快車｜詞彙連結站題庫擴充（教師 2026-12-10）
-   一、同一個詞有多種問法（vocab/lang/qa-bank.json，tools/make-qa.mjs 產生）：樣子／聲音、用途、可以對它做什麼、在哪裡／誰做什麼。
+   一、同一個詞有多種問法（vocab/lang/qa-bank.json，tools/make-qa.mjs 產生）：樣子／聲音、用途、可以對它做什麼、在哪裡／誰做什麼；v23.9.0 起加上意思相反、生活句子，並涵蓋動作、情緒、時間方位、數字（共 999 詞、2000 多題）。
        每次出題輪流換問法（最久沒出過的先出）；同一題裡念題、顯示文字、紀錄都是同一句。
        原本教師確認的 313 句保留；教師在詞彙詳細頁改過的問句照用；教師可以在詞彙詳細頁關掉個別問句（S.set.qaOff）。
        選圖時，干擾圖片避開「也符合這句描述」的詞（qa-bank 的 x）。
    二、語意連連看加新配對：常一起出現、人或東西和它的地方、整體和部分、動作和用到的東西、意思相反。一題 3 組都是同一種，輪流出現。
    紀錄：ext.la2.qk（問法種類）、ext.la2.match.kind（配對種類）。 */
 if(LA2.on){
-const QB={ok:0,map:new Map(),K:{f:'樣子／聲音',u:'用途',a:'可以對它做什麼',p:'在哪裡／誰做什麼'},m:null,rk:{}};window.LA2QB=QB;
+const QB={ok:0,map:new Map(),K:{f:'樣子／描述',u:'用途',a:'可以對它做什麼',p:'在哪裡／什麼時候',o:'意思相反',c:'生活句子'},m:null,rk:{}};window.LA2QB=QB;
 QB.load=()=>{try{fetch('vocab/lang/qa-bank.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&Array.isArray(j.items)){j.items.forEach(i=>QB.map.set(i.id,i.qs||[]));QB.ok=1}}).catch(()=>{})}catch(e){}};
 QB.load();
 /* 這個詞全部的問法（教師改過的原句換成教師的版本） */
