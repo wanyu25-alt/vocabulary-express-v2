@@ -22,7 +22,10 @@ const RIGHT="async()=>{PICK.choose(G.pk.opts.findIndex(o=>o.correct))}";
  r=await answer(p,200,"async()=>{PICK.choose(G.pk.opts.findIndex(o=>!o.correct));await sl(150);PICK.choose(G.pk.opts.findIndex(o=>o.correct))}");
  t('P4 第一次按錯、第二次才按對：不說「答對囉」',r.ok===0&&r.o==='correct'&&r.pr&&r.pr.fast===false,r);
  r=await answer(p,100,"async()=>{const h=SK.order('pick').find(id=>PICK.hint(id));for(let i=0;i<60&&ZQ.busy;i++)await sl(50);PICK.choose(G.pk.opts.findIndex(o=>o.correct))}");
- t('P5 用了提示才按對：不說「答對囉」；最後一題過關仍然說「恭喜過關」',r.ok===0&&r.o==='correct'&&r.pr&&r.pr.fast===false&&r.pass===1,r);
+ t('P5 用了提示才按對：不說「答對囉」（v23.6.6 起這個詞之後會再出 3 次）',r.ok===0&&r.o==='correct'&&r.pr&&r.pr.fast===false,r);
+ r=await p.evaluate(async()=>{const sl=t=>new Promise(r=>setTimeout(r,t)),a0=__al.length;let g=0;while(G.on&&G.done<G.n&&g++<20){for(let i=0;i<80&&G.on&&(!G.pk||G.lock);i++)await sl(100);if(!G.on||G.done>=G.n)break;for(let i=0;i<60&&ZQ.busy;i++)await sl(50);LA2PZ.base=Date.now()-300;const i0=G.i;PICK.choose(G.pk.opts.findIndex(o=>o.correct));for(let i=0;i<60&&G.on&&G.i===i0&&G.done<G.n;i++)await sl(100)}
+  await sl(1600);return{pass:__al.slice(a0).filter(x=>/voice\/(pass|done)\.m4a/.test(x.a||'')).length,g}});
+ t('P5b 重複題做完、最後一題過關：仍然說「恭喜過關」',r.pass===1,r);
  /* 題目還沒念完就按對 */
  on=await begin(p,'A01',1);r=await p.evaluate(async()=>{const sl=t=>new Promise(r=>setTimeout(r,t));window.__dur=2500;for(let i=0;i<80&&!ZQ.busy;i++)await sl(50);const a0=__al.length,n=S.recs.length;PICK.choose(G.pk.opts.findIndex(o=>o.correct));await sl(1500);window.__dur=180;
   const R=S.recs.slice(n).filter(x=>x.outcome==='correct');return{ok:__al.slice(a0).filter(x=>/voice\/ok\.m4a/.test(x.a||'')).length,pr:R[0]&&R[0].ext.praise}});

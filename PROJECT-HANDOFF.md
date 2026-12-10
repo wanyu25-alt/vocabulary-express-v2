@@ -5,7 +5,7 @@
 > **重要教訓**：增量包必須以 GitHub 實際提交為基準（不是舊 ZIP）；交付前比對校驗碼；部署後用 Console `APP.build+' '+APP.id` 確認版本。教師以 GitHub 網頁版「Add file → Upload files」上傳，**只能拖入檔案本身，不能拖整個資料夾**（曾因此產生子資料夾 vocabulary-express-v22_2-patch／v22_3-patch，待刪除）。
 > 新對話請提供：GitHub 目前的實際檔案（或最新完整網站）＋本文件＋DEVELOPMENT-ROADMAP.md。
 
-## 0-Z. 新專案與第 02 階段（最新，v23.6.5）
+## 0-Z. 新專案與第 02 階段（最新，v23.6.6）
 - **升版注意**：`index.html` 載入 `arch/*.js` 的 7 行帶 `?v=版本號`（避免瀏覽器用舊快取），升版時和 `APP.build` 一起改。
 - 儲存庫改為 `vocabulary-express-v2`（獨立專案、沒有舊歷史）。`1124-1-TEST`、`1124-1-TEST-v2` 都不再修改。
 - **資料隔離不可改回**：`vocabExpressV2`、`vocab-express-v2`、`vx2-theme`（測試 W1）。
@@ -17,6 +17,11 @@
   - v23.6.5：口語題也套用（VAD 的 vad_start＝開口；起點＝最後一次「還不能回答」的時間：ZQ／AM／TTS 在播、G.lock、ASR.skipUntil、ASR.lockUntil；第一次辨識就對；老師按「正確說出」不算；紀錄 by:'voice'）。注意 `ASR` 不在 window 上，要用 `typeof ASR`。
 - `arch/la2-safe.js`（v23.6.5）：後台「📦 資料搬家與備份」最上方「🛡 資料保護狀態」（`LA2SAFE`；包裝 tIO；沿用 BK.env／BK.days／BK.audit／BK.askPersist、ioExport('full')）。
 - `arch/la2-touch.js`（v23.6.5）：Android 觸控（`LA2TOUCH`；#stu 禁止選字／長按選單／拖曳；.pko／.mto／.phk／#bot .btn 觸控按下放開就呼叫 click()，擋掉之後 800ms 內同位置的 click）。測試 `tests/e2e/safe-touch-0209.js`；電腦 Chromium 模擬不會重現 Android「長按吃掉點擊」，這部分要真機確認。
+  - v23.6.6：答案按鈕（.pko／.mto／.phk）改為 pointerdown 就作答（TC.FAST）；#bot .btn 仍是放開才算。
+- v23.6.6：`index.html` P32 改成所有裝置先播預錄音檔（`P32.on` 不再限 iOS）；`voice/tts/` 補錄到 2753 段（新增文字用 `tools/make-tts-audio.sh 清單`）。新增要念的文字（短語、問句）時記得補錄，`tests/e2e/rep-0210.js` A3 會檢查缺檔。
+- `arch/la2-repeat.js`（v23.6.6）：依秒數重複出題（`LA2REP`；包裝 PH.sched／PH.after，範圍內不呼叫舊的提示後再問；秒數來自 LA2PZ.last 的 ms／clean、口語 tms／tclean；B02 選擇後表達整組重出）。
+- `arch/la2-heard.js`（v23.6.6）：口語即時字幕 `#la2heard`（包裝 asrRes，只顯示）＋口語題大人按鈕放大（body.la2sp）。
+- `arch/la2-full.js`（v23.6.6）：左下角全螢幕 `#la2fs`（`LA2FULL`）。
 - `arch/la2-kb.js`（v23.6.3）：螢幕注音鍵盤依裝置排列（`LA2KB`；包裝 kBot，把原本的 .tkr 換成 .la2kb；phone／pad 兩種排列表 KB.L；按鍵仍呼叫 tkP／tkB）；v23.6.4 加 KB.space：包裝 showK，填答欄位字與字之間補到 KB.GAP=18px。
 - `arch/la2-hide.js`：詞彙管理「隱藏／顯示」（`S.hideCards`、`LA2H`）；包裝 pool()、PICK.build、VP.quickCands、lst()；la2-pick／qa／phrase 直接排除。
 - `arch/la2-mic.js`：「放大聲音再辨識」（包裝 SpeechRecognition.prototype.start，電腦 Chrome 135+ 傳入放大後的 MediaStreamTrack；`S.set.asrBoost`／`asrGain`）。部分提示播放中接收回答在 la2-oral.js（`O.ppStart`、包裝 asrRes）。

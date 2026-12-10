@@ -391,7 +391,7 @@ body.aid-calm #scene{max-height:90px;overflow:hidden}body.aid-calm .stc .ste{dis
 <script src="lib/pinyin-pro.js"></script>
 <script>
 /* ===== 基本工具 ===== */
-const APP={build:'v23.6.5',id:''};/* 程式版本：唯一來源（教師後臺、備份、診斷都讀這裡） */
+const APP={build:'v23.6.6',id:''};/* 程式版本：唯一來源（教師後臺、備份、診斷都讀這裡） */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9);
@@ -6518,7 +6518,7 @@ P31.show=()=>{if(!G||!G.on||!G.cur)return;const m=S.set.mode;if(m==='speak'||m==
   只在 iPhone／iPad 使用：凡是要用合成語音念「有預錄音檔的文字」，改播音檔（播放錄音在 iOS 正常）；沒有音檔或播放失敗時，退回原本的合成語音＋顯示文字（P31）。
   音檔已用 AI 語速 0.75 錄製；老師改了 AI 語速時依比例調整播放速度。電腦瀏覽器完全不變。 */
 const P32={map:null,a:null,ul:0,n:0};
-P32.on=()=>!!(P29.ios&&S.set.iosPre!==false);
+P32.on=()=>!!(S.set.iosPre!==false);   /* v23.6.6：Android 常常沒有中文（台灣）合成語音 → 所有裝置都先播預錄音檔，沒有音檔才用合成語音 */
 P32.load=()=>{if(P32.map||P32.loading)return;P32.loading=1;try{fetch('voice/tts/index.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{P32.map=(j&&j.files)||{}}).catch(()=>{P32.map={}})}catch(e){P32.map={}}};
 P32.key=t=>String(t==null?'':t).trim();
 P32.has=t=>!!(P32.map&&P32.map[P32.key(t)]);
@@ -6539,8 +6539,8 @@ P32.audio=()=>{if(!P32.a){P32.a=new Audio();P32.a.preload='auto';try{P32.a.prese
 /* 舊的逐字語音（打字題「聽整個詞」「聽這個字」、口語「聽一聽」）：有音檔就播音檔 */
 {const _s=speak;speak=function(c){try{if(P32.on()&&c&&!c.audio&&P32.has(c.text)){const r=_s.call(this,{...c,audio:P32.url(c.text)});try{if(SP.audio)SP.audio.playbackRate=P32.rate()}catch(e){}return r}}catch(e){}return _s.apply(this,arguments)}}
 /* 語音診斷：顯示預錄音檔狀態 */
-{const f=P29.diag;P29.diag=function(){let h=f.apply(this,arguments);try{if(P29.ios)h=h.replace('<br>\n 最近一次','<br>iPhone／iPad 預錄音檔：'+(P32.map?Object.keys(P32.map).length+' 段，本次已播放 '+P32.n+' 次':'載入中')+'<br>\n 最近一次')}catch(e){}return h}}
-if(P29.ios)P32.load();
+{const f=P29.diag;P29.diag=function(){let h=f.apply(this,arguments);try{h=h.replace('<br>\n 最近一次','<br>預錄音檔：'+(P32.map?Object.keys(P32.map).length+' 段，本次已播放 '+P32.n+' 次':'載入中')+'<br>\n 最近一次')}catch(e){}return h}}
+P32.load();
 /*P32-END*/
 /*P33-BEGIN v22.5.5 第04-F批：口語練習的「聽詞認識」畫面也顯示麥克風聲波；麥克風測試頁連結
   教師回報口語練習「讀不到聲音、沒有聲波」：第04批起每個新詞先「聽詞認識」（只有「我知道了」），這個畫面原本沒有聲波區，按下後才有。
@@ -7125,23 +7125,26 @@ P47.hint=()=>{const h=$('#sknx');if(h)h.classList.toggle('p46x',!P47.clz())};
 /*P47-END*/
 </script>
 <!-- 新版程式檔加上 ?v=版本號，讓瀏覽器在每次更新後重新下載（升版時這 13 行一起改） -->
-<script src="arch/learning-architecture-v2.js?v=23.6.5"></script>
-<script src="arch/la2-app.js?v=23.6.5"></script>
-<script src="arch/la2-stage02.js?v=23.6.5"></script>
-<script src="arch/la2-pick.js?v=23.6.5"></script>
-<script src="arch/la2-type.js?v=23.6.5"></script>
-<script src="arch/la2-oral.js?v=23.6.5"></script>
-<script src="arch/la2-qa.js?v=23.6.5"></script>
-<script src="arch/la2-phrase.js?v=23.6.5"></script>
-<script src="arch/la2-ui.js?v=23.6.5"></script>
-<script src="arch/la2-mic.js?v=23.6.5"></script>
-<script src="arch/la2-hide.js?v=23.6.5"></script>
-<script src="arch/la2-fam.js?v=23.6.5"></script>
-<script src="arch/la2-praise.js?v=23.6.5"></script>
-<script src="arch/la2-kb.js?v=23.6.5"></script>
-<script src="arch/la2-safe.js?v=23.6.5"></script>
-<script src="arch/la2-touch.js?v=23.6.5"></script>
-<script src="arch/la2-cleanup.js?v=23.6.5"></script>
+<script src="arch/learning-architecture-v2.js?v=23.6.6"></script>
+<script src="arch/la2-app.js?v=23.6.6"></script>
+<script src="arch/la2-stage02.js?v=23.6.6"></script>
+<script src="arch/la2-pick.js?v=23.6.6"></script>
+<script src="arch/la2-type.js?v=23.6.6"></script>
+<script src="arch/la2-oral.js?v=23.6.6"></script>
+<script src="arch/la2-qa.js?v=23.6.6"></script>
+<script src="arch/la2-phrase.js?v=23.6.6"></script>
+<script src="arch/la2-ui.js?v=23.6.6"></script>
+<script src="arch/la2-mic.js?v=23.6.6"></script>
+<script src="arch/la2-hide.js?v=23.6.6"></script>
+<script src="arch/la2-fam.js?v=23.6.6"></script>
+<script src="arch/la2-praise.js?v=23.6.6"></script>
+<script src="arch/la2-kb.js?v=23.6.6"></script>
+<script src="arch/la2-safe.js?v=23.6.6"></script>
+<script src="arch/la2-touch.js?v=23.6.6"></script>
+<script src="arch/la2-repeat.js?v=23.6.6"></script>
+<script src="arch/la2-heard.js?v=23.6.6"></script>
+<script src="arch/la2-full.js?v=23.6.6"></script>
+<script src="arch/la2-cleanup.js?v=23.6.6"></script>
 <script>
 (async()=>{let s=await load();if(s&&s.decks&&!s.v){await kvPut('backup-pre-v2',s);s=migrate(s)}const mb=await kvGet('music').catch(()=>null);if(mb)mus.url=URL.createObjectURL(mb);if(s)S={...DEF(),...s,set:{...DEF().set,...s.set}};if(s&&s.set&&s.set.vs==null&&s.set.vol!=null)S.set.vs=s.set.vol;
 await zaLoad();await LRN.ensure();try{if(await LIB.load()){await LIB.defBoot();LIB.sync()}}catch(e){console.warn('LIB boot',e)}if(S.set.stuName===undefined)S.set.stuName='';try{P28.init()}catch(e){}if(S.set.musSrc==='project'&&!S.set.musPicked)S.set.musSrc='builtin';if(!['key','listen','spell','speak'].includes(S.set.mode))S.set.mode='key';if(S.set.ttsMig!==3){S.set.ttsMig=3;S.set.ttsRate=.75;S.set.recRate=1.25;S.set.aiGain=1.5}if(!S.bankMap)S.bankMap={};if((S.banks||[]).some(b=>!(b.id in S.bankMap))||/^b:/.test(S.set.src||'')){if(!(await kvGet('backup-pre-bankmig')))await kvPut('backup-pre-bankmig',JSON.parse(JSON.stringify(S)));migrateBanks()}if(!S.set.musMig){S.set.musMig=1;S.set.musSrc='project';save()}FL.recover();try{FL.applyPref()}catch(e){}save();UI.init();home();mtLbl();packLoad();

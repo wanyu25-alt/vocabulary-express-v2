@@ -45,9 +45,9 @@ const touch=async(cdp,pt,hold,dx=0)=>{await cdp.send('Input.dispatchTouchEvent',
   await p.evaluate(async()=>{const sl=t=>new Promise(r=>setTimeout(r,t));for(let i=0;i<80&&(G.lock||!G.pk);i++)await sl(100)});await ready(p);
   pt=await box(p,'#stu .pko:not(.dis)');n0=await p.evaluate(()=>__ch.length);await touch(cdp,pt,60);await p.waitForTimeout(600);
   r=await p.evaluate(n0=>__ch.length-n0,n0);t(`T3 [${n}] 一般快點：只算一次`,r===1,r);
-  /* 按下後手指滑開 40 像素：不算 */
+  /* v23.6.6 起答案按鈕一碰到就算：按下後手指滑開也已經算了，只算一次 */
   await ready(p);pt=await box(p,'#stu .pko:not(.dis)');n0=await p.evaluate(()=>__ch.length);await touch(cdp,pt,300,40);await p.waitForTimeout(500);
-  r=await p.evaluate(n0=>__ch.length-n0,n0);t(`T4 [${n}] 按下後手指滑開：不算作答`,r===0,r);
+  r=await p.evaluate(n0=>__ch.length-n0,n0);t(`T4 [${n}] 按下後手指滑開：按下時已作答，只算一次`,r===1,r);
   /* CPU 降速 4 倍（模擬較慢的平板）：量「放開手指」到「程式收到作答」的時間 */
   await ready(p);await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});const lat=[];
   for(let k=0;k<3;k++){await ready(p);pt=await box(p,'#stu .pko:not(.dis)');n0=await p.evaluate(()=>__ch.length);const t0=await p.evaluate(()=>performance.now());await touch(cdp,pt,60);await p.waitForTimeout(800);

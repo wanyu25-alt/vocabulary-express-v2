@@ -32,10 +32,12 @@ if(window.LA2MT&&LA2MT.tap){const M=LA2MT,_t=M.tap;M.tap=function(){PZ.mark();re
 {const _o=ok;ok=function(){let d=null;try{const pk=PZ.pick();if(pk)PZ.sync();
    const hint=!!(RE.cur&&RE.cur.hints&&RE.cur.hints.length)||!!(G.used&&(G.used.adult||G.used.zy||G.used.voice))||!!(G.pk&&(G.pk.aidM||G.pk.aidA));
    const ms=pk?(PZ.ms!=null?PZ.ms:Math.max(0,Date.now()-PZ.base)):null;
-   d={key:PZ.k(),pick:pk,fast:pk&&!G.tries&&!hint&&ms!=null&&ms<=PZ.MS,ms};
+   d={key:PZ.k(),pick:pk,fast:pk&&!G.tries&&!hint&&ms!=null&&ms<=PZ.MS,ms,clean:pk&&!G.tries&&!hint};
    if(!pk&&PZ.speak()){const k=PZ.k(),A=(RE.cur&&RE.cur.asr)||[],mi=A.findIndex(a=>a.matched),vt=PZ.voiceAt(),base=vt==null?0:PZ.sbase(vt),
      ms2=vt==null?null:Math.max(0,Math.round(vt-base)),first=mi===0;   /* 第一次辨識就對（老師按「正確說出」時沒有對的辨識結果） */
-    d={key:k,pick:false,speak:true,fast:first&&!hint&&ms2!=null&&ms2<=PZ.MS,ms:ms2,by:'voice'}}}catch(e){}
+    d={key:k,pick:false,speak:true,fast:first&&!hint&&ms2!=null&&ms2<=PZ.MS,ms:ms2,by:'voice'};
+    /* 給「依秒數重複出題」（la2-repeat）用：老師按「正確說出」時，有偵測到開口就用開口時間，沒有就算到按下的時間；之前沒有聽錯的辨識結果才算第一次就對 */
+    if(mi<0){const now=Date.now(),b2=vt==null?PZ.sbase(now):base;d.tms=Math.max(0,Math.round((vt==null?now:vt)-b2));d.tclean=!hint&&!A.length}else{d.tms=ms2;d.tclean=first&&!hint}}}catch(e){}
   PZ.last=d;const n=(S.recs||[]).length,r=_o.apply(this,arguments);
   try{if(d&&(d.pick||d.speak)&&S.recs.length>n){const rec=S.recs[S.recs.length-1];rec.ext=rec.ext||{};rec.ext.praise={fast:!!d.fast,ms:d.ms,...(d.by?{by:d.by}:{})}}}catch(e){}return r}}
 /* 只攔「答對囉」；其他語音（再一次喔、恭喜過關…）完全不動 */
