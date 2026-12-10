@@ -56,7 +56,7 @@ LA2.ACT.picText=LA2.ACT.readPic;
 A1.card=id=>S.cards.find(x=>x.id===id);
 /* 直式注音：輕聲在最上面，其他聲調在右邊 */
 A1.zyHtml=c=>{const t=A1.toks(c)||[];return[...c.text].map((x,i)=>{const a=(t[i]||[]).filter(s=>s!==' '),sy=a.filter(s=>!/[ˊˇˋ˙]/.test(s)),tn=a.find(s=>/[ˊˇˋ]/.test(s))||'',li=a.includes('˙');
- return`<span class="la2z"><b>${esc(x)}</b><span class="la2zc"><i>${li?'<s class="q">˙</s>':''}${sy.map(s=>`<s>${esc(s)}</s>`).join('')}</i><u>${tn}</u></span></span>`}).join('')};
+ return`<span class="la2z"><b>${esc(x)}</b><span class="la2zc"><i>${li?'<s class="q">˙</s>':''}${sy.map(s=>`<s>${esc(s)}</s>`).join('')}</i><u data-t="${tn?'ˊˇˋ'.indexOf(tn)+1:0}">${tn}</u></span></span>`}).join('')};
 {const _s=PICK.show;PICK.show=function(){const r=_s.apply(this,arguments);try{const m=$('#mid'),q=m&&m.querySelector('.pkq'),c=G.cur;if(A1.rd()&&!A1.pt()&&q&&c){const rep=q.querySelector('.rep'),t=$('#pkt'),w=$('#pkw');if(rep)rep.remove();if(t)t.parentNode.remove();if(w)w.remove();const d=m.querySelector('#word');
  if(d)d.remove();q.insertAdjacentHTML('afterbegin',`<div id="la2rd" aria-label="${esc(c.text)}">${A1.zyHtml(c)}</div>`)}}catch(e){console.warn('LA2 read',e)}return r}}
 /* 這個層級不播放題目 */
@@ -105,4 +105,18 @@ A1.pickT=(c,n)=>{const scope=new Set((LRN.words(pool())||[]).map(x=>x.id)),L=A1.
  +'.pkg.la2pt{grid-template-columns:repeat(3,auto);gap:12px;width:auto}.pkg.la2pt.la2col{grid-template-columns:1fr;width:min(100%,560px)}'
  +'.pkg.la2pt .pko{min-height:0;display:flex;align-items:center;justify-content:center;padding:10px 18px;font-size:var(--ptf,44px);color:#1f3a5f}'
  +'.la2ptw{display:flex;justify-content:center;flex-wrap:nowrap;gap:.12em;line-height:1;pointer-events:none}';document.head.appendChild(st)}
+
+/* ==================== 教師 2026-12-10：聲調放在注音的中間（比照課本「您好」）====================
+   ˊˇˋ 這幾個符號在字型裡畫在偏上方，直接置中看起來會在右上角。
+   用畫布量出這台裝置字型裡聲調符號實際的上下位置，再往下移到注音那一欄的正中間（iPhone、Android、電腦的字型不同，各自量）。 */
+A1.toneFix=()=>{try{const u=document.createElement('span');u.className='la2z';u.style.cssText='position:absolute;left:-9999px;top:0;font-size:100px';u.innerHTML='<b>好</b><span class="la2zc"><i><s>ㄏ</s><s>ㄠ</s></i><u data-t="2">ˇ</u></span>';document.body.appendChild(u);
+ const e=u.querySelector('.la2zc u'),cs=getComputedStyle(e),F=parseFloat(cs.fontSize),cv=document.createElement('canvas').getContext('2d');cv.font=`${cs.fontWeight} ${F}px ${cs.fontFamily}`;
+ /* 不靠字型的上下邊界資料（各瀏覽器給的不一樣）：以注音符號「ㄨ」的中心當作一格的正中間，把聲調符號的中心移到同一高度 */
+ /* 把字畫在畫布上、掃描有顏色的列，找出墨跡的上下緣（iPhone／iPad 的 Safari 量不到聲調符號的下緣，所以不用 measureText 的數值） */
+ const W=Math.ceil(F*2),H=Math.ceil(F*3),cn=cv.canvas;cn.width=W;cn.height=H;cv.font=`${cs.fontWeight} ${F}px ${cs.fontFamily}`;cv.textBaseline='alphabetic';
+ const ink=t=>{cv.clearRect(0,0,W,H);cv.fillStyle='#000';cv.fillText(t,F*.3,F*2);const d=cv.getImageData(0,0,W,H).data;let top=-1,bot=-1;for(let y=0;y<H;y++){let on=0;for(let x=0;x<W;x++)if(d[(y*W+x)*4+3]>40){on=1;break}if(on){if(top<0)top=y;bot=y}}return top<0?null:F*2-(top+bot+1)/2},ref=ink('ㄨ'),R=document.documentElement.style;
+ if(ref!=null)['ˊ','ˇ','ˋ'].forEach((t,i)=>{const c=ink(t);if(c==null)return;R.setProperty('--la2t'+(i+1),((c-ref)/F).toFixed(3)+'em')});
+ u.remove();A1.tf=1}catch(e){console.warn('LA2 tone',e)}};
+{const st=document.createElement('style');st.textContent='.la2zc u{display:inline-block}.la2zc u[data-t="1"]{transform:translateY(var(--la2t1,.3em))}.la2zc u[data-t="2"]{transform:translateY(var(--la2t2,.3em))}.la2zc u[data-t="3"]{transform:translateY(var(--la2t3,.3em))}';document.head.appendChild(st)}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(A1.toneFix);if(document.body)A1.toneFix();else addEventListener('DOMContentLoaded',A1.toneFix);
 }

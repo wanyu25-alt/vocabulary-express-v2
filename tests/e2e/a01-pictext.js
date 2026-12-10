@@ -37,10 +37,22 @@ const pt=p=>p.evaluate(()=>{const o=[...document.querySelectorAll('.pko')].map(b
   /* 多題統計：字數一樣、同類 */
   const st=await p.evaluate(()=>{const o={n:0,len:0,near:0};const sc=S.cards.filter(c=>c.lib&&LA2A1.fRead(c)).slice(0,300);for(let i=0;i<sc.length;i+=10){const c=sc[i],d=LA2A1.pickT(c,2);o.n++;if(d.length===2&&d.every(x=>[...x.text].length===[...c.text].length))o.len++;if(d.length===2&&d.every(x=>LA2A1.near(c,x)>=1))o.near++}return o});
   t('P6 錯的選項幾乎都字數一樣、同類',st.len/st.n>=.9&&st.near/st.n>=.6,st);
-  const w=await p.evaluate(async()=>{const sl=t=>new Promise(r=>setTimeout(r,t)),o={};const i0=G.i;PICK.choose(G.pk.opts.findIndex(x=>!x.correct));o.dis=document.querySelectorAll('.pko.dis').length;o.m=document.querySelector('#msg').textContent;o.pq=!!document.querySelector('#la2pq img');
-   PICK.choose(G.pk.ci);await sl(4000);const r=S.recs[S.recs.length-1];o.x=r&&r.ext&&r.ext.la2;o.game=r&&r.game;o.adv=G.i>i0||G.done>0;return o});
-  t('P7 選錯變淡、提示看圖念念看；題目圖還在',w.dis===1&&/再看看圖/.test(w.m)&&w.pq,w);
-  t('P8 選對後進下一題；紀錄 lid=picText、層級 3、認讀文字',w.adv&&w.x&&w.x.lid==='picText'&&w.x.level===3&&w.game==='read',w);
+  /* 教師 2026-12-10：點選項就念出那個詞；選錯 1 秒後說「再一次喔」，選對 1 秒後說「答對了」 */
+  const w=await p.evaluate(async()=>{const sl=t=>new Promise(r=>setTimeout(r,t)),o={};const i0=G.i,wi=G.pk.opts.findIndex(x=>!x.correct),wt=S.cards.find(c=>c.id===G.pk.opts[wi].cid).text;__say.length=0;const a0=__al.length;
+   PICK.choose(wi);await sl(100);o.said=__say.slice();o.dis0=document.querySelectorAll('.pko.dis').length;PICK.choose(G.pk.ci);await sl(150);o.busyIgnored=G.i===i0&&!document.querySelector('.pko.good');
+   await sl(400);o.dis05=document.querySelectorAll('.pko.dis').length;await sl(1200);o.dis=document.querySelectorAll('.pko.dis').length;o.m=document.querySelector('#msg').textContent;o.pq=!!document.querySelector('#la2pq img');
+   o.retry=__al.slice(a0).map(x=>x.a||'').filter(a=>/voice\/(retry|cheer)/.test(a));o.wt=wt;
+   const a1=__al.length;__say.length=0;const ct=G.cur.text;PICK.choose(G.pk.ci);await sl(100);o.said2=__say.slice();o.ct=ct;await sl(500);o.early=G.i===i0;await sl(3500);
+   o.ok=__al.slice(a1).map(x=>x.a||'').filter(a=>/voice\/ok/.test(a)).length;const r=S.recs[S.recs.length-1];o.x=r&&r.ext&&r.ext.la2;o.game=r&&r.game;o.pr=r&&r.ext&&r.ext.praise;o.adv=G.i>i0||G.done>0;return o});
+  t('P7 點錯的選項：先念出那個詞，念的時候還不變淡、不能再點',w.said.some(x=>x.includes(w.wt))&&w.dis0===0&&w.busyIgnored&&w.dis05===0,w);
+  t('P7b 念完 1 秒後才變淡，說「再一次喔」（只說這一句），題目圖還在',w.dis===1&&/再一次喔/.test(w.m)&&w.retry.join()==='voice/retry.m4a'&&w.pq,w);
+  t('P7c 點對的選項：先念出那個詞，1 秒後說「答對了」再進下一題',w.said2.some(x=>x.includes(w.ct))&&w.early&&w.ok===1,w);
+  t('P8 紀錄 lid=picText、層級 3、認讀文字；選錯過所以不算快',w.adv&&w.x&&w.x.lid==='picText'&&w.x.level===3&&w.game==='read'&&w.pr&&w.pr.fast===false,w);
+  const f=await p.evaluate(async()=>{const sl=t=>new Promise(r=>setTimeout(r,t));for(let k=0;k<40&&(G.lock||!G.pk);k++)await sl(100);await sl(200);LA2PZ.base=Date.now()-300;const i0=G.i;PICK.choose(G.pk.ci);await sl(4500);const r=S.recs[S.recs.length-1];return{pr:r&&r.ext&&r.ext.praise,adv:G.i>i0||G.done>0}});
+  t('P8b 第一次就點對、按得快：仍記為快（以按下那一刻計時，不含念詞的時間）',f.adv&&f.pr&&f.pr.fast===true&&f.pr.ms<1000,f);
+  /* 聲調在注音中間 */
+  const tz=await p.evaluate(()=>[...document.querySelectorAll('.la2zc')].slice(0,6).map(z=>{const u=z.querySelector('u'),i=z.querySelector('i');if(!u||!u.textContent)return null;const a=u.getBoundingClientRect(),b=i.getBoundingClientRect(),tr=getComputedStyle(u).transform;return{t:u.textContent,mid:Math.round((a.top+a.bottom)/2-(b.top+b.bottom)/2),tr}}).filter(Boolean));
+  t('P9b 聲調符號往下移（量過字型），放在注音那一欄的中間',tz.length>0&&tz.every(x=>x.tr&&x.tr!=='none'&&x.mid>8),tz);
   const h=await p.evaluate(()=>{const sem=!!PH.sem(G.cur);LA2.phGo();return{sem,h:RE.cur&&RE.cur.hints.map(x=>x.type),said:__say.slice(-1)[0],cur:G.cur.text}});
   t('P9 提示第一步是語意線索，不念出答案（這個詞沒有語意線索時才直接指出答案）',h.h&&(h.sem?h.h[0]==='P2'&&!(h.said||'').includes(h.cur):h.h[0]==='P4_show'),h);
   /* ---------- 舊資料換算 ---------- */

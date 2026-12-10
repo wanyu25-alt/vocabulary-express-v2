@@ -40,6 +40,6 @@ if(window.LA2MT&&LA2MT.tap){const M=LA2MT,_t=M.tap;M.tap=function(){PZ.mark();re
     if(mi<0){const now=Date.now(),b2=vt==null?PZ.sbase(now):base;d.tms=Math.max(0,Math.round((vt==null?now:vt)-b2));d.tclean=!hint&&!A.length}else{d.tms=ms2;d.tclean=first&&!hint}}}catch(e){}
   PZ.last=d;const n=(S.recs||[]).length,r=_o.apply(this,arguments);
   try{if(d&&(d.pick||d.speak)&&S.recs.length>n){const rec=S.recs[S.recs.length-1];rec.ext=rec.ext||{};rec.ext.praise={fast:!!d.fast,ms:d.ms,...(d.by?{by:d.by}:{})}}}catch(e){}return r}}
-/* 只攔「答對囉」；其他語音（再一次喔、恭喜過關…）完全不動 */
-{const _a=AM.say;AM.say=function(k,o){o=o||{};if(k==='ok'&&!o.test){try{const d=PZ.last;if(G&&G.on&&!(d&&d.key===PZ.k()&&d.fast))return false}catch(e){}}return _a.call(this,k,o)}}
+/* 只攔「答對囉」（★★★ 看圖選字念完詞語後一律說，PZ.forceOk，教師 2026-12-10）；其他語音（再一次喔、恭喜過關…）完全不動 */
+{const _a=AM.say;AM.say=function(k,o){o=o||{};if(k==='ok'&&!o.test&&!PZ.forceOk){try{const d=PZ.last;if(G&&G.on&&!(d&&d.key===PZ.k()&&d.fast))return false}catch(e){}}return _a.call(this,k,o)}}
 }
