@@ -84,6 +84,26 @@ const begin=(p,sid,k)=>p.evaluate(async([sid,k])=>{const sl=t=>new Promise(r=>se
  /* 辨識失敗不算答錯 */
  on=await begin(p,'B04',1);r=await p.evaluate(async()=>{const sl=t=>new Promise(r=>setTimeout(r,t)),t0=G.tries;for(let i=0;i<40&&ZQ.busy;i++)await sl(100);__srErr('network');await sl(600);return{tries:G.tries-t0,on:G.on,cur:!!RE.cur}});
  t('B5 辨識失敗不算答錯',r.tries===0&&r.on,r);
+ /* ---------- 注音（教師 2026-12-11：國字旁邊都要有注音） ---------- */
+ r=await p.evaluate(()=>{const H=/[\u4e00-\u9fff]/,miss=new Set();let n=0;for(const it of LA2SX.items)for(const g of it.segs){if(!H.test(g.t))continue;n++;if(!/la2z/.test(LA2SX.zyG(g)))miss.add(g.t)}
+  const ui=[...Object.values(LA2SX.Q),...Object.values(LA2SX.H)].filter(t=>!LA2SX.ZY[t]);return{n,miss:[...miss].slice(0,10),ui}});
+ t('B12 注音：題庫裡每一段字（圖卡的詞、文字卡、小字）和題目說明都有注音',r.n>5000&&!r.miss.length&&!r.ui.length,r);
+ on=await begin(p,'B04',1);await p.waitForTimeout(900);
+ r=await p.evaluate(()=>{const q=document.querySelector('#mid .spq'),m=document.querySelector('#msg'),w=document.querySelector('#wst');const Z=/[\u3105-\u3129]/;
+  return{q:!!(q&&q.querySelector('.la2z')),qa:q&&q.getAttribute('aria-label'),fb:[...document.querySelectorAll('#mid .sxf>b,#mid .sxtx')].filter(e=>/[\u4e00-\u9fff]/.test(e.textContent)&&!e.querySelector('.la2z')).map(e=>e.outerHTML.slice(0,200)),
+   msgT:m&&m.textContent,msgZ:!!(m&&m.querySelector('.la2z')),msgPlain:m&&!Z.test(m.textContent),wst:w&&w.textContent,wstZ:!!(w&&w.querySelector('.la2z'))}});
+ t('B13 說句子的畫面：題目、文字卡、小字、麥克風區的字都有注音；讀出的文字仍是原本的國字',r.q&&r.qa&&!r.fb.length&&r.msgZ&&r.msgPlain&&r.wstZ&&!/[\u3105-\u3129]/.test(r.wst),r);
+ /* ---------- 念題目的時候（教師 2026-12-11「題目唸的時候應該也要算」） ---------- */
+ await p.evaluate(()=>{window.__dur=2600});on=await begin(p,'B04',1);
+ r=await p.evaluate(async()=>{const sl=t=>new Promise(r=>setTimeout(r,t)),k=()=>G.rid+':'+G.i,busy=()=>!!(ZQ.busy||SP.speaking||AM.cur);
+  for(let i=0;i<60&&!(LA2SX.qt&&LA2SX.qt.k===k()&&busy()&&__srCur());i++)await sl(50);const o={busy:busy(),s0:S.rw.stars,n:S.recs.length};__say(LA2SX.it().text);await sl(1500);
+  o.add=S.rw.stars-o.s0;const x=S.recs[o.n]||{};o.cls=x.sp&&x.sp.cls;return o});
+ t('B14 題目還在念的時候就說出句子，也算答對（1 顆星）',on&&r.busy&&r.add===1&&/^ok/.test(r.cls),r);
+ on=await begin(p,'B04',1);
+ r=await p.evaluate(async()=>{const sl=t=>new Promise(r=>setTimeout(r,t)),k=()=>G.rid+':'+G.i;for(let i=0;i<80&&!(LA2SX.qt&&LA2SX.qt.k===k());i++)await sl(50);const t0=LA2SX.qt.t,first=LA2O.first()*1000;let end=0,hint=0;
+  for(let i=0;i<120&&!hint;i++){if(!end&&!(ZQ.busy||SP.speaking||AM.cur))end=Date.now();if(RE.cur&&RE.cur.hints.length)hint=Date.now();await sl(50)}return{first,read:end-t0,hint:hint-t0}});
+ t('B15 第一個提示的等待從開始念題目就算起（不是念完才算），也不會打斷題目',r.hint>0&&r.hint>=r.read-100&&r.hint>=r.first-300&&r.hint<r.first+900&&r.read>2000,r);
+ await p.evaluate(()=>{window.__dur=180});
  /* ---------- B04 ★★ 換一節再說 ---------- */
  on=await begin(p,'B04',2);
  r=await p.evaluate(async()=>{const sl=t=>new Promise(r=>setTimeout(r,t)),x=G.cur._sx,it=LA2SX.it(),o={mode:S.set.mode,sx:x.mode,s:it.s,orig:it.text,say:G.cur._ph.say,on0:x.on,gum0:__gum};

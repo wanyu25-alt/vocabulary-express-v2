@@ -14,7 +14,26 @@ if(LA2.on&&window.LA2PH){
 const SX={ok:0,items:[],idx:new Map(),by:new Map(),memo:{},mc:{}};window.LA2SX=SX;const PHR=window.LA2PH;
 SX.load=()=>{try{fetch('vocab/lang/sent-bank.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!Array.isArray(j.items))return;SX.items=j.items;SX.idx=new Map(j.items.map(i=>[i.id,i]));
  for(const it of j.items)for(const g of it.segs)if(g.w){if(!SX.by.has(g.w))SX.by.set(g.w,[]);const a=SX.by.get(g.w);if(!a.includes(it))a.push(it)}SX.ok=1;SX._f={}}).catch(()=>{})}catch(e){}};
-SX.load();
+/* 注音（教師 2026-12-11：國字旁邊都要有注音）：有圖片的詞用詞庫注音；其他字（文字卡、小字、題目說明）用 vocab/lang/sent-zy.json
+   （tools/make-sent-zy.mjs 產生，破音字已對照教育部辭典；SENT-ZY-REVIEW.md 給教師檢查）。查不到就只顯示國字。 */
+SX.ZY={};SX.loadZy=()=>{try{fetch('vocab/lang/sent-zy.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.zy){SX.ZY=j.zy;try{if(G&&G.on&&$('#mid .sxw')){if(SX.sayOn())showS(false);else if(SX.pickOn()&&G.pk&&G.pk.sx)SX.show(false)}}catch(e){}}}).catch(()=>{})}catch(e){}};
+SX.HAN=/[\u4e00-\u9fff]/;
+SX.zyT=(t,z)=>{t=String(t||'');z=z||SX.ZY[t];const tk=z?String(z).trim().split(/\s+/):[],hn=[...t].filter(c=>SX.HAN.test(c)).length;
+ const A=window.LA2A1;if(!tk.length||tk.length!==hn||!A||!A.zyHtml)return esc(t);let k=0;
+ return [...t].map(c=>SX.HAN.test(c)?A.zyHtml({text:c,zy:tk[k++]}):`<b class="sxzp">${esc(c)}</b>`).join('')};
+SX.zyG=g=>{const c=g&&g.w&&byId(g.w),A=window.LA2A1;if(c&&c.text===g.t&&c.zy&&A&&A.toks&&A.toks(c))return A.zyHtml(c);return SX.zyT(g?g.t:'')};
+SX.zySen=segs=>(segs||[]).map(SX.zyG).join('');
+/* 麥克風區（#wst）和提示列（#msg）的字也加注音，只在這兩站：攔下這兩個元素的 textContent，
+   讀出來仍是原本的字（其他程式比對文字不受影響），畫面上顯示有注音的版本；表裡沒有的字只顯示國字。 */
+SX.TC=Object.getOwnPropertyDescriptor(Node.prototype,'textContent');
+SX.zon=()=>{try{return !!(G&&G.on&&document.querySelector('#mid .sxw'))}catch(e){return false}};
+SX.hook=()=>{const on=SX.zon(),B=document.body.classList;if(B.contains('sxzy')!==on)B.toggle('sxzy',on);
+ for(const id of ['msg','wst']){const e=document.getElementById(id);if(!e)continue;
+  if(!e._sxz){const t0=e.textContent;e._sxz={t:t0,z:null,h:null};Object.defineProperty(e,'textContent',{configurable:true,get(){const o=e._sxz;if(o.h!=null&&e.innerHTML!==o.h){o.t=SX.TC.get.call(e);o.h=null;o.z=null}return o.t},set(v){v=v==null?'':String(v);e._sxz.t=v;e._sxz.z=null;SX.zpaint(e)}})}
+  SX.zpaint(e)}};
+SX.zpaint=e=>{const o=e._sxz;if(!o)return;const on=SX.zon();if(o.z===on)return;o.z=on;e.innerHTML=on?SX.zyT(o.t):esc(o.t);o.h=e.innerHTML;if(on&&o.t)e.setAttribute('aria-label',o.t);else e.removeAttribute('aria-label')};
+{const _u=P28.ui;P28.ui=function(){try{SX.hook()}catch(e){}return _u.apply(this,arguments)}}
+SX.load();SX.loadZy();
 SX.off=()=>new Set(S.set.sentOff||[]);
 SX.card=id=>{const c=byId(id);return c&&c.img&&!(window.LA2H&&LA2H(c))?c:null};
 SX.mov=g=>!!(g.w||g.c);
@@ -84,10 +103,10 @@ SX.build=c=>{const l=LA2.curLv();let it=null,mode=null,x=c._sx;
 /* ---------- 畫面 ---------- */
 SX.H={fill:'聽句子，補上少了的圖卡',cmp:'聽句子，選出對的那一組',train:'聽完句子，把圖卡排好',seg:'一段一段聽，把圖卡放進車廂'};
 SX.hd=st=>st.mode==='train'&&st.seg?SX.H.seg:SX.H[st.mode]||SX.H.train;
-SX.face=(g,cls,extra)=>{const d=g.w&&byId(g.w);return d&&d.img?`<img src="${d.img}" alt="">`:`<span class="sxtx">${esc(g.t)}</span>`};
+SX.face=(g,cls,extra)=>{const d=g.w&&byId(g.w);return d&&d.img?`<img src="${d.img}" alt="">`:`<span class="sxtx">${SX.zyG(g)}</span>`};
 /* 火車（教師 2026-12-11）：火車頭在右邊（前面），車廂由左往右照句子順序排；圖卡放在車廂的窗戶上；小字是車廂之間的小牌子 */
 SX.VEH='assets/themes/nature-journey/vehicles/';
-SX.train=(segs,car)=>{let h='',prev=null;segs.forEach((g,i)=>{if(g.f){h+=`<span class="sxf"><b>${esc(g.t)}</b></span>`;prev='f';return}
+SX.train=(segs,car)=>{let h='',prev=null;segs.forEach((g,i)=>{if(g.f){h+=`<span class="sxf"><b>${SX.zyG(g)}</b></span>`;prev='f';return}
   if(prev==='w')h+='<span class="sxcp" aria-hidden="true"></span>';h+=`<span class="sxwg">${car(g,i)}</span>`;prev='w'});
  if(prev==='w')h+='<span class="sxcp" aria-hidden="true"></span>';
  return h+`<span class="sxen" aria-hidden="true"><img class="sxei" src="${SX.VEH}train-engine.webp" alt=""><img class="sxsm a" src="${SX.VEH}train-smoke.webp" alt=""><img class="sxsm b" src="${SX.VEH}train-smoke.webp" alt=""><img class="sxsm c" src="${SX.VEH}train-smoke.webp" alt=""></span>`};
@@ -114,11 +133,11 @@ addEventListener('resize',()=>{try{SX.short()}catch(e){}});
 {const _r=P46.run;P46.run=function(){const r=_r.apply(this,arguments);try{SX.short();const w=document.querySelector('#mid .sxw');if(w&&G.on){w.style.zoom='';SX.fit()}}catch(e){}return r}}
 SX.show=reveal=>{const st=SX.st(),mid=$('#mid');if(!mid)return;if(!st){mid.innerHTML='<div class="box">這題目前沒有可以用的句子</div>';return}
  const it=st.it,rep=`<button class="btn alt sm" onclick="PICK.play(1)" aria-label="再聽一次">🔊</button>`;
- if(st.mode==='cmp'){mid.innerHTML=`<div class="sxw"><div class="sxh">${SX.hd(st)} ${rep}</div><div class="sxrows">${st.rows.map((r,k)=>`<button class="sxrow${st.dis.includes(k)?' dis':''}${reveal&&k===st.ans?' good':''}${reveal&&k!==st.ans?' dim':''}${st.glow===k&&!reveal?' glow':''}" onclick="LA2SX.row(${k})" aria-label="第 ${k+1} 組">${r.map(g=>g.f?`<span class="sxrf">${esc(g.t)}</span>`:`<span class="sxk">${SX.face(g)}</span>`).join('')}</button>`).join('')}</div>${reveal?`<div class="sxsen">${esc(it.text)}</div>`:''}</div>`;SX.fit();return}
+ if(st.mode==='cmp'){mid.innerHTML=`<div class="sxw"><div class="sxh"><span class="sxht">${SX.zyT(SX.hd(st))}</span> ${rep}</div><div class="sxrows">${st.rows.map((r,k)=>`<button class="sxrow${st.dis.includes(k)?' dis':''}${reveal&&k===st.ans?' good':''}${reveal&&k!==st.ans?' dim':''}${st.glow===k&&!reveal?' glow':''}" onclick="LA2SX.row(${k})" aria-label="第 ${k+1} 組">${r.map(g=>g.f?`<span class="sxrf">${SX.zyG(g)}</span>`:`<span class="sxk">${SX.face(g)}</span>`).join('')}</button>`).join('')}</div>${reveal?`<div class="sxsen">${SX.zySen(it.segs)}</div>`:''}</div>`;SX.fit();return}
  st.next=st.cars.findIndex(c=>c.fill==null);
  const pool=st.pool.map((p,k)=>p.used?'':`<button class="sxp${st.dis.includes(k)?' dis':''}${st.glow===k?' glow':''}" data-k="${k}" aria-label="${esc(p.t)}">${SX.face(p)}</button>`).join('');
- mid.innerHTML=`<div class="sxw"><div class="sxh">${SX.hd(st)} ${rep}</div><div class="sxtr${reveal?' go':SX.inCls('p'+G.rid+':'+G.i)}">${SX.carHtml(st,reveal)}</div>${reveal?`<div class="sxsen">${esc(it.text)}</div>`:`<div class="sxpl">${pool}</div>`}</div>`;
- SX.fit();if(!reveal)SX.bind()};
+ mid.innerHTML=`<div class="sxw"><div class="sxh"><span class="sxht">${SX.zyT(SX.hd(st))}</span> ${rep}</div><div class="sxtr${reveal?' go':SX.inCls('p'+G.rid+':'+G.i)}">${SX.carHtml(st,reveal)}</div>${reveal?`<div class="sxsen">${SX.zySen(it.segs)}</div>`:`<div class="sxpl">${pool}</div>`}</div>`;
+ SX.fit();if(!reveal)SX.bind();try{SX.hook()}catch(e){}};
 {const _s=PICK.show;PICK.show=function(reveal){if(SX.pickOn()&&G.pk&&G.pk.sx){try{SX.show(reveal)}catch(e){console.warn('LA2 sent show',e)}return}return _s.apply(this,arguments)}}
 /* ---------- 拖曳／點選 ---------- */
 SX.bind=()=>{document.querySelectorAll('.sxp').forEach(b=>{b.addEventListener('pointerdown',SX.down);b.addEventListener('click',e=>e.preventDefault())})};
@@ -200,22 +219,33 @@ SX.segsOf=()=>{const it=SX.it(),x=G.cur&&G.cur._sx;if(!it)return[];if(x&&x.mode=
 SX.Q={swap0:'先聽一聽這一句',swap:'換了一節，說說看新的句子',tail:'聽前面，說出後面',built:'說出整個句子',grow:'說出整個句子',grow2:'句子變長了，再說一次'};
 SX.q=()=>{const x=G.cur._sx;if(x.mode==='swap')return x.on?SX.Q.swap:SX.Q.swap0;return x.mode==='grow'&&x.k?SX.Q.grow2:SX.Q[x.mode]||SX.Q.built};
 {const _s=showS;showS=function(reveal){const r=_s.apply(this,arguments);try{if(SX.sayOn()){const it=SX.it(),mid=$('#mid');if(it&&mid){
-   mid.innerHTML=`<div class="sxw say"><div class="sxtr${reveal?' go':SX.inCls('s'+G.rid+':'+G.i)}">${SX.sayHtml(reveal)}</div><div id="word" class="sxwd">${reveal?esc(SX.sayText()):''}</div><div class="spq">${reveal?'':esc(SX.q())}</div></div>`;SX.fit();
-   const key=G.rid+':'+G.i;if(!reveal&&SX.sk!==key){SX.sk=key;SX.intro()}}}}catch(e){console.warn('LA2 sent say show',e)}return r}}
+   mid.innerHTML=`<div class="sxw say"><div class="sxtr${reveal?' go':SX.inCls('s'+G.rid+':'+G.i)}">${SX.sayHtml(reveal)}</div><div id="word" class="sxwd" aria-label="${reveal?esc(SX.sayText()):''}">${reveal?SX.zySen(SX.segsOf()):''}</div><div class="spq" aria-label="${reveal?'':esc(SX.q())}">${reveal?'':SX.zyT(SX.q())}</div></div>`;SX.fit();
+   try{SX.hook()}catch(e){}const key=G.rid+':'+G.i;if(!reveal&&SX.sk!==key){SX.sk=key;SX.intro()}}}}catch(e){console.warn('LA2 sent say show',e)}return r}}
 /* 一開始念：補說＝前半句；變長第 2 步以後＝「句子變長了，再說一次」 */
 SX.intro=()=>{const x=G.cur._sx,it=SX.it();if(!it)return;const q=G.rid+':'+G.i;let a=null;
  if(x.mode==='swap'&&!x.on){SX.swapRun(q,it);return}
  if(x.mode==='tail'){const pre=it.segs.slice(0,G.cur._ph.from).map(g=>g.t).join('');if(pre)a=[SX.tts(pre)]}
  else if(x.mode==='grow'&&x.k)a=[SX.tts(SX.Q.grow2)];
  else if(x.mode==='grow'||x.mode==='built')a=[SX.tts(SX.Q.built)];
- if(a)setTimeout(()=>{if(G.on&&!G.lock&&G.rid+':'+G.i===q)try{PH.say(a)}catch(e){}},350)};
+ if(a)setTimeout(()=>{if(G.on&&!G.lock&&G.rid+':'+G.i===q)try{SX.qMark(q);PH.say(a)}catch(e){}},350)};
 /* 換一節：先念原句，念完後那一節車廂退出、新的車廂開進來，再請孩子說新的句子 */
 SX.swapRun=(q,it)=>{const same=()=>G.on&&!G.lock&&G.rid+':'+G.i===q&&G.cur._sx&&!G.cur._sx.on,idle=()=>!ZQ.busy&&!SP.speaking&&!AM.cur;
  setTimeout(()=>{if(!same())return;try{PH.say([SX.tts(it.text)])}catch(e){}let n=0,t=0;
   const tick=()=>{if(!same()||n++>120)return;if(idle()){if(!t)t=Date.now();if(Date.now()-t>=600){SX.swapDo(q);return}}else t=0;setTimeout(tick,150)};setTimeout(tick,500)},450)};
 SX.swapDo=q=>{const x=G.cur._sx;const e=document.querySelector(`#mid .sxc[data-i="${x.i}"]`);if(e)e.classList.add('out');
  setTimeout(()=>{if(!(G.on&&!G.lock&&G.rid+':'+G.i===q))return;x.on=true;try{showS(false)}catch(e){}const n=document.querySelector(`#mid .sxc[data-i="${x.i}"]`);if(n)n.classList.add('swin');
-  try{if(window.SK&&G.sk&&G.sk.lad)G.sk.lad.t0=Date.now()}catch(e){}setTimeout(()=>{if(G.on&&!G.lock&&G.rid+':'+G.i===q)try{PH.say([SX.tts(SX.Q.swap)])}catch(e){}},500)},550)};
+  try{if(window.SK&&G.sk&&G.sk.lad)G.sk.lad.t0=Date.now()}catch(e){}setTimeout(()=>{if(G.on&&!G.lock&&G.rid+':'+G.i===q)try{SX.qMark(q);PH.say([SX.tts(SX.Q.swap)])}catch(e){}},500)},550)};
+/* 念題目時（教師 2026-12-11「題目唸的時候應該也要算」）：
+   1. 念題目的時候孩子就說出來，也算答對（題目不會念出答案，所以不會把喇叭的聲音當成孩子說的；換一節的原句和新句子不同）。
+   2. 第一個提示的 5 秒從開始念題目就算起；題目還沒念完不會插話，念完才給提示。
+   換一節：從念「換了一節，說說看新的句子」開始算（換之前孩子還不知道新句子）。 */
+SX.qt=null;
+SX.qMark=q=>{SX.qt={k:q,t:Date.now()};try{LA2O.ppStart()}catch(e){}};
+{const _a=LA2O.arm;LA2O.arm=function(){const sk=G.sk;try{if(sk&&G.cur&&G.cur._sx&&SX.sayOn()&&!(sk.lad&&sk.lad.i)){clearTimeout(sk.t);const q=G.rid+':'+G.i,x=G.cur._sx;
+   let n=0;const w=()=>{if(G.sk!==sk||!G.on||G.lock||(sk.lad&&sk.lad.i))return;
+    if(!(SX.qt&&SX.qt.k===q)||(x.mode==='swap'&&!x.on)){if(++n>(x.mode==='swap'?150:25)){_a.call(LA2O);return}sk.t=setTimeout(w,200);return}
+    sk.t=setTimeout(()=>LA2O.go(sk),Math.max(0,SX.qt.t+LA2O.first()*1000-Date.now()))};
+   sk.t=setTimeout(w,150);return}}catch(e){console.warn('LA2 sent arm',e)}return _a.apply(this,arguments)}}
 SX.tapSay=i=>{if(!SX.sayOn()||G.lock||!RE.cur)return;const g=SX.segsOf()[i];if(!g)return;PH.say([SX.segSay(g)]);RE.hint('P3_card',{level:3,src:'tap',what:'點圖卡聽詞語：'+g.t});G.used.voice=true;try{SK.ui()}catch(e){}};
 /* 短語模組的圖卡：只回傳有圖片的（文字卡沒有圖） */
 {const _c=PHR.cards;PHR.cards=function(){if(G&&G.cur&&G.cur._sx)return G.cur._ph.ids.map(id=>id&&byId(id)).filter(Boolean);return _c.apply(this,arguments)}}
@@ -290,6 +320,9 @@ SX.tog=(sid,on)=>{const s=new Set(S.set.sentOff||[]);if(on)s.delete(sid);else s.
  '.sxrf{font-size:clamp(16px,calc(var(--sxr)*.28),36px);font-weight:700;color:#556275}'+
  '.sxsen{font-size:clamp(22px,3vw,36px);font-weight:700;text-align:center;flex:none}'+
  '.sxw.say .sxwd:empty{display:none}.sxw.say .sxwd{font-size:clamp(30px,calc(var(--sxs)*.4),60px);flex:none;margin:0}.sxw.say .spq{flex:none;margin:0}'+
+ '.sxw .la2zc{font-size:.46em}.sxzp{font-weight:800}.sxht{display:inline-flex;flex-wrap:wrap;justify-content:center;align-items:center}'+
+ '.sxtx .la2z,.sxf .la2z,.sxrf .la2z{gap:0}.sxsen,.sxw.say .sxwd,.sxw.say .spq{display:flex;flex-wrap:wrap;justify-content:center;align-items:center}'+
+ 'body.sxzy #msg,body.sxzy #wst{font-size:20px}body.sxzy #msg .la2zc,body.sxzy #wst .la2zc{font-size:.5em}body.sxzy #msg,body.sxzy #wst{display:flex;flex-wrap:wrap;justify-content:center;align-items:center}'+
  '@media (max-width:420px){.sxc,.sxp{border-width:3px;border-radius:10px}}'+
  '@media (prefers-reduced-motion:reduce){.sxtr.in,.sxtr.go,.sxc.ding,.sxp.no,.sxsm,.sxwg,.sxen{animation:none!important}}';document.head.appendChild(st)})();
 }
