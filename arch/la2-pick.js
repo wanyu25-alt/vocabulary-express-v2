@@ -14,7 +14,9 @@ A1.theme=c=>(c.cats||[]).filter(k=>/CAT/.test(k));
 A1.any=(a,b)=>a.some(x=>b.includes(x));
 A1.part=(a,b)=>(A1.w(a.id).rel||[]).some(r=>r.id===b.id&&['上位','下位','整體部分'].includes(r.t));
 /* 不能同時出現的組合：互相包含、上下位、看圖分不出來 */
-A1.clash=(a,b)=>a.id===b.id||a.img===b.img||a.text.includes(b.text)||b.text.includes(a.text)||A1.part(a,b)||A1.part(b,a)||A1.hy(a)===b.text||A1.hy(b)===a.text||LA2.C.params.confuse.some(g=>g.includes(a.text)&&g.includes(b.text));
+A1.clash=(a,b)=>a.id===b.id||a.img===b.img||a.text.includes(b.text)||b.text.includes(a.text)||A1.part(a,b)||A1.part(b,a)||A1.hy(a)===b.text||A1.hy(b)===a.text||LA2.C.params.confuse.some(g=>g.includes(a.text)&&g.includes(b.text))||A1.cfAdd(a,b);
+/* 教師在「學習架構 → 易混淆詞」勾選的組合（S.set.confuseAdd＝['詞a|詞b',…]，教師 2026-12-11） */
+A1.cfAdd=(a,b)=>{const x=S.set&&S.set.confuseAdd;if(!Array.isArray(x)||!x.length)return false;const k1=a.text+'|'+b.text,k2=b.text+'|'+a.text;return x.includes(k1)||x.includes(k2)};
 /* 同類程度：4 同細類、3 資料標為同類、2 同大類、1 同主題、0 不同 */
 A1.near=(a,b)=>{const h=A1.hy(a);return h&&h===A1.hy(b)?4:(A1.w(a.id).rel||[]).some(r=>r.t==='同類'&&r.id===b.id)?3:A1.any(A1.sem(a),A1.sem(b))?2:A1.any(A1.theme(a),A1.theme(b))?1:0};
 /* 教師 2026-12-11 語意選擇：同類、相似的圖為主；這一輪連續 p.missOpen 題第一次就選錯，下一題改回原本的不同類（答對一題後再回到同類） */
@@ -25,7 +27,7 @@ A1.pick=(c,n,same)=>{const scope=new Set((LRN.words(pool())||[]).map(x=>x.id)),c
  for(const pass of[1,0]){for(const{x}of cand){if(out.length>=n)break;if(out.includes(x)||out.some(y=>A1.clash(x,y)||(pass&&!same&&A1.near(x,y)>0)))continue;out.push(x)}}
  return out};
 {const _b=PICK.build;PICK.build=function(c){const r=_b.apply(this,arguments),l=A1.lv();if(!r||!l||r.sub!=='word')return r;
- const ok=r.opts.find(o=>o.correct),sm=A1.same(l),d=l.act==='picText'?A1.pickT(c,l.p.n-1):A1.pick(c,l.p.n-1,sm);if(!d.length)return r;r.dist0=l.act==='picText'?l.p.dist:sm?'same':'diff';
+ const ok=r.opts.find(o=>o.correct),sm=A1.same(l),d=l.act==='picText'?A1.pickT(c,l.p.n-1,l.p.dist==='diff'):A1.pick(c,l.p.n-1,sm);if(!d.length)return r;r.dist0=l.act==='picText'?l.p.dist:sm?'same':'diff';
  r.opts=shuffle([ok,...d.map(x=>({cid:x.id,img:x.img,imgId:WD.imgId(x),correct:false,gen:false}))]);if(l.act==='picText'&&d.length<l.p.n-1)return r;r.ci=r.opts.findIndex(o=>o.correct);if(l.p.text)r.txt=1;return r}}
 /* ---------- 國字：★ 直接顯示；★★ 不顯示（聲音播不出來時，原本的文字備援照常出現）---------- */
 {const _s=PICK.show;PICK.show=function(){const r=_s.apply(this,arguments);try{const l=A1.lv(),b=$('#pkt');if(l&&b)b.style.display='none'}catch(e){}return r}}
@@ -78,9 +80,9 @@ GAMEN.read='認讀文字（看字選圖、看圖選字）';
 /* ==================== ★★★ 看圖選字：題目只有圖片、不念；三個選項是國字＋注音、字數一樣的同類詞 ==================== */
 A1.len=c=>[...(c.text||'')].length;
 /* 錯的選項：字數一樣＞同類＞教材範圍內；不夠時放寬字數。仍然避開互相包含、上下位、易混淆的詞 */
-A1.pickT=(c,n)=>{const scope=new Set((LRN.words(pool())||[]).map(x=>x.id)),L=A1.len(c),
+A1.pickT=(c,n,far)=>{const scope=new Set((LRN.words(pool())||[]).map(x=>x.id)),L=A1.len(c),
   cand=shuffle(S.cards.filter(x=>x.id!==c.id&&A1.fRead(x)&&!(window.LA2H&&LA2H(x))&&(scope.has(x.id)||x.lib)&&!A1.clash(c,x))).map(x=>({x,l:A1.len(x)===L?1:0,k:A1.near(c,x),s:scope.has(x.id)?1:0}));
- cand.sort((a,b)=>b.l-a.l||b.k-a.k||b.s-a.s);const out=[];
+ cand.sort((a,b)=>b.l-a.l||(far?a.k-b.k:b.k-a.k)||b.s-a.s);const out=[];
  for(const{x}of cand){if(out.length>=n)break;if(out.some(y=>A1.clash(x,y)||y.text===x.text))continue;out.push(x)}return out};
 {const _s=PICK.show;PICK.show=function(){const r=_s.apply(this,arguments);try{const m=$('#mid'),q=m&&m.querySelector('.pkq'),c=G.cur,pk=G.pk;if(A1.pt()&&q&&c&&pk){
   ['.rep','#pkw','#word','#la2rd','#la2zq'].forEach(k=>{const e=q.querySelector(k);if(e)e.remove()});const t=$('#pkt');if(t&&t.parentNode)t.parentNode.remove();

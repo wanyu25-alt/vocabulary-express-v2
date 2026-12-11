@@ -45,6 +45,8 @@ O.step=()=>{const sk=G.sk,c=G.cur,L=sk.lad,n=O.n(c);
   O.play(a,'P3_char',{level:3,audio:a.some(x=>x.src==='tts')?'ai':'human',what:k===1?'第 1 個字':'前 '+k+' 個字',n:k,of:n,partial:1},k===1?'聽聽看第一個字':'聽聽看前 '+k+' 個字');return}}
  L.i=n+1;const w=PH.word(c);sk.demo=true;if(!sk.used.includes('P4v'))sk.used.push('P4v');
  O.play([w],'P4_voice',{level:4,audio:w.st,what:'完整詞彙示範（自動重複）'},'跟著說說看')};
+/* p.noTurn（詞彙提取站 ★★，教師 2026-12-11）：逾時直接念首音，不先說「換你說」（否則要 2 倍時間才有首音） */
+{const _s=SK.start;SK.start=function(){const r=_s.apply(this,arguments);try{const l=LA2.curLv();if(G.sk&&l&&l.p.noTurn)G.sk.gvT=1}catch(e){}return r}}
 {const _t=SK.tick;SK.tick=function(){const sk=G&&G.sk;
  if(!(sk&&sk.lad&&O.on()))return _t.apply(this,arguments);
  try{if(G.lock||!RE.cur||RE.cur.sk!==sk)return;

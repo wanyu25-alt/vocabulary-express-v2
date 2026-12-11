@@ -1,114 +1,89 @@
-/* 詞彙特快車｜適性練習（教師 2026-12-11）
-   依學生的作答表現，動態調整「下一題」詞語的難度（容易／中等／較難）。
-   一、開關：練習設定頁（教材範圍、題數下面）「適性練習」，每位學生各自記住（LA2.mem().adapt），預設關閉。
-       關閉時完全走原本的出題流程。開啟後沿用同樣的教材範圍、分類、題型、題數，只改「下一題出哪個詞」。
-   二、詞彙難度：教材庫原本沒有逐詞難度資料（Level 01～20 是主題編排，不拿來推定難度）。
-       由教師在「🧱 學習架構 → 🎚 詞彙難度」標記，存在 S.wdiff（以詞彙 ID 記錄）。未標記的詞照常出題，紀錄寫「未標記」。
-   三、規則：每輪從「最接近中等」的可用難度開始；同一題型連續 3 題第一次就獨立答對 → 下一題提高一級；
-       連續 2 題第一次明確答錯 → 下一題降低一級；達到門檻後重新計數；已到最高、最低就維持。
-       每題只判定一次：第一次答錯、後來答對，仍算答錯。答題前用了提示、跳題、語音沒有辨識出來或無法確認：中斷連續計數，不算答錯。
-       重複練習的題（依秒數重複出題）不列入判定。
-       選詞：先選這一輪還沒出過、符合目標難度的詞；用完了就選最接近的難度；再沒有才用未標記的詞；都沒有就照原本的題目。
-   四、題型分開計算：綜合題（先選圖再說）的「選圖」和「說」各自有自己的難度與連續紀錄；那一組詞用兩者中較低的難度。
-       語言理解站、語句表達站、短語組合站的題目是句子和短語，不是單一詞語，不套用（它們的難度由學習層級決定）。
-   五、學生畫面不顯示難度或「降級」；星星、提示、獎勵照原本運作。
-   紀錄：每題 ext.adapt＝{type 題型, word 詞語, diff 實際難度（0＝未標記）, target 目標難度, first 首次結果, why 原因, hint 有沒有提示, adj 調整, adjWhy 調整原因, lv 調整後難度}。
-         舊紀錄沒有這個欄位，照常讀取。 */
+/* 詞彙特快車｜適性練習（教師 2026-12-11 第二版）
+   一、不換詞：詞語照原本的方式出（老師選的範圍、系統推薦的順序）。變的是「題目本身」：
+       每個學習層級有三段——容易／中等（＝原本的設定）／較難，設定在 learning-architecture-v2.js 各層級的 ad
+       （例：選項變多、干擾圖變同類、選錯不自動給線索、注音或提示晚一點念；操作方式不變）。
+       出題時把這一段的設定蓋在 p 上（包裝 LA2.curLv）；口語秒數 sw／step、綜合題選圖 pkN／pkDist 同步到這一題的練習設定（FLR.ps）。
+   二、開關：教師端「🧱 學習架構」勾選表的「適性練習」欄，每位學生、每一站各自打勾（LA2.mem().adOn），預設不勾＝完全照原本。
+   三、判斷（穩定版）：學生每題都會試到對，所以看「第一次有沒有對＋作答秒數」。秒數從題目念完開始算（題目還在念就按＝0 秒）。
+       表現好：第一次就對、5 秒內、沒有按提示。打注音：沒有打錯、沒有自動念注音、平均每個注音 2.5 秒內。連連看：沒有連錯、平均每組 5 秒內。
+       吃力：第一次選錯／打錯／連錯、大人按「尚未正確說出」、有按提示（打注音：已經自動念注音）、超過 10 秒（打注音：平均每個注音超過 5 秒；連連看：平均每組超過 10 秒）。
+       5～10 秒答對：不升不降，連續計數重新開始；跳題也一樣。
+       語音沒有辨識出來、無法確認、技術問題：不列入，也不中斷連續計數。口語題自動給的注音提示不算「按提示」，只反映在秒數上。
+   四、連續 3 題表現好 → 下一題難一級；連續 2 題吃力 → 下一題簡單一級；最難、最容易就維持。
+       選圖和說話分開算（綜合題、選擇後表達各有兩段）。每位學生每一站每個層級記住最後一段（LA2.mem().adlv），下次從那裡接著練；第一次是中等。
+   五、學生畫面看不到任何難度文字。紀錄 ext.adapt＝{v:2,type,typeN,word,itemId,tier,tierN,ms,first,why,adj,adjWhy,lv,streak}；舊紀錄照常讀取。
+   v23.11.0 的「詞彙難度標記」（S.wdiff）不再使用，資料保留不刪。 */
 if(LA2.on){
 const AD={};window.LA2AD=AD;
-AD.N={0:'未標記',1:'容易',2:'中等',3:'較難'};
-AD.ACTS=['pick','readPic','picText','typePic','typeListen','typeWord','qaPick','match','name','qaSay','pickSay'];
-/* ---------- 詞彙難度（教師標記）---------- */
-AD.of=c=>{try{const v=c&&S.wdiff&&S.wdiff[c.id];return v===1||v===2||v===3?v:0}catch(e){return 0}};
-AD.setD=(id,v)=>{S.wdiff=S.wdiff||{};v=+v;if(v>=1&&v<=3)S.wdiff[id]=v;else delete S.wdiff[id];save()};
-AD.count=()=>{const w=S.wdiff||{};return Object.keys(w).filter(id=>byId(id)&&AD.of(byId(id))).length};
-/* ---------- 開關 ---------- */
-AD.want=()=>{try{return !!LA2.mem().adapt}catch(e){return false}};
-AD.fits=l=>!!(l&&AD.ACTS.includes(l.act));
-AD.set=v=>{LA2.mem().adapt=!!v;save();home()};
-AD.run=()=>{try{const L=LA2.cur();return !!(G&&G.on&&L&&G.ad&&G.ad.on)}catch(e){return false}};
-{const _s=LA2.setupHtml;LA2.setupHtml=function(){let h=_s.apply(this,arguments);try{const l=LA2.lv(LA2.st(LA2.v.sid),LA2.v.lv);if(AD.fits(l)){const on=AD.want();
- const box=`<h3>適性練習</h3><div class="fseg" id="la2ad"><button class="fn ${on?'':'on'}" onclick="LA2AD.set(0)" aria-pressed="${!on}">關閉</button><button class="fn ${on?'on':''}" onclick="LA2AD.set(1)" aria-pressed="${on}">開啟</button></div><p class="fdesc"><small>開啟後，會依照作答情形調整下一題詞語的難易。</small></p>`;
- h=h.replace('<div id="fl_sum">',box+'<div id="fl_sum">')}}catch(e){console.warn('LA2 adapt setup',e)}return h}}
-/* ---------- 一輪開始：候選詞、各題型的狀態 ---------- */
+AD.N={1:'容易',2:'中等',3:'較難'};
+AD.GOOD=5000;AD.SLOW=10000;AD.ZG=2500;AD.ZS=5000;
+/* ---------- 開關與目前狀態 ---------- */
+AD.want=sid=>{try{const a=LA2.mem().adOn;return Array.isArray(a)&&a.includes(sid)}catch(e){return false}};
+AD._lv=LA2.curLv;
+AD.act=()=>{try{const L=LA2.cur();if(!(G&&G.on&&L&&AD.want(L.sid)))return false;const l=AD._lv();return !!(l&&l.ad)}catch(e){return false}};
+AD.item=()=>(G&&G.q&&G.q[G.i])||G.cur;
 AD.key=it=>{const L=LA2.cur();return L.sid+'.'+L.lv+(it&&it._step?':'+it._step:'')};
 AD.kname=k=>{const [a,b]=k.split(':'),[sid,lv]=a.split('.'),s=LA2.st(sid),l=LA2.lv(s,+lv);return(s?s.n.replace(/^\d｜/,''):sid)+' '+LA2.stars(+lv)+(l?' '+l.n:'')+(b?'（'+(b==='pick'?'選圖':b==='speak'?'說出來':b)+'）':'')};
-AD.cands=()=>{const cfg=FL.run&&FL.run.cfg,f=cfg&&cfg.la2f,base=LA2.pool();let r;
- if(f)r=base.filter(f);else{const q=PH.qq;PH.qq=null;try{r=PH.cards(base)}finally{PH.qq=q}}
- const m=new Map();(r||[]).forEach(c=>{if(c&&c.id&&!m.has(c.id)&&!(window.LA2H&&LA2H(c)))m.set(c.id,c)});(G.q||[]).forEach(c=>{if(c&&c.id&&!m.has(c.id)){const o=byId(c.id);if(o)m.set(o.id,o)}});return[...m.values()]};
-AD.init=()=>{const L=LA2.cur();if(!L||!AD.want()||!AD.fits(LA2.curLv()))return;const cs=AD.cands();G.ad={on:1,cs,used:new Set(),st:{}};
- /* 最接近中等的可用難度 */
- const has=new Set(cs.map(AD.of).filter(Boolean));G.ad.start=has.has(2)?2:has.has(1)?1:has.has(3)?3:2};
-AD.st=k=>G.ad.st[k]||(G.ad.st[k]={lv:G.ad.start,ok:0,bad:0});
-/* 選詞：還沒出過＋目標難度 → 最接近的難度（一樣近先選容易的）→ 未標記 */
-AD.choose=t=>{const free=G.ad.cs.filter(c=>!G.ad.used.has(c.id));if(!free.length)return null;
- for(const d of[t,t-1,t+1,t-2,t+2]){if(d<1||d>3)continue;const a=free.filter(c=>AD.of(c)===d);if(a.length)return a[Math.random()*a.length|0]}
- const u=free.filter(c=>!AD.of(c));return u.length?u[Math.random()*u.length|0]:null};
-AD.keep=['_step','_sub','_qa','_fw','_la2'];
-AD.wrap=(c,x)=>{const y={...c};AD.keep.forEach(k=>{if(x[k]!==undefined)y[k]=x[k]});return y};
-AD.before=()=>{if(!G||!G.on||!LA2.cur())return;if(!G.ad&&G.i===0&&!G.adTried){G.adTried=1;AD.init()}if(!AD.run())return;
- const i=G.i,cur=G.q[i];if(!cur||cur._rt||cur._ad)return;
- /* 先選圖再說：第二步跟著第一步 */
- const u=cur._la2;if(u&&u.of===2&&u.step===2)return;
- const pair=u&&u.of===2&&u.step===1?G.q[i+1]:null,pairOk=pair&&pair.id===cur.id&&pair._la2&&pair._la2.step===2;
- const k1=AD.key(cur),k2=pairOk?AD.key(pair):null,t=Math.min(AD.st(k1).lv,k2?AD.st(k2).lv:9);
- const c=AD.choose(t);if(!c){G.ad.used.add(cur.id);cur._ad={t,d:AD.of(cur),keep:1};return}
- G.ad.used.add(c.id);const tag={t,d:AD.of(c)};
- G.q[i]=Object.assign(AD.wrap(c,cur),{_ad:tag});if(pairOk)G.q[i+1]=Object.assign(AD.wrap(c,pair),{_ad:tag})};
-{const _a=ask;ask=function(){try{AD.before()}catch(e){console.warn('LA2 adapt',e)}return _a.apply(this,arguments)}}
-/* 打注音：記下第一次打錯的時間（判斷「先錯」還是「先用提示」） */
-{const _k=kPress;kPress=function(a){const n=G&&G.tries;const r=_k.apply(this,arguments);try{if(AD.run()&&G.tries>n&&RE.cur&&G.adW==null)G.adW=Date.now()-RE.cur.t0}catch(e){}return r}}
-{const _a=ask;ask=function(){try{if(G)G.adW=null}catch(e){}return _a.apply(this,arguments)}}
-/* ---------- 每題判定：ok 首次獨立答對／bad 首次明確答錯／none 中斷（不算錯）---------- */
-AD.judge=(r0,rec,pk)=>{const out=rec.outcome,H=(rec.hints||[]).map(h=>+h.at||0),hAt=H.length?Math.min(...H):Infinity,auto=r0&&r0.autoHelp?r0.autoHelp.at:Infinity,help=Math.min(hAt,auto);
- const sk=out==='skipped'?{res:'none',why:'跳題'}:out==='tech_error'?{res:'none',why:'技術問題'}:null;
- const adult=!!(G.used&&G.used.adult),m=r0?r0.mode:S.set.mode;
- if(m==='pick'){const ch=(pk&&pk.ch)||[],f=ch[0];if(!f)return sk||{res:'none',why:'沒有作答'};const at=+f.at||0;
-  if(help<=at||adult&&!f.ok)return{res:'none',why:'先用了提示'};return f.ok?{res:'ok',why:'第一次就答對'}:{res:'bad',why:'第一次答錯'}}
- if(['key','listen','spell'].includes(m)){const w=G.adW;if(w!=null&&w<help)return{res:'bad',why:'第一次打錯'};if(sk)return sk;if(help<Infinity||adult)return{res:'none',why:'先用了提示'};
-  return out==='correct'&&!(rec.tries>0)?{res:'ok',why:'第一次就打對'}:{res:'none',why:'沒有完成'}}
- if(m==='speak'){const man=(r0&&r0.man||[]).filter(x=>x.choice!=='tech'),A=(r0&&r0.asr)||[],ma=man[0],okA=A.find(a=>a.matched);
-  if(ma&&(ma.at||0)<help&&(ma.choice==='correct'||ma.choice==='ind'))return{res:'ok',why:'大人確認：正確說出'};
-  if(ma&&(ma.at||0)<help&&ma.choice==='wrong')return{res:'bad',why:'大人確認：尚未正確說出'};
-  if(ma&&(ma.at||0)<help)return{res:'none',why:'大人確認：'+(FL.CFN&&FL.CFN[ma.choice]||ma.choice)};
-  if(sk)return sk;
-  if(A[0]&&A[0].matched&&(A[0].at||0)<help&&!adult)return{res:'ok',why:'第一次說對'};
-  if(okA&&(okA.at||0)>=help||help<Infinity&&!A.length)return{res:'none',why:'先用了提示'};
-  return{res:'none',why:A.length?'語音沒有確認（不算錯）':'沒有辨識到聲音（不算錯）'}}
- return sk||{res:'none',why:'無法判定'}};
-AD.after=(r0,rec,it,pk)=>{const tag=it._ad;if(!tag)return;const k=AD.key(it),st=AD.st(k),j=AD.judge(r0,rec,pk);let adj=null,adjWhy='';
- if(j.res==='ok'){st.ok++;st.bad=0;if(st.ok>=3){st.ok=0;if(st.lv<3){st.lv++;adj='up';adjWhy='連續 3 題第一次就獨立答對，下一題提高一級'}else adjWhy='連續 3 題第一次就獨立答對；已經是最難，維持'}}
- else if(j.res==='bad'){st.bad++;st.ok=0;if(st.bad>=2){st.bad=0;if(st.lv>1){st.lv--;adj='down';adjWhy='連續 2 題第一次答錯，下一題降低一級'}else adjWhy='連續 2 題第一次答錯；已經是最容易，維持'}}
- else{st.ok=0;st.bad=0;adjWhy='中斷連續計數（'+j.why+'）'}
- rec.ext=rec.ext||{};rec.ext.adapt={v:1,type:k,typeN:AD.kname(k),word:it.text,itemId:it.id,diff:tag.d||0,diffN:AD.N[tag.d||0],target:tag.t,keep:tag.keep?1:undefined,
-  first:j.res,why:j.why,hint:!!((rec.hints||[]).length||(r0&&r0.autoHelp)||(G.used&&G.used.adult)),adj,adjWhy,lv:st.lv,streak:{ok:st.ok,bad:st.bad}}};
+AD.mem=()=>{const x=LA2.mem();x.adlv=x.adlv||{};return x.adlv};
+AD.tier=k=>{const v=AD.mem()[k];return v===1||v===3?v:2};
+/* 這一題的設定：中等＝原本的 p；容易／較難蓋上 ad[段] */
+{const _l=LA2.curLv;LA2.curLv=function(){const l=_l.apply(this,arguments);try{if(l&&l.ad&&AD.act()){const o=l.ad[AD.tier(AD.key(AD.item()))];if(o)return{...l,p:{...l.p,...o}}}}catch(e){}return l}}
+AD.PS=['pkN','pkDist','sw','step','auto'];
+AD.sync=()=>{if(!AD.act()){if(FLR&&FLR.adPs0){FLR.ps=FLR.adPs0;FLR.adPs0=null}return}
+ G.ad=G.ad||{rid:G.rid,st:{}};if(G.ad.rid!==G.rid)G.ad={rid:G.rid,st:{}};
+ const l=AD._lv(),k=AD.key(AD.item()),o=l.ad[AD.tier(k)]||{};
+ if(FLR){if(!FLR.adPs0)FLR.adPs0={...(FLR.ps||{})};const ps={...FLR.adPs0};AD.PS.forEach(x=>{if(o[x]!==undefined)ps[x]=o[x]});FLR.ps=ps}
+ G.adB=Date.now();G.adBz=0;G.adF=null;G.adK=null;G.adW=null};
+/* 這個包裝在所有 ask 包裝的最外層（最先執行），系統準備這一題（PH.pre）之前就換好設定 */
+{const _a=ask;ask=function(){try{AD.sync()}catch(e){console.warn('LA2 adapt sync',e)}return _a.apply(this,arguments)}}
+/* 計時起點：換題後 1.5 秒內開始播的第一段聲音（題目、詞語）播完的時間；沒有聲音就從換題算 */
+{const _z=ZQ.play;ZQ.play=function(items,o){o=o||{};try{if(G&&G.on&&G.ad&&!G.adBz&&Date.now()-G.adB<1500&&AD.act()){G.adBz=1;const q=G.rid+':'+G.i,e=o.end;o={...o,end:x=>{try{if(G.rid+':'+G.i===q&&!G.adF&&!G.adK)G.adB=Date.now()}catch(y){}e&&e(x)}}}}catch(x){}return _z.call(this,items,o)}}
+/* 第一次作答：選圖（題目還在念就按＝0 秒）、打字（第一次按鍵、第一次打錯） */
+{const _c=PICK.choose;PICK.choose=function(){try{if(G&&G.ad&&!G.adF&&AD.act())G.adF={at:Date.now(),busy:!!ZQ.busy}}catch(e){}return _c.apply(this,arguments)}}
+{const _k=kPress;kPress=function(a){const n=G&&G.tries;try{if(G&&G.ad&&!G.adK)G.adK=Date.now()}catch(e){}const r=_k.apply(this,arguments);try{if(G&&G.ad&&G.tries>n&&G.adW==null)G.adW=Date.now()}catch(e){}return r}}
+/* ---------- 每題判定：good 表現好／hard 吃力／mid 不升不降（重新計數）／skip 不列入（不中斷） ---------- */
+AD.nz=c=>Math.max(1,[...((c&&c.zy)||'')].filter(ch=>/[ㄅ-ㄩˊˇˋ˙]/.test(ch)).length);
+AD.byMs=(ms,g,s,what)=>ms<=g?{res:'good',why:what+'，'+AD.sec(ms)}:ms>s?{res:'hard',why:'超過 '+s/1000+' 秒（'+AD.sec(ms)+'）'}:{res:'mid',why:'答對，但比較慢（'+AD.sec(ms)+'）'};
+AD.sec=ms=>(Math.round(ms/100)/10)+' 秒';
+AD.judge=(r0,rec,pk,it)=>{const out=rec.outcome,now=Date.now(),t0=r0?r0.t0:now,H=(rec.hints||[]).map(h=>t0+(+h.at||0)),hAt=H.length?Math.min(...H):Infinity,adult=!!(G.used&&G.used.adult),m=r0?r0.mode:S.set.mode;
+ if(out==='tech_error')return{res:'skip',why:'技術問題，不列入'};
+ const sk=out==='skipped'?{res:'mid',why:'跳題'}:null;
+ /* 連連看 */
+ if(window.LA2MT&&LA2MT.on&&LA2MT.on()){if(sk)return sk;if(rec.tries>0||G.tries>0)return{res:'hard',why:'有連錯'};if(H.length||adult)return{res:'hard',why:'按了提示'};
+  const n=Math.max(1,+((LA2.curLv()||{p:{}}).p.pairs)||3),ms=Math.max(0,now-G.adB)/n;return AD.byMs(ms,AD.GOOD,AD.SLOW,'沒有連錯，平均每組')}
+ if(m==='pick'){const f=G.adF,ch=(pk&&pk.ch)||[],c0=ch[0];if(!f||!c0)return sk||{res:'skip',why:'沒有作答'};
+  if(hAt<=f.at||adult&&!c0.ok)return{res:'hard',why:'先按了提示'};if(!c0.ok)return{res:'hard',why:'第一次選錯'};
+  const ms=f.busy?0:Math.max(0,f.at-G.adB);return AD.byMs(ms,AD.GOOD,AD.SLOW,'第一次就選對')}
+ if(['key','listen','spell'].includes(m)){if(G.adW!=null)return{res:'hard',why:'第一次打錯'};if(sk)return sk;
+  if(r0&&r0.autoHelp&&r0.autoHelp.n)return{res:'hard',why:'等到自動念注音'};if(H.length||adult)return{res:'hard',why:'按了提示'};
+  if(out!=='correct')return{res:'skip',why:'沒有完成'};const n=AD.nz(it),ms=Math.max(0,now-G.adB)/n;return AD.byMs(ms,AD.ZG,AD.ZS,'沒有打錯，平均每個注音')}
+ if(m==='speak'){const man=((r0&&r0.man)||[]).filter(x=>x.choice!=='tech'),A=(r0&&r0.asr)||[],ma=man[0];
+  let vt=null;try{vt=window.LA2PZ&&LA2PZ.voiceAt()}catch(e){}
+  const tm=x=>Math.max(0,(x!=null?x:now)-G.adB),manual=H.filter(t=>{const h=(rec.hints||[]).find(y=>t0+(+y.at||0)===t);return h&&h.src!=='auto'}).length||adult;
+  if(ma&&ma.choice==='wrong')return{res:'hard',why:'大人確認：尚未正確說出'};
+  if(ma&&(ma.choice==='correct'||ma.choice==='ind')){if(manual)return{res:'hard',why:'按了提示'};return AD.byMs(tm(vt!=null?vt:t0+(+ma.at||0)),AD.GOOD,AD.SLOW,'大人確認：正確說出')}
+  if(ma&&(ma.choice==='partial'||ma.choice==='attempt'))return{res:'mid',why:'大人確認：'+(FL.CFN&&FL.CFN[ma.choice]||ma.choice)};
+  if(sk)return{res:'skip',why:'沒有說出或語音沒有辨識出來就跳題，不列入（不算錯）'};
+  if(A[0]&&A[0].matched){if(manual)return{res:'hard',why:'按了提示'};return AD.byMs(tm(vt!=null?vt:t0+(+A[0].at||0)-1500),AD.GOOD,AD.SLOW,'第一次就說對')}
+  return{res:'skip',why:A.length?'語音沒有辨識出來，不列入（不算錯）':'沒有辨識到聲音，不列入（不算錯）'}}
+ return sk||{res:'skip',why:'無法判定'}};
+AD.after=(r0,rec,it,pk)=>{const k=AD.key(it),M=AD.mem(),lv0=AD.tier(k),st=G.ad.st[k]||(G.ad.st[k]={ok:0,bad:0}),j=AD.judge(r0,rec,pk,it);let adj=null,adjWhy='';
+ if(j.res==='good'){st.ok++;st.bad=0;if(st.ok>=3){st.ok=0;if(lv0<3){M[k]=lv0+1;adj='up';adjWhy='連續 3 題表現好，下一題難一級'}else adjWhy='連續 3 題表現好；已經是較難，維持'}}
+ else if(j.res==='hard'){st.bad++;st.ok=0;if(st.bad>=2){st.bad=0;if(lv0>1){M[k]=lv0-1;adj='down';adjWhy='連續 2 題吃力，下一題簡單一級'}else adjWhy='連續 2 題吃力；已經是容易，維持'}}
+ else if(j.res==='mid'){st.ok=0;st.bad=0;adjWhy='重新計數（'+j.why+'）'}
+ else adjWhy='不列入，連續計數不變';
+ rec.ext=rec.ext||{};rec.ext.adapt={v:2,type:k,typeN:AD.kname(k),word:it.text,itemId:it.id,tier:lv0,tierN:AD.N[lv0],first:j.res,why:j.why,adj,adjWhy,lv:AD.tier(k),streak:{ok:st.ok,bad:st.bad}}};
 /* 這個包裝要在所有 RE.close 包裝的最外層，紀錄的其他欄位都已經寫好 */
-{const _c=RE.close;RE.close=function(){const r0=RE.cur,it=G&&G.cur,pk=G&&G.pk,run=AD.run(),rec=_c.apply(this,arguments);try{if(rec&&run&&it&&!it._rt)AD.after(r0,rec,it,pk);else if(rec&&run&&it&&it._rt){rec.ext=rec.ext||{};rec.ext.adapt={v:1,type:AD.key(it),word:it.text,diff:AD.of(it),first:'none',why:'重複練習，不列入難度判定',adj:null}}}catch(e){console.warn('LA2 adapt rec',e)}return rec}}
-/* 中斷接續：接回來時重新開始計算（從最接近中等開始） */
+{const _c=RE.close;RE.close=function(){const r0=RE.cur,it=G&&G.cur,pk=G&&G.pk,run=AD.act()&&G.ad,rec=_c.apply(this,arguments);
+ try{if(rec&&run&&it){if(it._rt){rec.ext=rec.ext||{};rec.ext.adapt={v:2,type:AD.key(it),typeN:AD.kname(AD.key(it)),word:it.text,itemId:it.id,tier:AD.tier(AD.key(it)),tierN:AD.N[AD.tier(AD.key(it))],first:'skip',why:'重複練習，不列入',adj:null}}else AD.after(r0,rec,it,pk)}}catch(e){console.warn('LA2 adapt rec',e)}return rec}}
+/* 一輪結束：練習設定還原 */
+{const _e=typeof endRound==='function'?endRound:null;if(_e)endRound=function(){try{if(FLR&&FLR.adPs0){FLR.ps=FLR.adPs0;FLR.adPs0=null}}catch(e){}return _e.apply(this,arguments)}}
 
-/* ==================== 教師端：詞彙難度標記、適性練習紀錄 ==================== */
-AD.cat=null;
-/* 分類（不含 Level 編排）：以分類 ID 為準，沒有分類的詞放在「未分類」 */
-AD.catOf=c=>{for(const id of(c.cats||[])){if(/-LV\d/.test(id))continue;const k=(S.cats||[]).find(x=>x.id===id);if(k)return k.id}return'_none'};
-AD.catName=id=>id==='_none'?'未分類':(((S.cats||[]).find(x=>x.id===id)||{}).name||id);
-AD.cats=()=>{const m=new Map();S.cards.forEach(c=>{if(c.part)return;const k=AD.catOf(c);m.set(k,(m.get(k)||0)+1)});return[...m.entries()].sort((a,b)=>{const o=x=>(((S.cats||[]).find(y=>y.id===x)||{}).sort)||999;return o(a[0])-o(b[0])})};
-AD.inCat=k=>S.cards.filter(c=>!c.part&&AD.catOf(c)===k);
-AD.setCat=k=>{AD.cat=k;try{const y=scrollY;tch();scrollTo(0,y)}catch(e){}};
-AD.mark=(id,v)=>{AD.setD(id,v);const row=document.querySelector(`#la2dl [data-id="${id}"]`);if(row)row.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v===(+v||0)));const n=$('#la2dn');if(n)n.textContent=AD.count()};
-AD.markAll=v=>{const k=AD.cat;if(!k)return;if(!confirm(`把「${AD.catName(k)}」這一類全部設為「${AD.N[v]}」？（已經標記的也會改掉）`))return;S.wdiff=S.wdiff||{};AD.inCat(k).forEach(c=>{if(v)S.wdiff[c.id]=v;else delete S.wdiff[c.id]});save();AD.setCat(k)};
-AD.dHtml=()=>{const cs=AD.cats(),k=AD.cat&&cs.some(x=>x[0]===AD.cat)?AD.cat:null,L=k?AD.inCat(k):[];
- return `<div class="panel" id="la2dd"><h3>🎚 詞彙難度（適性練習用）</h3><p>已經標記：<b id="la2dn">${AD.count()}</b> 個詞　／　全部 ${S.cards.filter(c=>!c.part).length} 個。<small>教材庫原本沒有逐詞難度資料；Level 01～20 是主題編排，不代表難易。沒有標記的詞照常出題。</small></p>
- <p>選一個分類：<select onchange="LA2AD.setCat(this.value)" aria-label="分類"><option value="">（請選擇）</option>${cs.map(([n,c])=>`<option value="${esc(n)}" ${n===k?'selected':''}>${esc(AD.catName(n))}（${c}）</option>`).join('')}</select></p>
- ${k?`<p><small>整類一次設定：</small>${[1,2,3,0].map(v=>`<button class="btn alt sm" onclick="LA2AD.markAll(${v})">全部${v?'設為「'+AD.N[v]+'」':'清除'}</button>`).join(' ')}</p>
- <div id="la2dl">${L.map(c=>{const d=AD.of(c);return `<div class="dr" data-id="${c.id}"><b>${esc(c.text)}</b>${[1,2,3,0].map(v=>`<button class="dv${d===v?' on':''}" data-v="${v}" onclick="LA2AD.mark('${c.id}',${v})">${v?AD.N[v]:'未標記'}</button>`).join('')}</div>`}).join('')}</div>`:''}</div>`};
+/* ==================== 教師端：適性練習紀錄（在「🧱 學習架構」的折疊區） ==================== */
 AD.rHtml=()=>{let R=[];try{const id=LRN.id();R=(S.recs||[]).filter(r=>r&&r.ext&&r.ext.adapt&&r.learnerId===id).slice(-60).reverse()}catch(e){}
- const F={ok:'✅ 第一次就對',bad:'✘ 第一次錯',none:'— 不列入'};
- return `<div class="panel" id="la2ar"><h3>📈 適性練習紀錄（${esc(window.LA2LK?LA2LK.who():'目前學生')}，最近 60 題）</h3>${R.length?`<div style="overflow-x:auto"><table class="lat" style="width:100%"><tr><th>時間</th><th>題型</th><th>詞語</th><th>實際難度</th><th>目標</th><th>首次作答</th><th>提示</th><th>難度調整</th></tr>${R.map(r=>{const a=r.ext.adapt,d=new Date(r.ts);
-  return `<tr><td><small>${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}</small></td><td><small>${esc(a.typeN||a.type||'')}</small></td><td>${esc(a.word||'')}</td><td>${esc(AD.N[a.diff||0])}</td><td>${a.target?esc(AD.N[a.target]):'—'}</td><td>${F[a.first]||'—'}<br><small>${esc(a.why||'')}</small></td><td>${a.hint?'有':'—'}</td><td>${a.adj==='up'?'⬆ ':a.adj==='down'?'⬇ ':''}<small>${esc(a.adjWhy||'')}</small></td></tr>`}).join('')}</table></div>`:'<p><small>這位學生還沒有開啟「適性練習」的作答紀錄。</small></p>'}</div>`};
-{const _t=LA2.tHtml;LA2.tHtml=function(){const h=_t.apply(this,arguments);let a='';try{a=AD.dHtml()+AD.rHtml()}catch(e){console.warn('LA2 adapt teacher',e)}return h+a}}
-{const st=document.createElement('style');st.textContent=`
-#la2dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:6px}
-#la2dl .dr{display:flex;align-items:center;gap:6px;padding:4px 8px;border:2px solid #e3e8ef;border-radius:10px;background:#fff}#la2dl .dr b{min-width:5.5em;font-size:18px}
-#la2dl .dv{padding:4px 8px;border:2px solid #d7dbe0;border-radius:8px;background:#f6f7f9;font:inherit;font-size:14px;cursor:pointer}
-#la2dl .dv.on{border-color:#2f6fe4;background:#2f6fe4;color:#fff}`;document.head.appendChild(st)}
+ const F={good:'😊 表現好',hard:'💪 吃力',mid:'— 普通',skip:'（不列入）',ok:'第一次就對',bad:'第一次錯',none:'（不列入）'},A={up:'⬆ 難一級',down:'⬇ 簡單一級'};
+ const cur=(()=>{try{const M=AD.mem();return Object.keys(M).filter(k=>M[k]!==2).map(k=>`${esc(AD.kname(k))}：<b>${AD.N[M[k]]}</b>`).join('、')}catch(e){return''}})();
+ return `<p><small>依作答的快慢和對錯，題目自動變難或變簡單（詞語不換）。連續 3 題表現好 → 難一級；連續 2 題吃力 → 簡單一級。學生畫面看不到。<br>目前不是「中等」的題型：${cur||'（全部是中等）'}</small></p>`+
+ (R.length?`<div style="overflow-x:auto"><table class="lat" style="width:100%"><tr><th>時間</th><th>題型</th><th>詞語</th><th>這題的難度</th><th>判斷</th><th>調整</th></tr>${R.map(r=>{const a=r.ext.adapt,d=new Date(r.ts||r.t||Date.now());
+  return `<tr><td><small>${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}</small></td><td><small>${esc(a.typeN||a.type||'')}</small></td><td>${esc(a.word||'')}</td><td>${esc(a.tierN||(a.v===2?'':'（舊版）'))}</td><td>${F[a.first]||'—'}<br><small>${esc(a.why||'')}</small></td><td>${a.adj?A[a.adj]:'—'}<br><small>${esc(a.adjWhy||'')}</small></td></tr>`}).join('')}</table></div>`:'<p>還沒有適性練習的紀錄。</p>')};
 }

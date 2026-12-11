@@ -32,7 +32,8 @@ QA.again=()=>{const q=G.rid+':'+G.i,same=()=>G.on&&!G.lock&&!G.paused&&QA.on()&&
 /* ==================== A02 ★★ 語意連連看 ==================== */
 const MT={};window.LA2MT=MT;
 MT.on=()=>{try{return !!(G&&G.on&&S.set.mode==='pick'&&QA.lv()==='A02.2')}catch(e){return false}};
-MT.off=()=>new Set((LA2.C.params.matchOff||[]).map(x=>[...x].sort().join('|')));
+/* 設定檔的 matchOff＋教師在「學習架構 → 語意連連看配對檢查」取消勾選的配對（S.set.matchOff＝['詞a|詞b',…] 依字排序，教師 2026-12-11）；MT._raw＝檢查頁列出全部 */
+MT.off=()=>MT._raw?new Set():new Set([...(LA2.C.params.matchOff||[]).map(x=>[...x].sort().join('|')),...((S.set&&Array.isArray(S.set.matchOff))?S.set.matchOff:[])]);
 MT.card=id=>{const c=byId(id);return c&&c.img&&!c.part&&!(window.LA2H&&LA2H(c))?c:null};
 MT.relOf=c=>((LM.map.get(c.id)||{}).rel||[]);
 /* 所有「常一起出現」的圖對圖配對（兩個方向合併，教師關閉的配對不出現） */

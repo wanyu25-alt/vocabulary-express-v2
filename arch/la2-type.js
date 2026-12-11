@@ -23,7 +23,7 @@ LA2.ACT.typeListen=(s,l)=>({...P40.cfg(3,l.n),la2snd:1,ok:()=>LA2.cnt(c=>c.zy&&c
 /* 重播：自己計時，任何聲音播放中、暫停、開著視窗都重新計算；不會因為別的聲音插進來而停掉 */
 {const _i=ZG.idleMs;ZG.idleMs=()=>T2.on()?0:_i()}
 T2.tick=()=>{try{if(!T2.on()||!ZG.on()||G.lock||G.paused||G.zgFin||K.ci>=K.seq.length||ZQ.busy||KV.cur||AM.cur||SP.speaking||ZG.pend||document.hidden||document.querySelector('.ov')){T2.q=Date.now();return}
- if(Date.now()-T2.q>=LA2.C.params.typeRepeat){T2.q=Date.now();ZG.prompt('idle')}}catch(e){console.warn('LA2 tick',e)}};
+ if(Date.now()-T2.q>=(+((LA2.curLv()||{p:{}}).p.rep)||LA2.C.params.typeRepeat)){T2.q=Date.now();ZG.prompt('idle')}}catch(e){console.warn('LA2 tick',e)}};
 setInterval(T2.tick,200);
 {const _k=kPress;kPress=function(){T2.q=Date.now();return _k.apply(this,arguments)}}
 {const _b=kBack;kBack=function(){T2.q=Date.now();return _b.apply(this,arguments)}}
@@ -46,7 +46,7 @@ setInterval(T2.tick,200);
 if(LA2.on){
 const T3={q:0,k:'',n:0,said:0};window.LA2T3=T3;
 T3.on=()=>{try{return !!(G&&G.on&&typed()&&LA2.view()==='word'&&K&&K.seq&&K.seq.length&&G.cur)}catch(e){return false}};
-T3.MS=()=>LA2.C.params.typeWordIdle||5000;
+T3.MS=()=>+((LA2.curLv()||{p:{}}).p.idle)||LA2.C.params.typeWordIdle||5000;   /* 適性練習會換成 3／8 秒 */
 T3.spell=()=>{const c=G.cur,a=[PH.word(c)];K.seq.forEach((t,ci)=>{t.filter(x=>isSym(x)).forEach(y=>a.push(ZG.symItem(y)));a.push(ZG.charPlan(ci))});return a};
 T3.busy=()=>G.lock||G.paused||ZQ.busy||(typeof KV!=='undefined'&&KV.cur)||AM.cur||SP.speaking||document.hidden||!!document.querySelector('.ov');
 T3.tick=()=>{try{if(!T3.on())return;const k=G.rid+':'+G.i;if(T3.k!==k){T3.k=k;T3.n=0;T3.said=0;T3.q=Date.now()}

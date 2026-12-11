@@ -58,7 +58,7 @@ if(MT){
   act:{t:['動作對象'],h:'把動作和用到的東西連起來'},opp:{t:['相反'],h:'把意思相反的連起來'}};
  MT.kind=null;MT._k={};
  /* 教師關閉的配對（matchOff）改了就重新整理 */
- MT.fresh=()=>{const k=JSON.stringify(LA2.C.params.matchOff||[]);if(MT._ck!==k){MT._ck=k;MT._k={};MT._u=null}};
+ MT.fresh=()=>{const k=JSON.stringify([LA2.C.params.matchOff||[],(S.set&&S.set.matchOff)||[],!!MT._raw]);if(MT._ck!==k){MT._ck=k;MT._k={};MT._u=null}};
  MT.pairsOf=k=>{MT.fresh();if(MT._k[k])return MT._k[k];const T=MT.KIND[k].t,off=MT.off(),seen=new Set(),out=[];
   for(const c of S.cards){if(!c.img||c.part||(window.LA2H&&LA2H(c)))continue;for(const r of MT.relOf(c)){if(!T.includes(r.t)||!r.id)continue;const d=MT.card(r.id);if(!d||d.id===c.id||d.img===c.img)continue;
    if(k==='place'&&!(MT.isPlace(c)||MT.isPlace(d)))continue;
