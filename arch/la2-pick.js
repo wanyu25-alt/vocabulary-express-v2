@@ -17,12 +17,15 @@ A1.part=(a,b)=>(A1.w(a.id).rel||[]).some(r=>r.id===b.id&&['上位','下位','整
 A1.clash=(a,b)=>a.id===b.id||a.img===b.img||a.text.includes(b.text)||b.text.includes(a.text)||A1.part(a,b)||A1.part(b,a)||A1.hy(a)===b.text||A1.hy(b)===a.text||LA2.C.params.confuse.some(g=>g.includes(a.text)&&g.includes(b.text));
 /* 同類程度：4 同細類、3 資料標為同類、2 同大類、1 同主題、0 不同 */
 A1.near=(a,b)=>{const h=A1.hy(a);return h&&h===A1.hy(b)?4:(A1.w(a.id).rel||[]).some(r=>r.t==='同類'&&r.id===b.id)?3:A1.any(A1.sem(a),A1.sem(b))?2:A1.any(A1.theme(a),A1.theme(b))?1:0};
+/* 教師 2026-12-11 語意選擇：同類、相似的圖為主；這一輪連續 p.missOpen 題第一次就選錯，下一題改回原本的不同類（答對一題後再回到同類） */
+A1.same=l=>!!(l&&l.p.dist==='same'&&!(l.p.missOpen&&((G&&G.qaMiss)||0)>=l.p.missOpen));
+A1.sameNow=()=>A1.same(A1.lv());
 A1.pick=(c,n,same)=>{const scope=new Set((LRN.words(pool())||[]).map(x=>x.id)),cand=shuffle(S.cards.filter(x=>x.img&&!x.part&&!(window.LA2H&&LA2H(x))&&(scope.has(x.id)||x.lib)&&!A1.clash(c,x))).map(x=>({x,k:A1.near(c,x),s:scope.has(x.id)?1:0}));
  cand.sort((a,b)=>same?b.k-a.k||b.s-a.s:a.k-b.k||b.s-a.s);const out=[];
  for(const pass of[1,0]){for(const{x}of cand){if(out.length>=n)break;if(out.includes(x)||out.some(y=>A1.clash(x,y)||(pass&&!same&&A1.near(x,y)>0)))continue;out.push(x)}}
  return out};
 {const _b=PICK.build;PICK.build=function(c){const r=_b.apply(this,arguments),l=A1.lv();if(!r||!l||r.sub!=='word')return r;
- const ok=r.opts.find(o=>o.correct),d=l.act==='picText'?A1.pickT(c,l.p.n-1):A1.pick(c,l.p.n-1,l.p.dist==='same');if(!d.length)return r;
+ const ok=r.opts.find(o=>o.correct),sm=A1.same(l),d=l.act==='picText'?A1.pickT(c,l.p.n-1):A1.pick(c,l.p.n-1,sm);if(!d.length)return r;r.dist0=l.act==='picText'?l.p.dist:sm?'same':'diff';
  r.opts=shuffle([ok,...d.map(x=>({cid:x.id,img:x.img,imgId:WD.imgId(x),correct:false,gen:false}))]);if(l.act==='picText'&&d.length<l.p.n-1)return r;r.ci=r.opts.findIndex(o=>o.correct);if(l.p.text)r.txt=1;return r}}
 /* ---------- 國字：★ 直接顯示；★★ 不顯示（聲音播不出來時，原本的文字備援照常出現）---------- */
 {const _s=PICK.show;PICK.show=function(){const r=_s.apply(this,arguments);try{const l=A1.lv(),b=$('#pkt');if(l&&b)b.style.display='none'}catch(e){}return r}}
@@ -31,8 +34,8 @@ A1.idle=()=>!ZQ.busy&&!SP.speaking&&!AM.cur;
 A1.again=()=>{const q=G.rid+':'+G.i,same=()=>G.on&&!G.lock&&!G.paused&&G.rid+':'+G.i===q&&G.pk&&!G.pk.ch.length&&!G.pk.replays&&!G.pk.rr&&!(RE.cur&&RE.cur.hints.length);let n=0,t=0;
  const tick=()=>{if(!same()||n++>80)return;if(A1.idle()){if(!t)t=Date.now();if(Date.now()-t>=LA2.C.params.readGap){G.pk.r2=1;PICK.play(0);return}}else t=0;setTimeout(tick,150)};setTimeout(tick,400)};
 {const _p=PICK.play;PICK.play=function(man){const r=_p.apply(this,arguments);try{const l=A1.lv();if(l&&!man&&l.p.twice&&G.pk&&!G.pk.r1){G.pk.r1=1;A1.again()}}catch(e){}return r}}
-/* ---------- 線索：★ 說出類別 ---------- */
-{const _s=PH.sem;PH.sem=function(c,n){try{const l=A1.lv();if(l&&l.p.clue&&c&&!n){const h=A1.hy(c);if(h&&h!==c.text&&!h.includes(c.text))return'它屬於「'+h+'」'}}catch(e){}return _s.apply(this,arguments)}}
+/* ---------- 線索：★ 說出類別（選項裡有同類的圖時，說類別沒有幫助，改用原本的語意線索）---------- */
+{const _s=PH.sem;PH.sem=function(c,n){try{const l=A1.lv();if(l&&l.p.clue&&c&&!n){const h=A1.hy(c),sm=G&&G.pk&&G.pk.opts&&G.pk.opts.some(o=>!o.correct&&A1.hy(A1.card(o.cid)||{})===h);if(h&&h!==c.text&&!h.includes(c.text)&&!sm)return'它屬於「'+h+'」'}}catch(e){}return _s.apply(this,arguments)}}
 /* ---------- 提示按鈕：「再念一次」等於按「聽題目」，不算提示；★★ 只有這一步，可以一直按 ---------- */
 {const _n=LA2.phNext;LA2.phNext=()=>{const l=A1.lv();if(!l)return _n();if(l.p.ph.includes('R')&&(l.p.ph.length===1||!(G.pk&&G.pk.rr)))return'R';return _n()}}
 LA2.PH.R=['再念一次',''];
@@ -44,7 +47,7 @@ A1.help=()=>{const q=G.rid+':'+G.i,same=()=>G.on&&!G.lock&&!G.paused&&G.rid+':'+
  const used=RE.cur&&RE.cur.hints.some(h=>h.type==='P2');if(!used&&LA2.phOrder().includes('P2'))PICK.hint('P2');else PICK.play(0);LA2.phUi()};setTimeout(tick,350)};
 {const _c=PICK.choose;PICK.choose=function(){const n=G.tries,r=_c.apply(this,arguments);try{const l=A1.lv();if(l&&l.p.autoClue&&G.on&&!G.lock&&G.tries>n)A1.help()}catch(e){}return r}}
 /* 紀錄：這一題有沒有顯示國字、幾個選項、是不是同類 */
-{const _c=RE.close;RE.close=function(){const l=A1.lv(),pk=G&&G.pk,rec=_c.apply(this,arguments);try{if(rec&&l&&pk&&rec.ext&&rec.ext.la2){rec.ext.la2.text=pk.txt||l.p.zyq?1:0;rec.ext.la2.opts=pk.opts.length;rec.ext.la2.dist=l.p.dist}}catch(e){}return rec}}
+{const _c=RE.close;RE.close=function(){const l=A1.lv(),pk=G&&G.pk,rec=_c.apply(this,arguments);try{if(rec&&l&&pk&&rec.ext&&rec.ext.la2){rec.ext.la2.text=pk.txt||l.p.zyq?1:0;rec.ext.la2.opts=pk.opts.length;rec.ext.la2.dist=pk.dist0||l.p.dist;if(l.p.missOpen){const f=pk.ch&&pk.ch[0];if(f)G.qaMiss=f.ok?0:(G.qaMiss||0)+1;rec.ext.la2.miss=G.qaMiss||0}}}catch(e){}return rec}}
 /* ==================== ★★★ 文字辨認 ==================== */
 A1.rd=()=>{const l=A1.lv();return l&&l.p.read?l:null};
 A1.pt=()=>{const l=A1.lv();return l&&l.act==='picText'?l:null};

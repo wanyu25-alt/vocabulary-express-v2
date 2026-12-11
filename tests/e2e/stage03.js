@@ -11,9 +11,9 @@ const begin=(p,sid,k)=>p.evaluate(async([sid,k])=>{const sl=t=>new Promise(r=>se
  /* 入口 */
  let r=await p.evaluate(()=>['A02','B02'].map(s=>LA2.st(s).levels.map(l=>[l.n,LA2.built(l)])));t('S0 四個層級都可以玩',JSON.stringify(r)===JSON.stringify([[['語意選擇',true],['語意連連看',true]],[['看圖回答',true],['選擇後表達',true]]]),r);
  /* ---------- A02 ★ 語意選擇 ---------- */
- let on=await begin(p,'A02',1);r=await p.evaluate(()=>{const c=G.cur,o=G.pk.opts.map(x=>byId(x.cid));return{q:CLZ.q(c),z:__z.map(x=>x.k),qaq:(document.querySelector('#qaq')||{}).textContent,n:o.length,near:o.filter(x=>x.id!==c.id).map(x=>LA2A1.near(c,x)),pkt:document.querySelector('#pkt')?getComputedStyle(document.querySelector('#pkt')).display:'none',word:!!document.querySelector('#word'),mode:S.set.mode}});
+ let on=await begin(p,'A02',1);r=await p.evaluate(()=>{const c=G.cur,o=G.pk.opts.map(x=>byId(x.cid));return{q:CLZ.q(c),z:__z.map(x=>x.k),qaq:(document.querySelector('#qaq')||{}).textContent,n:o.length,near:o.filter(x=>x.id!==c.id).map(x=>LA2A1.near(c,x)),d0:G.pk.dist0,xs:(()=>{const h=LA2QB.of(c,CLZ.q(c));return new Set((h&&h.x)||[]).size})(),pkt:document.querySelector('#pkt')?getComputedStyle(document.querySelector('#pkt')).display:'none',word:!!document.querySelector('#word'),mode:S.set.mode}});
  t('S1 念問題（不念答案），顯示問句文字，三張圖，不顯示答案的國字',on&&r.q&&r.z.length>=1&&r.z[0].startsWith('QA:')&&r.qaq===r.q&&r.n===3&&r.pkt==='none'&&!r.word,r);
- t('S2 另外兩張是不同類的圖',r.near.every(x=>x===0),r.near);if(SHOT)await p.screenshot({path:path.join(SHOT,'s3-a02-1.png')});
+ t('S2 另外兩張是同類、相似的圖（教師 2026-12-11；同類的圖也符合問句時才改用不同類）',r.d0==='same'&&(r.near.every(x=>x>=1)||r.xs>0),r);if(SHOT)await p.screenshot({path:path.join(SHOT,'s3-a02-1.png')});
  r=await p.evaluate(async()=>{const sl=t=>new Promise(r=>setTimeout(r,t));const a=__z.filter(x=>x.k.startsWith('QA:'));const t0=a[0].t;await sl(4800);const b=__z.filter(x=>x.k.startsWith('QA:'));await sl(4000);const c=__z.filter(x=>x.k.startsWith('QA:'));return{n1:b.length,d:b[1]?b[1].t-t0:null,n2:c.length}});
  t('S2b 念完問題 3 秒還沒選：再念一次（只多念一次）',r.n1===2&&r.d>=3000&&r.d<4800&&r.n2===2,r);
  r=await p.evaluate(async()=>{const sl=t=>new Promise(r=>setTimeout(r,t)),i=G.pk.opts.findIndex(o=>!o.correct);__z.length=0;PICK.choose(i);await sl(2500);return{dis:G.pk.dis.has(i),h:RE.cur.hints.map(h=>h.type),z:__z.map(x=>x.k)}});

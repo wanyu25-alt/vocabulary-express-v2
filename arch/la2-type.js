@@ -38,3 +38,24 @@ setInterval(T2.tick,200);
 .la2t2 #ans-col{max-width:100%}.la2t2 #word.ans{flex-wrap:wrap;justify-content:center;max-width:100%;gap:6px clamp(8px,1.6vw,22px)}
 .la2t2 .dm,.la2t2 .gl{display:none}`;document.head.appendChild(st)}
 }
+
+/* ==================== 注音打字站 ★★★ 看字打字（教師 2026-12-11）====================
+   開始時念出詞語。5 秒沒有按任何鍵，念「詞語，再一個一個念注音」（例：釋迦 → 釋迦、ㄕ、釋、ㄐ、ㄧ、ㄚ、迦），一次念完；
+   之後每 5 秒沒有按鍵就再念一樣的內容（params.typeWordIdle）。聲調沒有單獨的錄音，用那個字的讀音帶出聲調（和逐音引導相同）。
+   有任何聲音在播、暫停、開著視窗時不計時。自動念出注音等於看到答案：這一題記為「有協助」（ext.la2.autoZy，不算獨立完成），不扣星星。 */
+if(LA2.on){
+const T3={q:0,k:'',n:0,said:0};window.LA2T3=T3;
+T3.on=()=>{try{return !!(G&&G.on&&typed()&&LA2.view()==='word'&&K&&K.seq&&K.seq.length&&G.cur)}catch(e){return false}};
+T3.MS=()=>LA2.C.params.typeWordIdle||5000;
+T3.spell=()=>{const c=G.cur,a=[PH.word(c)];K.seq.forEach((t,ci)=>{t.filter(x=>isSym(x)).forEach(y=>a.push(ZG.symItem(y)));a.push(ZG.charPlan(ci))});return a};
+T3.busy=()=>G.lock||G.paused||ZQ.busy||(typeof KV!=='undefined'&&KV.cur)||AM.cur||SP.speaking||document.hidden||!!document.querySelector('.ov');
+T3.tick=()=>{try{if(!T3.on())return;const k=G.rid+':'+G.i;if(T3.k!==k){T3.k=k;T3.n=0;T3.said=0;T3.q=Date.now()}
+ if(K.ci>=K.seq.length||T3.busy()){T3.q=Date.now();return}
+ if(!T3.said){T3.said=1;T3.q=Date.now();ZQ.play([PH.word(G.cur)]);return}
+ if(Date.now()-T3.q>=T3.MS()){T3.q=Date.now();T3.n++;try{if(RE.cur){RE.cur.autoHelp=RE.cur.autoHelp||{n:0,at:Date.now()-RE.cur.t0};RE.cur.autoHelp.n++}}catch(e){}ZQ.play(T3.spell())}}catch(e){console.warn('LA2 T3',e)}};
+setInterval(T3.tick,200);
+{const _k=kPress;kPress=function(){T3.q=Date.now();return _k.apply(this,arguments)}}
+{const _b=kBack;kBack=function(){T3.q=Date.now();return _b.apply(this,arguments)}}
+{const _n=pushNudge;pushNudge=function(){if(T3.on())return;return _n.apply(this,arguments)}}
+{const _c=RE.close;RE.close=function(){const r0=RE.cur,rec=_c.apply(this,arguments);try{const a=r0&&r0.autoHelp;if(rec&&a&&a.n){rec.ext=rec.ext||{};if(rec.ext.la2)rec.ext.la2.autoZy=a.n;rec.ext.autoHelp={n:a.n,at:a.at,what:'念出詞語和注音'};rec.independent=false}}catch(e){}return rec}}
+}

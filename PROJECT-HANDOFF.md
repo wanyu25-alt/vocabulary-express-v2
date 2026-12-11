@@ -5,8 +5,14 @@
 > **重要教訓**：增量包必須以 GitHub 實際提交為基準（不是舊 ZIP）；交付前比對校驗碼；部署後用 Console `APP.build+' '+APP.id` 確認版本。教師以 GitHub 網頁版「Add file → Upload files」上傳，**只能拖入檔案本身，不能拖整個資料夾**（曾因此產生子資料夾 vocabulary-express-v22_2-patch／v22_3-patch，待刪除）。
 > 新對話請提供：GitHub 目前的實際檔案（或最新完整網站）＋本文件＋DEVELOPMENT-ROADMAP.md。
 
-## 0-Z. 新專案與第 02 階段（最新，v23.10.2）
-- **升版注意**：`index.html` 載入 `arch/*.js` 的 24 行帶 `?v=版本號`（避免瀏覽器用舊快取），升版時和 `APP.build` 一起改。
+## 0-Z. 新專案與第 02 階段（最新，v23.11.0）
+- v23.11.0（教師 2026-12-11）：
+  - `arch/la2-lock.js`（`LA2LK`）：每位學生可以按的練習，存 `LRN.cur().ext.la2.off`（站 id 或 `站.星`），包裝 `LA2.enabled`、`LA2.tHtml`（加在最上面）。全部學生共用的仍是 `S.set.la2off`。
+  - `arch/la2-pictap.js`（`LA2PT`）：A01 ★★／★★★（`LA2A1.rd()`）點選項念詞，0.3 秒（`PT.fb`）呼叫原本的 `PICK.choose`；念詞時 `AM.say` 的 ok／retry／cheer／done／pass 先存著（`PT.hold`），詞念完再說；答對時暫時不讓 `V2.done` 的 `ZQ.stop` 打斷詞語；`FL.adv` 等語音說完才換題。
+  - `arch/la2-type.js` 最後（`LA2T3`）：A03 ★★★ 開始念詞、`params.typeWordIdle` 毫秒沒按鍵念詞＋注音（`ZG.symItem`＋`ZG.charPlan`），`RE.cur.autoHelp` → `ext.la2.autoZy`、`ext.autoHelp`、`independent=false`。
+  - `arch/la2-pick.js`：`A1.same(l)`＝`p.dist==='same'` 且這一輪連續首次選錯（`G.qaMiss`）未達 `p.missOpen`；A02 ★ 改 `dist:'same',missOpen:2`；`la2-qbank.js` 的替換干擾圖也跟著 `A1.sameNow()`。
+  - `arch/la2-adapt.js`（`LA2AD`，最後載入，`RE.close` 最外層）：難度 `S.wdiff[詞彙ID]`＝1／2／3；開關 `LA2.mem().adapt`；包裝 `ask` 在出題前換 `G.q[G.i]`（保留 `_step/_sub/_qa/_fw/_la2`；`_rt` 重複題不換）；狀態在 `G.ad.st[站.星(:step)]`；紀錄 `ext.adapt`。不套用的題型見 `AD.ACTS`。
+- **升版注意**：`index.html` 載入 `arch/*.js` 的 26 行帶 `?v=版本號`（避免瀏覽器用舊快取），升版時和 `APP.build` 一起改。
 - 儲存庫改為 `vocabulary-express-v2`（獨立專案、沒有舊歷史）。`1124-1-TEST`、`1124-1-TEST-v2` 都不再修改。
 - **資料隔離不可改回**：`vocabExpressV2`、`vocab-express-v2`、`vx2-theme`（測試 W1）。
 - `arch/la2-stage02.js`：第 02 階段，全部是包裝。測試 `tests/e2e/stage02.js`。

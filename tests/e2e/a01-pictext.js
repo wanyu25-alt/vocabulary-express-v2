@@ -44,9 +44,10 @@ const pt=p=>p.evaluate(()=>{const o=[...document.querySelectorAll('.pko')].map(b
    o.retry=__al.slice(a0).map(x=>x.a||'').filter(a=>/voice\/(retry|cheer)/.test(a));o.wt=wt;
    const a1=__al.length;__say.length=0;const ct=G.cur.text;PICK.choose(G.pk.ci);await sl(100);o.said2=__say.slice();o.ct=ct;await sl(500);o.early=G.i===i0;await sl(3500);
    o.ok=__al.slice(a1).map(x=>x.a||'').filter(a=>/voice\/ok/.test(a)).length;const r=S.recs[S.recs.length-1];o.x=r&&r.ext&&r.ext.la2;o.game=r&&r.game;o.pr=r&&r.ext&&r.ext.praise;o.adv=G.i>i0||G.done>0;return o});
-  t('P7 點錯的選項：先念出那個詞，念的時候還不變淡、不能再點',w.said.some(x=>x.includes(w.wt))&&w.dis0===0&&w.busyIgnored&&w.dis05===0,w);
-  t('P7b 念完 1 秒後才變淡，說「再一次喔」（只說這一句），題目圖還在',w.dis===1&&/再一次喔/.test(w.m)&&w.retry.join()==='voice/retry.m4a'&&w.pq,w);
-  t('P7c 點對的選項：先念出那個詞，1 秒後說「答對了」再進下一題',w.said2.some(x=>x.includes(w.ct))&&w.early&&w.ok===1,w);
+  /* 教師 2026-12-11：點了馬上念詞，0.3 秒就顯示對錯；語音「再一次喔／答對了」等詞念完才說 */
+  t('P7 點錯的選項：先念出那個詞；0.3 秒內（還沒判定前）不能再點',w.said.some(x=>x.includes(w.wt))&&w.dis0===0&&w.busyIgnored,w);
+  t('P7b 0.3 秒後選項變淡、顯示「再加油」，說「再一次喔」（只說這一句），題目圖還在',w.dis05===1&&w.dis===1&&/再加油/.test(w.m)&&w.retry.join()==='voice/retry.m4a'&&w.pq,w);
+  t('P7c 點對的選項：先念出那個詞，說「答對了」再進下一題（先錯過也說）',w.said2.some(x=>x.includes(w.ct))&&w.early&&w.ok===1,w);
   t('P8 紀錄 lid=picText、層級 3、認讀文字；選錯過所以不算快',w.adv&&w.x&&w.x.lid==='picText'&&w.x.level===3&&w.game==='read'&&w.pr&&w.pr.fast===false,w);
   const f=await p.evaluate(async()=>{const sl=t=>new Promise(r=>setTimeout(r,t));for(let k=0;k<40&&(G.lock||!G.pk);k++)await sl(100);await sl(200);LA2PZ.base=Date.now()-300;const i0=G.i;PICK.choose(G.pk.ci);await sl(4500);const r=S.recs[S.recs.length-1];return{pr:r&&r.ext&&r.ext.praise,adv:G.i>i0||G.done>0}});
   t('P8b 第一次就點對、按得快：仍記為快（以按下那一刻計時，不含念詞的時間）',f.adv&&f.pr&&f.pr.fast===true&&f.pr.ms<1000,f);
