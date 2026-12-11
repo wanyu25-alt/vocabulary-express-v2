@@ -33,11 +33,15 @@ SX.cands=(c,l,mode)=>{if(!SX.ok||!c||!l)return[];const ss=l.p.ss||['S1'],off=SX.
  if(m==='fill')return L.filter(it=>it.blank!=null&&it.segs[it.blank].w===c.id&&(it.dx||[]).filter(SX.card).length>=2);
  if(m==='cmp')return L.filter(it=>it.s!=='S0'&&SX.alts(it).length>=1);
  if(m==='tail')return L.filter(it=>{const mv=it.segs.filter(SX.mov);return mv.length>=2&&mv[mv.length-1].w===c.id&&it.s!=='S0'});
+ if(m==='swap')return L.filter(it=>SX.vxOk(it).length&&it.s!=='S0');
  if(m==='grow')return L.filter(it=>it.dn&&SX.chain(it).length>=2&&SX.chain(it)[SX.chain(it).length-1].segs.some(g=>g.w===c.id));
  return L.filter(it=>it.s!=='S0'&&it.segs.filter(SX.mov).length>=2)};
 SX.modes=l=>{const m=SX.mode0(l);return m==='pick'?['fill','cmp']:[m]};
 SX.f=(c,l)=>{if(!SX.ok||!c||!l)return false;const k=l.p.sx+'|'+(l.p.ss||[]).join(),o=SX._f[k]||(SX._f[k]=new Map());if(o.has(c.id))return o.get(c.id);const r=SX.modes(l).some(m=>SX.cands(c,l,m).length>0);o.set(c.id,r);return r};
 SX.reset=()=>{SX._f={}};
+/* 換一節再說（B04 ★★，教師 2026-12-11）：題庫的 vx＝換掉一節車廂後的新句子（都有錄音） */
+SX.vxOk=it=>(it.vx||[]).filter(v=>SX.card(v.w)&&it.segs[v.i]&&SX.card(it.segs[v.i].w||'')!==null);
+SX.vseg=(it,v)=>it.segs.map((g,i)=>i===v.i?{t:byId(v.w).text,w:v.w}:g);
 /* 變長挑戰：從最短的句子到這一句 */
 SX.chain=it=>{const a=[it];let x=it;for(let k=0;k<4&&x&&x.dn;k++){x=SX.idx.get(x.dn);if(x&&SX.usable(x))a.unshift(x);else break}return a};
 /* 比一比：把一張圖卡換成別的（換了就不對） */
@@ -57,8 +61,8 @@ SX.build=c=>{const l=LA2.curLv();let it=null,mode=null,x=c._sx;
  const segs=it.segs,mv=segs.map((g,i)=>[g,i]).filter(([g])=>SX.mov(g));
  if(mode==='fill'){const ans=segs[it.blank],dx=shuffle((it.dx||[]).map(SX.card).filter(Boolean)).slice(0,2);st.cars=mv.map(([g,i])=>({i,fill:i===it.blank?null:'pre'}));
   st.pool=shuffle([{t:ans.t,w:ans.w,ok:it.blank},...dx.map(d=>({t:d.text,w:d.id,ok:-1}))]);return st}
- if(mode==='cmp'){const A=shuffle(SX.alts(it)),rows=[mv.map(([g])=>g)],used=new Set();
-  for(const [i,id] of A){if(rows.length>=3)break;if(used.has(i)&&A.some(([j])=>!used.has(j)))continue;const r=mv.map(([g,j])=>j===i?{t:byId(id).text,w:id}:g);if(rows.some(x=>x.map(g=>g.w||g.t).join()===r.map(g=>g.w||g.t).join()))continue;rows.push(r);used.add(i)}
+ if(mode==='cmp'){const A=shuffle(SX.alts(it)),rows=[segs],used=new Set(),sig=r=>r.filter(g=>!g.f).map(g=>g.w||g.t).join();
+  for(const [i,id] of A){if(rows.length>=3)break;if(used.has(i)&&A.some(([j])=>!used.has(j)))continue;const r=segs.map((g,j)=>j===i?{t:byId(id).text,w:id}:g);if(rows.some(x=>sig(x)===sig(r)))continue;rows.push(r);used.add(i)}
   if(rows.length<2)return null;const ord=shuffle(rows.map((_,k)=>k));st.rows=ord.map(k=>rows[k]);st.ans=ord.indexOf(0);return st}
  /* 火車 */
  const lv=l||{p:{}},extra=mode==='train'?Math.max(0,+(lv.p.extra||0)):0;st.seg=!!lv.p.seg&&!x;st.cars=mv.map(([g,i])=>({i,fill:null}));
@@ -72,17 +76,37 @@ SX.build=c=>{const l=LA2.curLv();let it=null,mode=null,x=c._sx;
 SX.H={fill:'聽句子，補上少了的圖卡',cmp:'聽句子，選出對的那一組',train:'聽完句子，把圖卡排好',seg:'一段一段聽，把圖卡放進車廂'};
 SX.hd=st=>st.mode==='train'&&st.seg?SX.H.seg:SX.H[st.mode]||SX.H.train;
 SX.face=(g,cls,extra)=>{const d=g.w&&byId(g.w);return d&&d.img?`<img src="${d.img}" alt="">`:`<span class="sxtx">${esc(g.t)}</span>`};
-SX.carHtml=(st,reveal)=>{const it=st.it;let h='<span class="sxeng" aria-hidden="true">🚂</span>';
- it.segs.forEach((g,i)=>{if(g.f){h+=`<span class="sxf">${esc(g.t)}</span>`;return}const j=st.cars.findIndex(c=>c.i===i),car=st.cars[j],full=reveal||(car&&car.fill!=null);
-  h+=`<button class="sxc${full?' full':''}${car&&car.fill==='pre'?' pre':''}${!full&&st.next===j?' nx':''}" data-j="${j}" onclick="LA2SX.tapCar(${j})" aria-label="${full?esc(g.t):'空車廂'}">${full?SX.face(g):'<span class="sxq">？</span>'}</button>`});
- return h};
+/* 火車（教師 2026-12-11）：火車頭在右邊（前面），車廂由左往右照句子順序排；圖卡放在車廂的窗戶上；小字是車廂之間的小牌子 */
+SX.VEH='assets/themes/nature-journey/vehicles/';
+SX.train=(segs,car)=>{let h='',prev=null;segs.forEach((g,i)=>{if(g.f){h+=`<span class="sxf"><b>${esc(g.t)}</b></span>`;prev='f';return}
+  if(prev==='w')h+='<span class="sxcp" aria-hidden="true"></span>';h+=`<span class="sxwg">${car(g,i)}</span>`;prev='w'});
+ if(prev==='w')h+='<span class="sxcp" aria-hidden="true"></span>';
+ return h+`<span class="sxen" aria-hidden="true"><img class="sxei" src="${SX.VEH}train-engine.webp" alt=""><img class="sxsm a" src="${SX.VEH}train-smoke.webp" alt=""><img class="sxsm b" src="${SX.VEH}train-smoke.webp" alt=""><img class="sxsm c" src="${SX.VEH}train-smoke.webp" alt=""></span>`};
+SX.carHtml=(st,reveal)=>SX.train(st.it.segs,(g,i)=>{const j=st.cars.findIndex(c=>c.i===i),car=st.cars[j],full=reveal||(car&&car.fill!=null);
+  return `<button class="sxc${full?' full':''}${car&&car.fill==='pre'?' pre':''}${!full&&st.next===j?' nx':''}" data-j="${j}" onclick="LA2SX.tapCar(${j})" aria-label="${full?esc(g.t):'空車廂'}">${full?SX.face(g):'<span class="sxq">？</span>'}</button>`});
+/* 開進來的動畫：每一題只有第一次畫的時候 */
+SX.inCls=key=>{if(SX._in===key)return'';SX._in=key;return' in'};
+/* 依畫面大小決定圖卡大小：先試一排，放不下才分兩排；高度也要放得下 */
+SX.fit=()=>{const w=document.querySelector('#mid .sxw'),mid=$('#mid');if(!w||!mid)return;const ps=document.body.classList.contains('p47')&&$('#p47s'),H=mid.clientHeight-6,wcs=getComputedStyle(w),W=Math.min(mid.clientWidth-10-(ps&&!parseFloat(wcs.paddingRight)?ps.offsetWidth+24:0),w.clientWidth-parseFloat(wcs.paddingLeft)-parseFloat(wcs.paddingRight)-10),tr=w.querySelector('.sxtr'),rows=w.querySelector('.sxrows');
+ const need=()=>{let a=0;const ch=[...w.children];ch.forEach(c=>a+=c.offsetHeight);return a+8*(ch.length-1)+8};
+ /* 置中排列時，超出左邊的部分不算在 scrollWidth 裡，所以直接加總每一節的寬度 */
+ const sumW=el=>[...el.children].reduce((a,c)=>a+c.offsetWidth,0);   /* offsetWidth：不受進場縮放動畫影響 */
+ const ok=()=>need()<=H&&(!tr||tr.classList.contains('wrap')||sumW(tr)+8<=W)&&(!rows||[...rows.children].every(r=>r.scrollWidth<=W+1));
+ const set=x=>{w.style.setProperty('--sxs',x+'px');w.style.setProperty('--sxp',Math.round(x*.86)+'px');w.style.setProperty('--sxr',x+'px')};
+ /* 兩種排法各找出最大的圖卡，選比較大的（火車分兩排、比一比改成左右排，要大很多才換） */
+ const el=tr||rows,alt=tr?'wrap':'hz',best=on=>{if(!el)on=false;if(el)el.classList.toggle(alt,on);for(let x=240;x>=40;x=Math.floor(x*.94)){set(x);if(ok())return x}return 40};
+ const a=best(false),b=el?best(true):0;const useB=b>a*1.3;if(el)el.classList.toggle(alt,useB);set(useB?b:a)};
+/* 句子題：畫面不夠寬（直式 iPad 等）時，聲波欄不放在右邊（火車需要整個寬度），改放下方 */
+{const _w=P47.wide;P47.wide=function(){if(G&&G.on&&G.cur&&G.cur._sx&&innerWidth<1000)return false;return _w.apply(this,arguments)}}
+/* 口語題右邊的聲波欄出現後（P46／P47 版面），重新計算；也不要讓原本的縮小功能把火車縮小 */
+{const _r=P46.run;P46.run=function(){const r=_r.apply(this,arguments);try{const w=document.querySelector('#mid .sxw');if(w&&G.on){w.style.zoom='';SX.fit()}}catch(e){}return r}}
 SX.show=reveal=>{const st=SX.st(),mid=$('#mid');if(!mid)return;if(!st){mid.innerHTML='<div class="box">這題目前沒有可以用的句子</div>';return}
  const it=st.it,rep=`<button class="btn alt sm" onclick="PICK.play(1)" aria-label="再聽一次">🔊</button>`;
- if(st.mode==='cmp'){mid.innerHTML=`<div class="sxw"><div class="sxh">${SX.hd(st)} ${rep}</div><div class="sxrows">${st.rows.map((r,k)=>`<button class="sxrow${st.dis.includes(k)?' dis':''}${reveal&&k===st.ans?' good':''}${reveal&&k!==st.ans?' dim':''}${st.glow===k&&!reveal?' glow':''}" onclick="LA2SX.row(${k})" aria-label="第 ${k+1} 組">${r.map(g=>`<span class="sxk">${SX.face(g)}</span>`).join('')}</button>`).join('')}</div>${reveal?`<div class="sxsen">${esc(it.text)}</div>`:''}</div>`;return}
+ if(st.mode==='cmp'){mid.innerHTML=`<div class="sxw"><div class="sxh">${SX.hd(st)} ${rep}</div><div class="sxrows">${st.rows.map((r,k)=>`<button class="sxrow${st.dis.includes(k)?' dis':''}${reveal&&k===st.ans?' good':''}${reveal&&k!==st.ans?' dim':''}${st.glow===k&&!reveal?' glow':''}" onclick="LA2SX.row(${k})" aria-label="第 ${k+1} 組">${r.map(g=>g.f?`<span class="sxrf">${esc(g.t)}</span>`:`<span class="sxk">${SX.face(g)}</span>`).join('')}</button>`).join('')}</div>${reveal?`<div class="sxsen">${esc(it.text)}</div>`:''}</div>`;SX.fit();return}
  st.next=st.cars.findIndex(c=>c.fill==null);
  const pool=st.pool.map((p,k)=>p.used?'':`<button class="sxp${st.dis.includes(k)?' dis':''}${st.glow===k?' glow':''}" data-k="${k}" aria-label="${esc(p.t)}">${SX.face(p)}</button>`).join('');
- mid.innerHTML=`<div class="sxw"><div class="sxh">${SX.hd(st)} ${rep}</div><div class="sxtr${reveal?' go':''}">${SX.carHtml(st,reveal)}</div>${reveal?`<div class="sxsen">${esc(it.text)}</div>`:`<div class="sxpl">${pool}</div>`}</div>`;
- if(!reveal)SX.bind()};
+ mid.innerHTML=`<div class="sxw"><div class="sxh">${SX.hd(st)} ${rep}</div><div class="sxtr${reveal?' go':SX.inCls('p'+G.rid+':'+G.i)}">${SX.carHtml(st,reveal)}</div>${reveal?`<div class="sxsen">${esc(it.text)}</div>`:`<div class="sxpl">${pool}</div>`}</div>`;
+ SX.fit();if(!reveal)SX.bind()};
 {const _s=PICK.show;PICK.show=function(reveal){if(SX.pickOn()&&G.pk&&G.pk.sx){try{SX.show(reveal)}catch(e){console.warn('LA2 sent show',e)}return}return _s.apply(this,arguments)}}
 /* ---------- 拖曳／點選 ---------- */
 SX.bind=()=>{document.querySelectorAll('.sxp').forEach(b=>{b.addEventListener('pointerdown',SX.down);b.addEventListener('click',e=>e.preventDefault())})};
@@ -137,7 +161,7 @@ SX.again=st=>{const q=G.rid+':'+G.i,same=()=>G.on&&!G.lock&&!G.paused&&SX.st()==
 {const _c=PICK.choose;PICK.choose=function(i){if(SX.pickOn()&&G.pk&&G.pk.sx)return;return _c.apply(this,arguments)}}
 /* Android：比一比的那一組，手指一碰到就算（同選擇題 la2-touch.js） */
 if(window.LA2TOUCH){LA2TOUCH.SEL+=',.sxrow';LA2TOUCH.FAST+=',.sxrow'}
-addEventListener('resize',()=>{try{if(SX.pickOn()&&G.pk&&G.pk.sx&&!G.lock)SX.show(false)}catch(e){}});
+addEventListener('resize',()=>{try{if(SX.pickOn()&&G.pk&&G.pk.sx&&!G.lock)SX.show(false);else if(document.querySelector('#mid .sxw'))SX.fit()}catch(e){}});
 
 /* ==================== 口語：B04 ==================== */
 SX.sayOn=()=>{try{return !!(G&&G.on&&G.cur&&G.cur._sx&&S.set.mode==='speak')}catch(e){return false}};
@@ -150,31 +174,44 @@ SX.go=(l,mode)=>()=>{const n=+S.set.n||5,ws=SX.pickCards(l,mode,n);if(!ws.length
  ws.forEach((c,fi)=>{const it=SX.choose(c,l,mode);if(!it)return;
   if(mode==='tail')items.push({...SX.item(c,it,'tail',1,1),_fw:fi});
   else if(mode==='built'){items.push({...c,_step:'pick',_sub:'word',_sx:{id:it.id,mode:'train'},_fw:fi,_la2:{step:1,of:2}});items.push({...SX.item(c,it,'built',2,2),_fw:fi})}
+  else if(mode==='swap'){const V=SX.vxOk(it),pref=V.filter(v=>it.segs[v.i].w!==c.id),v=(pref.length?pref:V)[Math.random()*(pref.length||V.length)|0],nit={...it,segs:SX.vseg(it,v),text:v.text};
+   items.push({...c,_step:'speak',_sub:'obj',_sx:{id:it.id,mode:'swap',i:v.i,w:v.w,on:false},_ph:SX.ph(nit,'swap'),_la2:{step:1,of:1},_fw:fi})}
   else if(mode==='grow'){const ch=SX.chain(it).slice(-3);ch.forEach((x,k)=>items.push({...SX.item(c,x,'grow',k+1,ch.length,{k,prev:k?ch[k-1].id:null}),_fw:fi}))}});
  if(!items.length)return false;S.set.mix=false;S.set.mode=mode==='built'?'listen':'speak';PH.m0=null;PH.qq={items,flow:true};save();startRound();return true};
 SX.it=()=>G.cur&&G.cur._sx&&SX.idx.get(G.cur._sx.id);
+SX.sayText=()=>G.cur&&G.cur._ph?G.cur._ph.say:'';
 /* 畫面：火車（圖卡都在車廂裡）；補說＝後半句的車廂發亮；變長＝新加的車廂有星星 */
 SX.sayHtml=(reveal)=>{const x=G.cur._sx,it=SX.it();if(!it)return'';const prev=x.prev&&SX.idx.get(x.prev),old=new Set(prev?prev.segs.filter(g=>g.w||g.c).map(g=>g.w||g.t):[]),from=G.cur._ph.from||0;
- let h='<span class="sxeng" aria-hidden="true">🚂</span>';it.segs.forEach((g,i)=>{if(g.f){h+=`<span class="sxf">${esc(g.t)}</span>`;return}
-  const say=x.mode==='tail'&&i>=from,nw=x.mode==='grow'&&prev&&!old.has(g.w||g.t);
-  h+=`<button class="sxc full${say&&!reveal?' say':''}${nw?' new':''}" onclick="LA2SX.tapSay(${i})" aria-label="${esc(g.t)}">${SX.face(g)}</button>`});return h};
-SX.Q={tail:'聽前面，說出後面',built:'說出整個句子',grow:'說出整個句子',grow2:'句子變長了，再說一次'};
-SX.q=()=>{const x=G.cur._sx;return x.mode==='grow'&&x.k?SX.Q.grow2:SX.Q[x.mode]||SX.Q.built};
+ return SX.train(SX.segsOf(),(g,i)=>{const say=x.mode==='tail'&&i>=from,nw=x.mode==='grow'&&prev&&!old.has(g.w||g.t)||x.mode==='swap'&&i===x.i&&x.on;
+  return `<button class="sxc full${say&&!reveal?' say':''}${nw?' new':''}" data-i="${i}" onclick="LA2SX.tapSay(${i})" aria-label="${esc(g.t)}">${SX.face(g)}</button>`})};
+SX.segsOf=()=>{const it=SX.it(),x=G.cur&&G.cur._sx;if(!it)return[];if(x&&x.mode==='swap'&&x.on)return SX.vseg(it,{i:x.i,w:x.w});return it.segs};
+SX.Q={swap0:'先聽一聽這一句',swap:'換了一節，說說看新的句子',tail:'聽前面，說出後面',built:'說出整個句子',grow:'說出整個句子',grow2:'句子變長了，再說一次'};
+SX.q=()=>{const x=G.cur._sx;if(x.mode==='swap')return x.on?SX.Q.swap:SX.Q.swap0;return x.mode==='grow'&&x.k?SX.Q.grow2:SX.Q[x.mode]||SX.Q.built};
 {const _s=showS;showS=function(reveal){const r=_s.apply(this,arguments);try{if(SX.sayOn()){const it=SX.it(),mid=$('#mid');if(it&&mid){
-   mid.innerHTML=`<div class="sxw say"><div class="sxtr">${SX.sayHtml(reveal)}</div><div id="word">${reveal?esc(it.text):'？'}</div><div class="spq">${reveal?'':esc(SX.q())}</div></div>`;
+   mid.innerHTML=`<div class="sxw say"><div class="sxtr${reveal?' go':SX.inCls('s'+G.rid+':'+G.i)}">${SX.sayHtml(reveal)}</div><div id="word" class="sxwd">${reveal?esc(SX.sayText()):''}</div><div class="spq">${reveal?'':esc(SX.q())}</div></div>`;SX.fit();
    const key=G.rid+':'+G.i;if(!reveal&&SX.sk!==key){SX.sk=key;SX.intro()}}}}catch(e){console.warn('LA2 sent say show',e)}return r}}
 /* 一開始念：補說＝前半句；變長第 2 步以後＝「句子變長了，再說一次」 */
 SX.intro=()=>{const x=G.cur._sx,it=SX.it();if(!it)return;const q=G.rid+':'+G.i;let a=null;
+ if(x.mode==='swap'&&!x.on){SX.swapRun(q,it);return}
  if(x.mode==='tail'){const pre=it.segs.slice(0,G.cur._ph.from).map(g=>g.t).join('');if(pre)a=[SX.tts(pre)]}
  else if(x.mode==='grow'&&x.k)a=[SX.tts(SX.Q.grow2)];
  else if(x.mode==='grow'||x.mode==='built')a=[SX.tts(SX.Q.built)];
  if(a)setTimeout(()=>{if(G.on&&!G.lock&&G.rid+':'+G.i===q)try{PH.say(a)}catch(e){}},350)};
-SX.tapSay=i=>{if(!SX.sayOn()||G.lock||!RE.cur)return;const it=SX.it(),g=it&&it.segs[i];if(!g)return;PH.say([SX.segSay(g)]);RE.hint('P3_card',{level:3,src:'tap',what:'點圖卡聽詞語：'+g.t});G.used.voice=true;try{SK.ui()}catch(e){}};
+/* 換一節：先念原句，念完後那一節車廂退出、新的車廂開進來，再請孩子說新的句子 */
+SX.swapRun=(q,it)=>{const same=()=>G.on&&!G.lock&&G.rid+':'+G.i===q&&G.cur._sx&&!G.cur._sx.on,idle=()=>!ZQ.busy&&!SP.speaking&&!AM.cur;
+ setTimeout(()=>{if(!same())return;try{PH.say([SX.tts(it.text)])}catch(e){}let n=0,t=0;
+  const tick=()=>{if(!same()||n++>120)return;if(idle()){if(!t)t=Date.now();if(Date.now()-t>=600){SX.swapDo(q);return}}else t=0;setTimeout(tick,150)};setTimeout(tick,500)},450)};
+SX.swapDo=q=>{const x=G.cur._sx;const e=document.querySelector(`#mid .sxc[data-i="${x.i}"]`);if(e)e.classList.add('out');
+ setTimeout(()=>{if(!(G.on&&!G.lock&&G.rid+':'+G.i===q))return;x.on=true;try{showS(false)}catch(e){}const n=document.querySelector(`#mid .sxc[data-i="${x.i}"]`);if(n)n.classList.add('swin');
+  try{if(window.SK&&G.sk&&G.sk.lad)G.sk.lad.t0=Date.now()}catch(e){}setTimeout(()=>{if(G.on&&!G.lock&&G.rid+':'+G.i===q)try{PH.say([SX.tts(SX.Q.swap)])}catch(e){}},500)},550)};
+SX.tapSay=i=>{if(!SX.sayOn()||G.lock||!RE.cur)return;const g=SX.segsOf()[i];if(!g)return;PH.say([SX.segSay(g)]);RE.hint('P3_card',{level:3,src:'tap',what:'點圖卡聽詞語：'+g.t});G.used.voice=true;try{SK.ui()}catch(e){}};
 /* 短語模組的圖卡：只回傳有圖片的（文字卡沒有圖） */
 {const _c=PHR.cards;PHR.cards=function(){if(G&&G.cur&&G.cur._sx)return G.cur._ph.ids.map(id=>id&&byId(id)).filter(Boolean);return _c.apply(this,arguments)}}
 /* 自動提示：補說＝後半句一個詞一個詞加；其他＝先念每張圖卡，再念整句（重複） */
 {const _st=PHR.step;PHR.step=function(sk){if(!(G.cur&&G.cur._sx))return _st.apply(this,arguments);const L=sk.lad,it=SX.it(),x=G.cur._sx;if(!it)return;
   const mv=it.segs.filter(SX.mov),from=G.cur._ph.from||0,tail=it.segs.slice(from).filter(SX.mov);
+  if(x.mode==='swap'){if(!x.on)return;if(L.i===0){L.i=1;const g=SX.segsOf()[x.i];LA2O.play([SX.segSay(g)],'P3_card',{level:3,what:'新換上的那一節：'+g.t,partial:1},'聽聽看新的車廂');return}
+   L.i++;sk.demo=true;if(!sk.used.includes('P4v'))sk.used.push('P4v');LA2O.play([SX.tts(G.cur._ph.say)],'P4_voice',{level:4,audio:'ai',what:'新句子示範（自動重複）'},'跟著說說看');return}
   if(x.mode==='tail'){if(L.i<tail.length){const k=++L.i;LA2O.play(tail.slice(0,k).map(SX.segSay),'P3_card',{level:3,what:k===1?'後半句第一個詞':'後半句前 '+k+' 個詞',partial:1},'聽聽看');return}}
   else if(L.i===0){L.i=1;LA2O.play(mv.map(SX.segSay),'P3_card',{level:3,what:'每一張圖卡的詞語',partial:1},'聽聽看每一張圖卡');return}
   L.i++;sk.demo=true;if(!sk.used.includes('P4v'))sk.used.push('P4v');LA2O.play([SX.tts(it.text)],'P4_voice',{level:4,audio:'ai',what:'整句示範（自動重複）'},'跟著說說看')}}
@@ -189,7 +226,7 @@ if(window.LA2REP){const RP=window.LA2REP;
  const _s=RP.sched;RP.sched=function(){const c=G.cur,u=c&&c._la2;if(c&&c._sx&&u&&u.of>2&&u.step<u.of)return;return _s.apply(this,arguments)}}
 /* ---------- 紀錄 ---------- */
 {const _c=RE.close;RE.close=function(){const c=G&&G.cur,st=SX.pickOn()&&G.pk&&G.pk.sx,it=st?st.it:(c&&c._sx?SX.it():null),x=(c&&c._sx)||{},rec=_c.apply(this,arguments);
- try{if(it&&rec&&rec.ext&&rec.ext.la2)rec.ext.la2.sent={id:it.id,s:it.s,text:it.text,mode:st?st.mode+(st.seg?'-seg':''):x.mode,step:x.k!=null?x.k+1:undefined,wrong:st?st.wrong:undefined,glow:st?st.hints:undefined,taps:st?st.taps:undefined}}catch(e){console.warn('LA2 sent rec',e)}return rec}}
+ try{if(it&&rec&&rec.ext&&rec.ext.la2)rec.ext.la2.sent={id:it.id,s:it.s,text:x.mode==='swap'?c._ph.say:it.text,orig:x.mode==='swap'?it.text:undefined,mode:st?st.mode+(st.seg?'-seg':''):x.mode,step:x.k!=null?x.k+1:undefined,wrong:st?st.wrong:undefined,glow:st?st.hints:undefined,taps:st?st.taps:undefined}}catch(e){console.warn('LA2 sent rec',e)}return rec}}
 /* ---------- 層級元件 ---------- */
 LA2.ACT.sentPick=(s,l)=>({...FL.cPick('word',l.n,{pkN:2,pkDist:'mix'}),la2f:c=>SX.f(c,l),ok:()=>LA2.cnt(c=>SX.f(c,l),'有句子題的詞語')});
 LA2.ACT.sentSay=(s,l)=>{const p=l.p,m=p.sx;return{t:l.n,ps:{hints:p.hints,auto:p.auto,sw:p.sw,step:p.step,fade:0,pkN:2,pkDist:'mix'},la2f:()=>true,ok:()=>LA2.cnt(c=>SX.f(c,l),'有句子題的詞語'),go:SX.go(l,m)}};
@@ -199,30 +236,47 @@ SX.tog=(sid,on)=>{const s=new Set(S.set.sentOff||[]);if(on)s.delete(sid);else s.
   const box=`<details class="sxbk" style="margin:6px 0"><summary>語言理解站／語句表達站句子（${L.length} 句；取消勾選就不出這句）</summary><ul style="margin:4px 0 4px 1.2em;padding:0;list-style:none;max-height:260px;overflow:auto">${L.map(it=>`<li><label><input type="checkbox" ${off.has(it.id)?'':'checked'} onchange="LA2SX.tog('${it.id}',this.checked)"> <small>［${N[it.s]||it.s}］</small>${esc(it.text)}</label></li>`).join('')}</ul></details>`;
   const k='<p><button class="btn go sm" onclick="LM.saveEd(';h=h.includes(k)?h.replace(k,box+k):h+box}}catch(e){console.warn('LA2 sent panel',e)}return h}}
 (()=>{const st=document.createElement('style');st.textContent=
- '.sxw{display:flex;flex-direction:column;align-items:center;width:100%;height:100%;gap:8px;min-height:0}'+
- '.sxh{font-size:20px;font-weight:700;text-align:center;display:flex;align-items:center;gap:8px;justify-content:center}'+
- '.sxtr{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px;padding:8px 6px 14px;border-bottom:6px solid #8a94a6;border-radius:4px;max-width:100%;position:relative}'+
- '.sxtr.go{animation:sxgo 1.6s ease-in .2s forwards}@keyframes sxgo{0%{transform:none}20%{transform:translateX(-10px)}100%{transform:translateX(110vw)}}'+
- '.sxeng{font-size:44px;line-height:1;margin-right:2px;transform:scaleX(-1)}'+
- '.sxc{width:var(--sxs,96px);height:var(--sxs,96px);padding:3px;border:4px dashed #a9b4c6;border-radius:14px;background:#f6f8fb;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative}'+
+ '.sxw{--sxs:120px;--sxp:104px;--sxr:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;gap:8px;min-height:0;overflow:hidden}'+
+ '.sxh{font-size:clamp(20px,2.4vw,30px);font-weight:700;text-align:center;display:flex;align-items:center;gap:10px;justify-content:center;flex:none}'+
+ /* 火車：車廂、連結器、小字牌、火車頭，下面是鐵軌 */
+ '.sxtr{display:flex;align-items:flex-end;justify-content:center;flex-wrap:nowrap;row-gap:calc(var(--sxs)*.12);padding:calc(var(--sxs)*.32) 4px 0;max-width:100%;flex:none;position:relative}'+
+ '.sxtr.wrap{flex-wrap:wrap}'+
+ '.sxwg,.sxf,.sxcp,.sxen{flex:none;align-self:stretch;display:flex;align-items:flex-end;justify-content:center;position:relative;padding-bottom:7px;background:linear-gradient(#6f7a8c,#6f7a8c) left bottom/100% 5px no-repeat,repeating-linear-gradient(90deg,#a7825c 0 8px,transparent 8px 20px) left calc(100% - 0px)/100% 9px no-repeat}'+
+ '.sxwg{width:calc(var(--sxs)*1.3);height:calc(var(--sxs)*1.22)}'+
+ '.sxwg::before{content:"";position:absolute;left:0;right:0;bottom:7px;height:calc(var(--sxs)*.95);background:url(assets/themes/nature-journey/vehicles/train-carriage.webp) center bottom/100% 100% no-repeat}'+
+ '.sxcp{width:calc(var(--sxs)*.1)}.sxcp::before{content:"";position:absolute;left:-4px;right:-4px;bottom:calc(var(--sxs)*.16);height:6px;border-radius:3px;background:#4b5563}'+
+ '.sxf{min-width:calc(var(--sxs)*.3);padding-left:2px;padding-right:2px}.sxf::before{content:"";position:absolute;left:-4px;right:-4px;bottom:calc(var(--sxs)*.16);height:6px;border-radius:3px;background:#4b5563}'+
+ '.sxf b{margin-bottom:calc(var(--sxs)*.3);font-size:clamp(16px,calc(var(--sxs)*.3),40px);color:#3b4658;background:#fff8e6;border:3px solid #f0c674;border-radius:10px;padding:2px 6px;white-space:nowrap;line-height:1.2}'+
+ '.sxen{height:calc(var(--sxs)*1.22);margin-left:-2px}.sxei{height:calc(var(--sxs)*1.08);width:auto;display:block;position:relative;z-index:1}'+
+ '.sxsm{position:absolute;width:calc(var(--sxs)*.75);right:2%;bottom:calc(var(--sxs)*1.0);transform:scaleX(-1);opacity:0;pointer-events:none;z-index:2}'+
+ '.sxtr .sxsm.a{animation:sxpuff 3s ease-out infinite}.sxtr.go .sxsm{animation-duration:1s}.sxtr.go .sxsm.b{animation:sxpuff 1s ease-out .33s infinite}.sxtr.go .sxsm.c{animation:sxpuff 1s ease-out .66s infinite}'+
+ '@keyframes sxpuff{0%{opacity:0;transform:scaleX(-1) translate(0,0) scale(.35)}20%{opacity:.85}100%{opacity:0;transform:scaleX(-1) translate(45%,-70%) scale(1.15)}}'+
+ /* 圖卡在車廂窗戶上 */
+ '.sxc{position:absolute;z-index:1;left:50%;transform:translateX(-50%);bottom:calc(var(--sxs)*.34);width:calc(var(--sxs)*.98);height:calc(var(--sxs)*.86);padding:3px;border:4px dashed #a9b4c6;border-radius:14px;background:#fff;box-shadow:0 2px 6px #0002;display:flex;align-items:center;justify-content:center;cursor:pointer}'+
  '.sxc.full{border:4px solid #3d7dd8;background:#fff}.sxc.pre{border-color:#9fb6d9}.sxc.nx{border-color:#f2a93b;background:#fff7e8}.sxc.hov{border-color:#27ae60;background:#eafaf0}'+
- '.sxc.ding{animation:sxding .45s}@keyframes sxding{50%{transform:scale(1.12)}}'+
- '.sxc.say{border-color:#f2a93b;box-shadow:0 0 0 4px #f2a93b55}.sxc.new::after{content:"✨";position:absolute;top:-14px;right:-8px;font-size:20px}'+
+ '.sxc.ding{animation:sxding .45s}@keyframes sxding{50%{transform:translateX(-50%) translateY(-14%) scale(1.06)}}'+
+ '.sxc.say{border-color:#f2a93b;box-shadow:0 0 0 5px #f2a93b66}.sxc.new{border-color:#27ae60;box-shadow:0 0 0 5px #27ae6055}.sxc.new::after{content:"✨";position:absolute;top:-18px;right:-10px;font-size:24px}'+
+ '.sxc.out{transition:transform .5s ease-in,opacity .5s;transform:translateX(-50%) translateY(-160%);opacity:0}.sxc.swin{animation:sxswin .6s cubic-bezier(.2,.8,.3,1.2)}@keyframes sxswin{from{transform:translateX(-50%) translateY(-160%);opacity:0}to{transform:translateX(-50%);opacity:1}}'+
  '.sxc img,.sxp img,.sxk img{max-width:100%;max-height:100%;object-fit:contain;pointer-events:none}'+
- '.sxq{font-size:34px;color:#a9b4c6;font-weight:700}.sxtx{font-size:clamp(22px,4vw,34px);font-weight:700;color:#253248}'+
- '.sxf{font-size:clamp(18px,3vw,26px);font-weight:700;color:#556275;padding:0 2px}'+
- '.sxpl{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding:6px;min-height:0}'+
- '.sxp{width:var(--sxp,110px);height:var(--sxp,110px);padding:4px;border:4px solid #d6dde8;border-radius:16px;background:#fff;display:flex;align-items:center;justify-content:center;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}'+
+ '.sxq{font-size:calc(var(--sxs)*.36);color:#a9b4c6;font-weight:700}.sxtx{font-size:clamp(20px,calc(var(--sxs)*.3),44px);font-weight:700;color:#253248}'+
+ /* 開進來、開走（整列跳動＝輪子在動） */
+ '.sxtr.in{animation:sxin 1s cubic-bezier(.15,.7,.3,1)}@keyframes sxin{from{transform:translateX(-110vw)}to{transform:none}}'+
+ '.sxtr.go{animation:sxgo 1.9s cubic-bezier(.55,0,.9,.5) .2s forwards}@keyframes sxgo{0%{transform:none}12%{transform:translateX(-8px)}100%{transform:translateX(125vw)}}'+
+ '.sxtr.in .sxwg,.sxtr.in .sxen,.sxtr.go .sxwg,.sxtr.go .sxen{animation:sxbob .2s ease-in-out infinite alternate}@keyframes sxbob{to{translate:0 -3px}}'+
+ /* 月台 */
+ '.sxpl{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;padding:6px;flex:none;max-width:100%}'+
+ '.sxp{width:var(--sxp);height:var(--sxp);padding:4px;border:4px solid #d6dde8;border-radius:16px;background:#fff;display:flex;align-items:center;justify-content:center;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}'+
  '.sxp.lift{opacity:.35}.sxp.dis{opacity:.3;pointer-events:none}.sxp.glow,.sxrow.glow{box-shadow:0 0 0 6px #2f80ed88;border-color:#2f80ed}'+
  '.sxp.no{animation:mtno .5s}.sxdrag{position:fixed;z-index:9999;pointer-events:none;opacity:.9;box-shadow:0 8px 20px #0004;transform:scale(1.05)}'+
- '.sxrows{display:flex;flex-direction:column;gap:10px;width:100%;max-width:760px;min-height:0}'+
- '.sxrow{display:flex;justify-content:center;gap:8px;padding:6px;border:4px solid #d6dde8;border-radius:16px;background:#fff;cursor:pointer}'+
+ /* 比一比 */
+ '.sxrows{display:flex;flex-direction:column;align-items:center;gap:10px;max-width:100%;flex:none}'+
+ '.sxrow{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:6px 14px;min-width:min(100%,420px);border:4px solid #d6dde8;border-radius:18px;background:#fff;cursor:pointer}'+
+ '.sxrows.hz{flex-direction:row;flex-wrap:wrap;justify-content:center}.sxrows.hz .sxrow{min-width:0;padding:6px 8px}'+
  '.sxrow.dis{opacity:.3;pointer-events:none}.sxrow.good{border-color:var(--leaf)}.sxrow.dim{opacity:.35}'+
- '.sxk{width:var(--sxr,84px);height:var(--sxr,84px);display:flex;align-items:center;justify-content:center}'+
- '.sxsen{font-size:clamp(22px,4vw,32px);font-weight:700;text-align:center}'+
- '.sxw.say .sxtr{border-bottom-color:#b8c2d4}.sxw.say{justify-content:center}'+
- '@media (max-width:700px){.sxw{--sxs:64px;--sxp:76px;--sxr:60px}.sxeng{font-size:30px}.sxh{font-size:17px}}'+
- '@media (max-width:420px){.sxw{--sxs:52px;--sxp:64px;--sxr:50px}.sxc,.sxp{border-width:3px;border-radius:10px}}'+
- '@media (orientation:landscape) and (max-height:560px){.sxw{--sxs:58px;--sxp:66px;--sxr:52px;gap:4px}}'+
- '@media (prefers-reduced-motion:reduce){.sxtr.go,.sxc.ding,.sxp.no{animation:none}}';document.head.appendChild(st)})();
+ '.sxk{width:var(--sxr);height:var(--sxr);display:flex;align-items:center;justify-content:center}'+
+ '.sxrf{font-size:clamp(16px,calc(var(--sxr)*.28),36px);font-weight:700;color:#556275}'+
+ '.sxsen{font-size:clamp(22px,3vw,36px);font-weight:700;text-align:center;flex:none}'+
+ '.sxw.say .sxwd:empty{display:none}body.p47 .sxw.say{padding-right:calc(var(--p47x,0px) + 24px);box-sizing:border-box}.sxw.say .sxwd{font-size:clamp(30px,calc(var(--sxs)*.4),60px);flex:none;margin:0}.sxw.say .spq{flex:none;margin:0}'+
+ '@media (max-width:420px){.sxc,.sxp{border-width:3px;border-radius:10px}}'+
+ '@media (prefers-reduced-motion:reduce){.sxtr.in,.sxtr.go,.sxc.ding,.sxp.no,.sxsm,.sxwg,.sxen{animation:none!important}}';document.head.appendChild(st)})();
 }

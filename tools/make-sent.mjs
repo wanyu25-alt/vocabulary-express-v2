@@ -174,13 +174,21 @@ for(const [S,str] of HAND){const it=add(S,'hand',str.split(' ').map(HTOK));if(it
 /* ---------- 輸出 ---------- */
 const sw2=it=>{for(const k of Object.keys(it.sw||{})){it.sw[k]=[...new Set(it.sw[k].filter(Boolean))];if(!it.sw[k].length)delete it.sw[k]}if(it.sw&&!Object.keys(it.sw).length)delete it.sw};
 items.forEach(sw2);
+/* 換一節再說（語句表達站 ★★，教師 2026-12-11）：S1／S2 的「人物＋動詞＋東西」「人物＋在＋動作」換一節車廂，成為新的句子
+   東西只換同一個動詞也能用的同類東西；S2 有修飾語（紅色的…）只換人物，避免「紅色的香蕉」 */
+const hsh=t=>{let h=0;for(const ch of t)h=(h*31+ch.charCodeAt(0))>>>0;return h};
+for(const it of items){if(!(it.kind==='vo'||it.kind==='pa')||!(it.s==='S1'||it.s==='S2')||!it.sw)continue;
+ const ks=it.s==='S2'?['0']:['2','0'],vx=[];
+ for(const k of ks){const L=(it.sw[k]||[]).filter(x=>x!==it.segs[+k].w);if(!L.length)continue;const h=hsh(it.id+k);
+  for(let j=0;j<Math.min(L.length,6);j++){const nw=L[(h+j)%L.length],v=VID.get(nw);if(!v)continue;const segs=it.segs.map((g,i)=>i===+k?{t:v.word,w:nw}:g);if(genBad(segs))continue;const ot=it.segs[+k].t||'';if(!ot||ot.includes(v.word)||v.word.includes(ot)||it.text.includes(v.word))continue;   /* 足球→球：說原句也會過，不要 */vx.push({i:+k,w:nw,text:textOf(segs)});break}}
+ if(vx.length)it.vx=vx}
 const cnt={},words=new Set();for(const it of items){cnt[it.s]=(cnt[it.s]||0)+1;it.segs.forEach(g=>g.w&&words.add(g.w))}
 const out={schema:'vx2-sent-bank-1',kind:'sentence',made:new Date().toISOString().slice(0,10),note:'node tools/make-sent.mjs 產生；S0–S4 語句結構；segs 的 w＝有圖片的詞、c＝文字卡、f＝固定小字',items};
 fs.writeFileSync(path.join(ROOT,'vocab/lang/sent-bank.json'),JSON.stringify(out));
 /* 錄音清單：整句、前半句（補說用）、每一節車廂念的字 */
 const tts=new Set();const unit=segs=>{const u=[];let pre='';segs.forEach((g,i)=>{if(g.f){if(u.length&&i===segs.length-1)u[u.length-1]+=g.t;else pre+=g.t;return}u.push(pre+g.t);pre=''});if(pre&&u.length)u[u.length-1]+=pre;return u};
-for(const it of items){tts.add(it.text);unit(it.segs).forEach(t=>tts.add(t));const last=it.segs.map((g,i)=>[g,i]).filter(([g])=>!g.f).pop();if(last){const pre=textOf(it.segs.slice(0,last[1]));if(pre)tts.add(pre)}}
-['把圖卡放進火車車廂','聽句子，補上少了的圖卡','聽句子，選出對的那一組','一段一段聽，把圖卡放進車廂','聽完句子，把圖卡排好','聽前面，說出後面','先排好火車，再說出整句','句子變長了，再說一次','說出整個句子'].forEach(t=>tts.add(t));
+for(const it of items){tts.add(it.text);(it.vx||[]).forEach(x=>tts.add(x.text));unit(it.segs).forEach(t=>tts.add(t));const last=it.segs.map((g,i)=>[g,i]).filter(([g])=>!g.f).pop();if(last){const pre=textOf(it.segs.slice(0,last[1]));if(pre)tts.add(pre)}}
+['把圖卡放進火車車廂','聽句子，補上少了的圖卡','聽句子，選出對的那一組','一段一段聽，把圖卡放進車廂','聽完句子，把圖卡排好','聽前面，說出後面','先排好火車，再說出整句','換了一節，說說看新的句子','句子變長了，再說一次','說出整個句子'].forEach(t=>tts.add(t));
 fs.mkdirSync(path.join(ROOT,'dist'),{recursive:true});fs.writeFileSync(path.join(ROOT,'dist/sent-tts-list.txt'),[...tts].join('\n')+'\n');
 /* 檢查表 */
 const lv={},ct={};for(const it of items){const ws=new Set(it.segs.filter(g=>g.w).map(g=>g.w));for(const w of ws){const v=VID.get(w);lv[v.levelId]=(lv[v.levelId]||0)+1;ct[v.category]=(ct[v.category]||0)+1}}
@@ -190,6 +198,7 @@ md+=`共 ${items.length} 句（${Object.entries(cnt).sort().map(([k,n])=>k+' '+n
 md+='| Level | 用到的詞 | 句子次數 |\n|---|---|---|\n'+Object.keys(lv).sort().map(k=>`| ${k} | ${lvw[k]||0} | ${lv[k]} |`).join('\n')+'\n\n';
 const SN={S0:'S0 語句補充（＿＿是空格）',S1:'S1 基本簡單句',S2:'S2 加修飾語',S3:'S3 加時間與地點',S4:'S4 因為…所以…'};
 for(const S of ['S0','S1','S2','S3','S4']){const L=items.filter(i=>i.s===S);md+=`## ${SN[S]}（${L.length} 句）\n\n`;md+=L.map(i=>'- '+(i.blank!=null?i.segs.map((g,k)=>k===i.blank?'＿＿':g.t).join(''):i.segs.map(g=>g.f?g.t:g.w?'【'+g.t+'】':'〔'+g.t+'〕').join(''))).join('\n')+'\n\n'}
+{const V2=items.filter(i=>i.vx);md+=`## 換一節再說（語句表達站 ★★；${V2.length} 句，${V2.reduce((a,i)=>a+i.vx.length,0)} 種換法）\n\n`+V2.map(i=>'- '+i.text+' → '+i.vx.map(x=>x.text).join('／')).join('\n')+'\n\n'}
 fs.writeFileSync(path.join(ROOT,'SENT-REVIEW.md'),md);
 console.log('句子',items.length,cnt,'用到的詞',words.size,'錄音',tts.size);
 console.log(Object.keys(lv).sort().map(k=>k+':'+(lvw[k]||0)+'詞/'+lv[k]).join(' '));console.log(Object.entries(ct).map(x=>x.join(':')).join(' '));

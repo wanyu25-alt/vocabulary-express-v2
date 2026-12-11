@@ -63,7 +63,7 @@ window.LA2_CONFIG={
  {id:'B04',mode:'oral',n:'4｜語句表達站',ic:'📝',d:'說出完整的句子',goal:'語句建構、語言完整度及語句擴展',ind:['M4','M8','M9','M5'],legacy:5,enabled:true,
   structures:[{id:'S0',n:'語句補充',ex:'妹妹吃＿＿。'},{id:'S1',n:'基本簡單句',ex:'妹妹吃蘋果。'},{id:'S2',n:'修飾語',ex:'妹妹吃紅色的蘋果。'},{id:'S3',n:'時間與地點',ex:'妹妹早上在家吃蘋果。'},{id:'S4',n:'因果複句',ex:'因為妹妹肚子餓，所以她吃蘋果。'}],levels:[
   {star:1,n:'引導表達',d:'聽前面，看圖卡說出後面',ic:'🧭🗣️',act:'sentSay',p:{sx:'tail',ss:['S0','S1'],hints:['P4v'],auto:'P3',sw:3,step:5},hint:'句子補說：念前半句；3 秒沒說出念後半句第一個詞，之後每 5 秒多念一個，最後念整句',need:['struct'],impl:'built',stage:4},
-  {star:2,n:'線索表達',d:'先排好火車，再說出整句',ic:'🔎🗣️',act:'sentSay',p:{sx:'built',extra:1,ss:['S1','S2'],hints:['P4v'],auto:'P3',sw:5,step:5},hint:'先排火車（多 1 張干擾卡），再說；5 秒沒說出念每張圖卡，之後每 5 秒念整句',need:['struct'],impl:'built',stage:4},
+  {star:2,n:'線索表達',d:'換一節車廂，說出新的句子',ic:'🔎🗣️',act:'sentSay',p:{sx:'swap',ss:['S1','S2'],hints:['P4v'],auto:'P3',sw:5,step:5},hint:'先聽原句；一節車廂換成新圖卡後說出新句子；5 秒沒說出念新換上的詞，之後每 5 秒念整句新句子',need:['struct'],impl:'built',stage:4},
   {star:3,n:'自主表達',d:'句子變長挑戰：火車加長，再說一次',ic:'🌟🗣️',act:'sentSay',p:{sx:'grow',ss:['S2','S3','S4'],hints:['P4v'],auto:'P3',sw:5,step:5},hint:'從短句開始說，過關後加掛車廂再說（最多 3 階）；5 秒沒說出念每張圖卡，之後每 5 秒念整句',need:['struct'],impl:'built',stage:4,spec:'S0–S4 依星級自動分配（教師 2026-12-10），p.ss 可調整'}]},
  /* ---------- 綜合 ---------- */
  {id:'C01',mode:'integ',n:'1｜詞彙整合站',ic:'🎯',d:'先聽詞選圖，再說出來',goal:'詞彙理解與提取的整合、不同表徵間的轉換',ind:['M1','M3','M4','M5'],legacy:1,enabled:true,levels:[

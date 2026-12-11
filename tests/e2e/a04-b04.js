@@ -75,7 +75,7 @@ const begin=(p,sid,k)=>p.evaluate(async([sid,k])=>{const sl=t=>new Promise(r=>se
  /* ---------- B04 ★ 句子補說 ---------- */
  on=await begin(p,'B04',1);await p.waitForTimeout(700);
  r=await p.evaluate(()=>{const x=G.cur._sx,it=LA2SX.it(),from=G.cur._ph.from,pre=it.segs.slice(0,from).map(g=>g.t).join('');return{mode:x.mode,s:it.s,pre:'SX:'+pre,z:__z.map(x=>x.k),say:document.querySelectorAll('.sxc.say').length,words:G.cur._ph.words,word:document.querySelector('#word').textContent,gum:__gum}});
- t('B2 ★ 句子補說：S0–S1，先念前半句；後半句的圖卡發亮；不顯示答案',on&&r.mode==='tail'&&/S0|S1/.test(r.s)&&r.z.includes(r.pre)&&r.say===r.words.length&&r.word==='？',r);
+ t('B2 ★ 句子補說：S0–S1，先念前半句；後半句的圖卡發亮；不顯示答案',on&&r.mode==='tail'&&/S0|S1/.test(r.s)&&r.z.includes(r.pre)&&r.say===r.words.length&&r.word==='',r);
  await p.waitForTimeout(3600);r=await p.evaluate(()=>({z:__z.map(x=>({d:x.t-__t0,k:x.k})),h:RE.cur.hints.map(h=>h.type)}));
  t('B3 ★ 3 秒沒說：念後半句的第一個詞（記為提示）',r.h.includes('P3_card'),r);
  r=await p.evaluate(async()=>{const sl=t=>new Promise(r=>setTimeout(r,t)),n=S.recs.length,s0=S.rw.stars;for(let i=0;i<60&&(ZQ.busy||Date.now()<ASR.skipUntil+100||!__srCur());i++)await sl(100);__say(LA2SX.it().text);await sl(1400);const x=S.recs[n]||{};return{add:S.rw.stars-s0,cls:x.sp&&x.sp.cls,sent:x.ext&&x.ext.la2&&x.ext.la2.sent}});
@@ -84,12 +84,15 @@ const begin=(p,sid,k)=>p.evaluate(async([sid,k])=>{const sl=t=>new Promise(r=>se
  /* 辨識失敗不算答錯 */
  on=await begin(p,'B04',1);r=await p.evaluate(async()=>{const sl=t=>new Promise(r=>setTimeout(r,t)),t0=G.tries;for(let i=0;i<40&&ZQ.busy;i++)await sl(100);__srErr('network');await sl(600);return{tries:G.tries-t0,on:G.on,cur:!!RE.cur}});
  t('B5 辨識失敗不算答錯',r.tries===0&&r.on,r);
- /* ---------- B04 ★★ 先排火車再說 ---------- */
- on=await begin(p,'B04',2);await p.waitForTimeout(500);
- r=await p.evaluate(async()=>{const st=G.pk.sx,o={mode:S.set.mode,smode:st.mode,s:st.it.s,extra:st.pool.length-st.cars.length,gum0:__gum};const s0=S.rw.stars,i0=G.i;
-  for(const k of __ord()){await __idle();LA2SX.place(k,null,'tap');await new Promise(r=>setTimeout(r,150))}o.n=await __next(i0);o.add1=S.rw.stars-s0;o.step=G.cur._la2;o.mode2=S.set.mode;o.sx2=G.cur._sx&&G.cur._sx.mode;o.cars=document.querySelectorAll('.sxw.say .sxc.full').length;
-  const sl=t=>new Promise(r=>setTimeout(r,t));for(let i=0;i<60&&(ZQ.busy||Date.now()<ASR.skipUntil+100||!__srCur());i++)await sl(100);const n=S.recs.length;__say(LA2SX.it().text);await sl(1400);o.add2=S.rw.stars-s0;const x=S.recs[n]||{};o.sent=x.ext&&x.ext.la2&&x.ext.la2.sent;return o});
- t('B6 ★★ 先排火車（S1–S2、多 1 張干擾卡），排好後換說整句；說完才給 1 顆星',on&&r.mode==='pick'&&r.smode==='train'&&/S1|S2/.test(r.s)&&r.extra===1&&r.n==='next'&&r.add1===0&&r.step.step===2&&r.mode2==='speak'&&r.sx2==='built'&&r.cars>=2&&r.add2===1&&r.sent&&r.sent.mode==='built',r);
+ /* ---------- B04 ★★ 換一節再說 ---------- */
+ on=await begin(p,'B04',2);
+ r=await p.evaluate(async()=>{const sl=t=>new Promise(r=>setTimeout(r,t)),x=G.cur._sx,it=LA2SX.it(),o={mode:S.set.mode,sx:x.mode,s:it.s,orig:it.text,say:G.cur._ph.say,on0:x.on,gum0:__gum};
+  const a=it.segs.map(g=>g.w||g.t),v=LA2SX.segsOf;for(let i=0;i<120&&!x.on;i++)await sl(100);o.on=x.on;const b=v().map(g=>g.w||g.t);o.diff=a.filter((w,i)=>w!==b[i]).length;o.len=a.length===b.length;
+  await sl(900);o.newCard=document.querySelectorAll('.sxc.new').length;o.z=__z.map(z=>z.k);o.audio=!!(window.P32&&P32.has?P32.has(o.say):true);
+  const j=t=>JSON.stringify(SK.match([t])||MV.judge([t]));o.jNew=j(o.say);o.jOld=j(o.orig);
+  const s0=S.rw.stars;for(let i=0;i<60&&(ZQ.busy||Date.now()<ASR.skipUntil+100||!__srCur());i++)await sl(100);const n=S.recs.length;__say(o.say);await sl(1400);o.add=S.rw.stars-s0;const r=S.recs[n]||{};o.sent=r.ext&&r.ext.la2&&r.ext.la2.sent;return o});
+ t('B6 ★★ 換一節再說：S1–S2；先念原句，換掉剛好一節（有標記），再請孩子說新句子',on&&r.mode==='speak'&&r.sx==='swap'&&/S1|S2/.test(r.s)&&!r.on0&&r.on&&r.diff===1&&r.len&&r.newCard===1&&r.say!==r.orig&&r.z.some(k=>k.includes(r.orig))&&r.z.some(k=>k.includes('換了一節')),r);
+ t('B6b 說新句子才算對、說原句不算；說對 1 顆星；紀錄有原句和新句',/phrase|tone/.test(r.jNew)&&!/phrase|tone/.test(r.jOld)&&r.add===1&&r.sent&&r.sent.mode==='swap'&&r.sent.text===r.say&&r.sent.orig===r.orig,r);
  if(SHOT)await p.screenshot({path:path.join(SHOT,'b04-2.png')});
  /* ---------- B04 ★★★ 句子變長挑戰 ---------- */
  on=await begin(p,'B04',3);await p.waitForTimeout(500);
