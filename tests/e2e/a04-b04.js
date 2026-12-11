@@ -23,7 +23,7 @@ const begin=(p,sid,k)=>p.evaluate(async([sid,k])=>{const sl=t=>new Promise(r=>se
  /* ---------- A04 ★ ---------- */
  let on=await begin(p,'A04',1);const seen=new Set();let star0=await p.evaluate(()=>S.rw.stars);let firstOK=null,cmpOK=null,fillOK=null,wrongOK=null;
  for(let q=0;q<5;q++){r=await p.evaluate(async()=>{await __idle();const st=G.pk.sx,o={mode:st.mode,i:G.i,text:st.it.text};
-   if(st.mode==='fill'){const ans=st.pool.filter(x=>x.ok>=0);o.uniq=ans.length===1&&st.pool.length===3;const a=byId(st.it.segs[st.it.blank].w);o.dcat=st.pool.filter(x=>x.ok<0).every(x=>byId(x.w).category!==a.category||byId(x.w).img!==a.img);
+   if(st.mode==='fill'){const ans=st.pool.filter(x=>x.ok>=0);o.uniq=ans.length===1&&st.pool.length===3;const a=byId(st.it.segs[st.blank].w);o.dcat=st.pool.filter(x=>x.ok<0).every(x=>byId(x.w).category!==a.category||byId(x.w).img!==a.img);
     const wk=st.pool.findIndex(x=>x.ok<0),t0=G.tries;document.querySelector(`.sxp[data-k="${wk}"]`).dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:1}));document.querySelector(`.sxp[data-k="${wk}"]`).dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));
     o.wrong=G.tries===t0+1&&st.dis.includes(wk)&&st.cars.every(c=>c.fill!=='x');const k=st.pool.findIndex(x=>x.ok>=0);LA2SX.place(k,null,'tap')}
    else{const sig=r=>r.map(g=>g.w||g.t).join();o.uniq=new Set(st.rows.map(sig)).size===st.rows.length&&st.rows.length>=2;const wk=(st.ans+1)%st.rows.length;LA2SX.row(wk);o.wrong=st.dis.includes(wk);LA2SX.row(st.ans)}

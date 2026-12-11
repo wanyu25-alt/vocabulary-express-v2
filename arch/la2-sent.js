@@ -30,7 +30,7 @@ SX.mode0=l=>(l&&l.p&&l.p.sx)||'';
 /* 這個詞在這個層級可以出的句子 */
 SX.cands=(c,l,mode)=>{if(!SX.ok||!c||!l)return[];const ss=l.p.ss||['S1'],off=SX.off(),L=(SX.by.get(c.id)||[]).filter(it=>ss.includes(it.s)&&!off.has(it.id)&&SX.usable(it));
  const m=mode||SX.mode0(l);
- if(m==='fill')return L.filter(it=>it.blank!=null&&it.segs[it.blank].w===c.id&&(it.dx||[]).filter(SX.card).length>=2);
+ if(m==='fill')return L.filter(it=>{const i=SX.fillI(it,c);return i>=0&&(i===it.blank?SX.dxs(it).length>=2:SX.fdx(it,i).length>=2)});
  if(m==='cmp')return L.filter(it=>it.s!=='S0'&&SX.alts(it).length>=1);
  if(m==='tail')return L.filter(it=>{const mv=it.segs.filter(SX.mov);return mv.length>=2&&mv[mv.length-1].w===c.id&&it.s!=='S0'});
  if(m==='swap')return L.filter(it=>SX.vxOk(it).length&&it.s!=='S0');
@@ -40,12 +40,21 @@ SX.modes=l=>{const m=SX.mode0(l);return m==='pick'?['fill','cmp']:[m]};
 SX.f=(c,l)=>{if(!SX.ok||!c||!l)return false;const k=l.p.sx+'|'+(l.p.ss||[]).join(),o=SX._f[k]||(SX._f[k]=new Map());if(o.has(c.id))return o.get(c.id);const r=SX.modes(l).some(m=>SX.cands(c,l,m).length>0);o.set(c.id,r);return r};
 SX.reset=()=>{SX._f={}};
 /* 換一節再說（B04 ★★，教師 2026-12-11）：題庫的 vx＝換掉一節車廂後的新句子（都有錄音） */
-SX.vxOk=it=>(it.vx||[]).filter(v=>SX.card(v.w)&&it.segs[v.i]&&SX.card(it.segs[v.i].w||'')!==null);
+SX.vxOk=it=>(it.vx||[]).filter(v=>!SX.alike(v.w,(it.segs[v.i]||{}).w)&&SX.card(v.w)&&it.segs[v.i]&&SX.card(it.segs[v.i].w||'')!==null);
 SX.vseg=(it,v)=>it.segs.map((g,i)=>i===v.i?{t:byId(v.w).text,w:v.w}:g);
 /* 變長挑戰：從最短的句子到這一句 */
 SX.chain=it=>{const a=[it];let x=it;for(let k=0;k<4&&x&&x.dn;k++){x=SX.idx.get(x.dn);if(x&&SX.usable(x))a.unshift(x);else break}return a};
 /* 比一比：把一張圖卡換成別的（換了就不對） */
-SX.alts=it=>{const out=[];for(const [k,ids] of Object.entries(it.sw||{})){const i=+k;if(!it.segs[i]||!it.segs[i].w)continue;for(const id of ids){const d=SX.card(id);if(d&&d.id!==it.segs[i].w&&d.img!==(SX.card(it.segs[i].w)||{}).img)out.push([i,d.id])}}return out};
+/* 長得像的人物照片（教師 2026-12-11）：同一組的人不互相當干擾，也不互相換 */
+SX.LOOK=(()=>{const m={};[['爸爸','叔叔','男人','舅舅'],['媽媽','阿姨','女人','舅媽'],['哥哥','弟弟','男孩'],['姐姐','妹妹','女孩'],['爺爺','外公'],['奶奶','外婆']].forEach((g,k)=>g.forEach(w=>m[w]=k));return m})();
+SX.alike=(a,b)=>{const x=(byId(a)||{}).text,y=(byId(b)||{}).text,ga=SX.LOOK[x],gb=SX.LOOK[y];return ga!=null&&ga===gb};
+SX.dxs=it=>(it.dx||[]).map(SX.card).filter(d=>d&&!SX.alike(d.id,it.segs[it.blank].w));
+/* 句子填空（教師 2026-12-11）：題庫準備好的 S0 空格之外，S1 句子也可以把這個詞挖空，
+   干擾卡用不同類的圖卡（和原本填空的規則一樣），讓「填空」和「比一比」比較能輪流出 */
+SX.fillI=(it,c)=>{if(it.blank!=null&&it.segs[it.blank].w===c.id)return it.blank;if(it.s!=='S1')return -1;return it.segs.findIndex(g=>g.w===c.id)};
+SX.fdx=(it,i)=>{if(i===it.blank)return SX.dxs(it);const a=byId(it.segs[i].w)||{},inS=new Set(it.segs.map(g=>g.w).filter(Boolean));
+ const n=(S.cards||[]).length;if(!SX._img||SX._imgN!==n){SX._imgN=n;SX._img=(S.cards||[]).filter(x=>SX.card(x.id))}return SX._img.filter(d=>d.category!==a.category&&!inS.has(d.id)&&d.img!==a.img)};
+SX.alts=it=>{const out=[];for(const [k,ids] of Object.entries(it.sw||{})){const i=+k;if(!it.segs[i]||!it.segs[i].w)continue;for(const id of ids){const d=SX.card(id);if(d&&d.id!==it.segs[i].w&&d.img!==(SX.card(it.segs[i].w)||{}).img&&!SX.alike(d.id,it.segs[i].w))out.push([i,d.id])}}return out};
 /* 選句子：這台裝置最近最少出過的先出（只存句子編號） */
 SX.used=()=>{try{return JSON.parse(localStorage.getItem('vx2-sxu')||'{}')}catch(e){return{}}};
 SX.mark=id=>{try{const u=SX.used();u[id]=Date.now();const ks=Object.keys(u);if(ks.length>3000)ks.sort((a,b)=>u[a]-u[b]).slice(0,500).forEach(k=>delete u[k]);localStorage.setItem('vx2-sxu',JSON.stringify(u))}catch(e){}};
@@ -59,10 +68,10 @@ SX.build=c=>{const l=LA2.curLv();let it=null,mode=null,x=c._sx;
  if(x){it=SX.idx.get(x.id);mode=x.mode}else{mode=SX.pickMode(c,l);it=mode&&SX.choose(c,l,mode)}
  if(!it)return null;const st={id:it.id,it,mode,wrong:0,taps:0,glow:-1,hints:0,dis:[],t0:Date.now()};
  const segs=it.segs,mv=segs.map((g,i)=>[g,i]).filter(([g])=>SX.mov(g));
- if(mode==='fill'){const ans=segs[it.blank],dx=shuffle((it.dx||[]).map(SX.card).filter(Boolean)).slice(0,2);st.cars=mv.map(([g,i])=>({i,fill:i===it.blank?null:'pre'}));
-  st.pool=shuffle([{t:ans.t,w:ans.w,ok:it.blank},...dx.map(d=>({t:d.text,w:d.id,ok:-1}))]);return st}
+ if(mode==='fill'){const bi=SX.fillI(it,c)>=0?SX.fillI(it,c):it.blank,ans=segs[bi],dx=shuffle(SX.fdx(it,bi)).slice(0,2);st.blank=bi;st.cars=mv.map(([g,i])=>({i,fill:i===bi?null:'pre'}));
+  st.pool=shuffle([{t:ans.t,w:ans.w,ok:bi},...dx.map(d=>({t:d.text,w:d.id,ok:-1}))]);return st}
  if(mode==='cmp'){const A=shuffle(SX.alts(it)),rows=[segs],used=new Set(),sig=r=>r.filter(g=>!g.f).map(g=>g.w||g.t).join();
-  for(const [i,id] of A){if(rows.length>=3)break;if(used.has(i)&&A.some(([j])=>!used.has(j)))continue;const r=segs.map((g,j)=>j===i?{t:byId(id).text,w:id}:g);if(rows.some(x=>sig(x)===sig(r)))continue;rows.push(r);used.add(i)}
+  for(const [i,id] of A){if(rows.length>=3)break;if(used.has(i)&&A.some(([j])=>!used.has(j)))continue;const r=segs.map((g,j)=>j===i?{t:byId(id).text,w:id}:g);if(rows.some(x=>sig(x)===sig(r)||x[i]&&x[i].w&&SX.alike(x[i].w,id)))continue;rows.push(r);used.add(i)}
   if(rows.length<2)return null;const ord=shuffle(rows.map((_,k)=>k));st.rows=ord.map(k=>rows[k]);st.ans=ord.indexOf(0);return st}
  /* 火車 */
  const lv=l||{p:{}},extra=mode==='train'?Math.max(0,+(lv.p.extra||0)):0;st.seg=!!lv.p.seg&&!x;st.cars=mv.map(([g,i])=>({i,fill:null}));
@@ -99,7 +108,10 @@ SX.fit=()=>{const w=document.querySelector('#mid .sxw'),mid=$('#mid');if(!w||!mi
 /* 句子題：畫面不夠寬（直式 iPad 等）時，聲波欄不放在右邊（火車需要整個寬度），改放下方 */
 {const _w=P47.wide;P47.wide=function(){if(G&&G.on&&G.cur&&G.cur._sx&&innerWidth<1000)return false;return _w.apply(this,arguments)}}
 /* 口語題右邊的聲波欄出現後（P46／P47 版面），重新計算；也不要讓原本的縮小功能把火車縮小 */
-{const _r=P46.run;P46.run=function(){const r=_r.apply(this,arguments);try{const w=document.querySelector('#mid .sxw');if(w&&G.on){w.style.zoom='';SX.fit()}}catch(e){}return r}}
+/* 橫式手機（矮又寬）：句子題時把最上面的選單列收起來，題目區多 56px（「上一步」在風景列，仍可離開） */
+SX.short=()=>{const w=document.querySelector('#mid .sxw'),on=!!(w&&G&&G.on&&innerHeight<500&&innerWidth>innerHeight*1.3),B=document.body.classList;if(B.contains('sxshort')!==on)B.toggle('sxshort',on)};
+addEventListener('resize',()=>{try{SX.short()}catch(e){}});
+{const _r=P46.run;P46.run=function(){const r=_r.apply(this,arguments);try{SX.short();const w=document.querySelector('#mid .sxw');if(w&&G.on){w.style.zoom='';SX.fit()}}catch(e){}return r}}
 SX.show=reveal=>{const st=SX.st(),mid=$('#mid');if(!mid)return;if(!st){mid.innerHTML='<div class="box">這題目前沒有可以用的句子</div>';return}
  const it=st.it,rep=`<button class="btn alt sm" onclick="PICK.play(1)" aria-label="再聽一次">🔊</button>`;
  if(st.mode==='cmp'){mid.innerHTML=`<div class="sxw"><div class="sxh">${SX.hd(st)} ${rep}</div><div class="sxrows">${st.rows.map((r,k)=>`<button class="sxrow${st.dis.includes(k)?' dis':''}${reveal&&k===st.ans?' good':''}${reveal&&k!==st.ans?' dim':''}${st.glow===k&&!reveal?' glow':''}" onclick="LA2SX.row(${k})" aria-label="第 ${k+1} 組">${r.map(g=>g.f?`<span class="sxrf">${esc(g.t)}</span>`:`<span class="sxk">${SX.face(g)}</span>`).join('')}</button>`).join('')}</div>${reveal?`<div class="sxsen">${esc(it.text)}</div>`:''}</div>`;SX.fit();return}
@@ -237,6 +249,7 @@ SX.tog=(sid,on)=>{const s=new Set(S.set.sentOff||[]);if(on)s.delete(sid);else s.
   const k='<p><button class="btn go sm" onclick="LM.saveEd(';h=h.includes(k)?h.replace(k,box+k):h+box}}catch(e){console.warn('LA2 sent panel',e)}return h}}
 (()=>{const st=document.createElement('style');st.textContent=
  '.sxw{--sxs:120px;--sxp:104px;--sxr:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;gap:8px;min-height:0;overflow:hidden}'+
+ 'body.sxshort>nav{display:none!important}body.sxshort .sxh{font-size:17px;gap:6px}body.sxshort .sxh .btn{padding:2px 8px;min-height:0}body.sxshort .sxw{gap:4px}'+
  '.sxh{font-size:clamp(20px,2.4vw,30px);font-weight:700;text-align:center;display:flex;align-items:center;gap:10px;justify-content:center;flex:none}'+
  /* 火車：車廂、連結器、小字牌、火車頭，下面是鐵軌 */
  '.sxtr{display:flex;align-items:flex-end;justify-content:center;flex-wrap:nowrap;row-gap:calc(var(--sxs)*.12);padding:calc(var(--sxs)*.32) 4px 0;max-width:100%;flex:none;position:relative}'+
@@ -276,7 +289,7 @@ SX.tog=(sid,on)=>{const s=new Set(S.set.sentOff||[]);if(on)s.delete(sid);else s.
  '.sxk{width:var(--sxr);height:var(--sxr);display:flex;align-items:center;justify-content:center}'+
  '.sxrf{font-size:clamp(16px,calc(var(--sxr)*.28),36px);font-weight:700;color:#556275}'+
  '.sxsen{font-size:clamp(22px,3vw,36px);font-weight:700;text-align:center;flex:none}'+
- '.sxw.say .sxwd:empty{display:none}body.p47 .sxw.say{padding-right:calc(var(--p47x,0px) + 24px);box-sizing:border-box}.sxw.say .sxwd{font-size:clamp(30px,calc(var(--sxs)*.4),60px);flex:none;margin:0}.sxw.say .spq{flex:none;margin:0}'+
+ '.sxw.say .sxwd:empty{display:none}.sxw.say .sxwd{font-size:clamp(30px,calc(var(--sxs)*.4),60px);flex:none;margin:0}.sxw.say .spq{flex:none;margin:0}'+
  '@media (max-width:420px){.sxc,.sxp{border-width:3px;border-radius:10px}}'+
  '@media (prefers-reduced-motion:reduce){.sxtr.in,.sxtr.go,.sxc.ding,.sxp.no,.sxsm,.sxwg,.sxen{animation:none!important}}';document.head.appendChild(st)})();
 }

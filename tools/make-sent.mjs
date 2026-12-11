@@ -176,11 +176,14 @@ const sw2=it=>{for(const k of Object.keys(it.sw||{})){it.sw[k]=[...new Set(it.sw
 items.forEach(sw2);
 /* 換一節再說（語句表達站 ★★，教師 2026-12-11）：S1／S2 的「人物＋動詞＋東西」「人物＋在＋動作」換一節車廂，成為新的句子
    東西只換同一個動詞也能用的同類東西；S2 有修飾語（紅色的…）只換人物，避免「紅色的香蕉」 */
+/* 長得像的人物照片：同一組不互相換（教師 2026-12-11），和 arch/la2-sent.js 的 SX.LOOK 相同 */
+const LOOK={};[['爸爸','叔叔','男人','舅舅'],['媽媽','阿姨','女人','舅媽'],['哥哥','弟弟','男孩'],['姐姐','妹妹','女孩'],['爺爺','外公'],['奶奶','外婆']].forEach((g,k)=>g.forEach(w=>LOOK[w]=k));
+const alike=(a,b)=>LOOK[a]!=null&&LOOK[a]===LOOK[b];
 const hsh=t=>{let h=0;for(const ch of t)h=(h*31+ch.charCodeAt(0))>>>0;return h};
 for(const it of items){if(!(it.kind==='vo'||it.kind==='pa')||!(it.s==='S1'||it.s==='S2')||!it.sw)continue;
  const ks=it.s==='S2'?['0']:['2','0'],vx=[];
  for(const k of ks){const L=(it.sw[k]||[]).filter(x=>x!==it.segs[+k].w);if(!L.length)continue;const h=hsh(it.id+k);
-  for(let j=0;j<Math.min(L.length,6);j++){const nw=L[(h+j)%L.length],v=VID.get(nw);if(!v)continue;const segs=it.segs.map((g,i)=>i===+k?{t:v.word,w:nw}:g);if(genBad(segs))continue;const ot=it.segs[+k].t||'';if(!ot||ot.includes(v.word)||v.word.includes(ot)||it.text.includes(v.word))continue;   /* 足球→球：說原句也會過，不要 */vx.push({i:+k,w:nw,text:textOf(segs)});break}}
+  for(let j=0;j<Math.min(L.length,6);j++){const nw=L[(h+j)%L.length],v=VID.get(nw);if(!v)continue;const segs=it.segs.map((g,i)=>i===+k?{t:v.word,w:nw}:g);if(genBad(segs))continue;const ot=it.segs[+k].t||'';if(!ot||ot.includes(v.word)||v.word.includes(ot)||it.text.includes(v.word)||alike(ot,v.word))continue;   /* 足球→球：說原句也會過，不要 */vx.push({i:+k,w:nw,text:textOf(segs)});break}}
  if(vx.length)it.vx=vx}
 const cnt={},words=new Set();for(const it of items){cnt[it.s]=(cnt[it.s]||0)+1;it.segs.forEach(g=>g.w&&words.add(g.w))}
 const out={schema:'vx2-sent-bank-1',kind:'sentence',made:new Date().toISOString().slice(0,10),note:'node tools/make-sent.mjs 產生；S0–S4 語句結構；segs 的 w＝有圖片的詞、c＝文字卡、f＝固定小字',items};
