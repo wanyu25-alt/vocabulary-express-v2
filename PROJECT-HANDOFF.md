@@ -5,7 +5,11 @@
 > **重要教訓**：增量包必須以 GitHub 實際提交為基準（不是舊 ZIP）；交付前比對校驗碼；部署後用 Console `APP.build+' '+APP.id` 確認版本。教師以 GitHub 網頁版「Add file → Upload files」上傳，**只能拖入檔案本身，不能拖整個資料夾**（曾因此產生子資料夾 vocabulary-express-v22_2-patch／v22_3-patch，待刪除）。
 > 新對話請提供：GitHub 目前的實際檔案（或最新完整網站）＋本文件＋DEVELOPMENT-ROADMAP.md。
 
-## 0-Z. 新專案與第 02 階段（最新，v23.12.0）
+## 0-Z. 新專案與第 02 階段（最新，v23.13.0）
+- v23.13.0（教師 2026-12-12）：`arch/la2-wcard.js`（`LA2WC`，載入在 la2-fam.js 之後）＝上方「📊 學習分析」的「詞彙熟悉度卡」分頁（PAR.TABS 加 'wc'，排在 'fam' 前；PAR.sec.wc）。
+  - 讀 S.recs 的 ext.la2.act／step／of／heard、itemId、independent（不寫紀錄）。能力對應見 `WC.kind`：聽＝pick／readPic／picText／qaPick／pickSay 第 1 步；說＝name／qaSay；打＝typePic／typeListen／typeWord；heard＝仿說另計（o.H）；match／phrase／sent* 不列入；st 'REV' 不列入。
+  - 分級門檻和 la2-fam.js 相同（0.8／0.4、少於 3 次標次數少）；整詞＝全部 fa→fa、全部 weak→weak、其他 mid。
+  - 下載：`WC.dl(ids)` 可列印 HTML（雙面：背面每排左右相反；或並排）、`WC.csv()`（BOM＋CRLF）。翻面用顯示／隱藏（不用 3D，Safari 會鏡像）。
 - v23.12.0（教師 2026-12-11）：
   - `arch/la2-lock.js` 改寫：教師端整頁＝勾選表（`LK.scope` me／all；me 存 `ext.la2.off`、適性 `ext.la2.adOn`；all 存 `S.set.la2off`）＋折疊區（`LK.det`，`LK.open`）：原本大表、配對檢查（`S.set.matchOff`，`LA2MT.off/fresh` 讀它，`MT._raw` 列全部）、易混淆詞（`S.set.confuseAdd`，`LA2A1.cfAdd`）、適性紀錄（`LA2AD.rHtml`）。
   - `arch/la2-adapt.js` 改寫：不換詞。包裝 `LA2.curLv` 把 `l.ad[段]` 蓋在 `p` 上；`ask` 最外層 `AD.sync` 把 `pkN/pkDist/sw/step/auto` 同步到 `FLR.ps`（原值 `FLR.adPs0`）；段別存 `ext.la2.adlv[sid.lv(:step)]`；判斷用 `G.adB`（題目念完）、`G.adF`（第一次選）、`G.adK/G.adW`（按鍵、打錯）。紀錄 `ext.adapt.v=2`。
