@@ -39,12 +39,12 @@ window.LA2_CONFIG={
   /* 教師 2026-12-10：刪除原 ★「引導辨認」（太簡單）；原 ★★ → ★（題目加國字＋注音）、原 ★★★ → ★★、新增 ★★★「看圖選字」。
      lid 是固定代號：舊紀錄只有星數，換算見 la2-app.js 的 LA2.lvOf */
   {star:1,lid:'pic4',n:'聽詞選圖',d:'聽詞語、看文字，從四張同類的圖裡選一張',ic:'🍎🍇🍌',act:'pick',p:{n:4,dist:'same',zyq:1,ph:['R']},ad:{1:{n:3,dist:'diff'},3:{zyq:0}},hint:'題目會念，也顯示國字＋注音；提示只有「再念一次」（不算提示）',need:['img'],impl:'ready',stage:1,ok:'同類依語言屬性的細分類；易混淆詞組：params.confuse＋教師在「學習架構 → 易混淆詞」勾選的組合（教師 2026-12-11）'},
-  {star:2,lid:'readPic',n:'文字辨認',d:'自己念念看，從三張圖裡選一張',ic:'字🖼️',act:'readPic',p:{n:3,dist:'diff',text:1,read:1,clue:1,ph:['P2']},ad:{1:{n:2},3:{dist:'same'}},hint:'題目是國字＋注音，不念出讀音；點圖片會念出圖片的名稱，0.3 秒內跳出「答對了／再加油」；提示只說類別',need:['imgZy'],impl:'ready',stage:2},
+  {star:2,lid:'readPic',n:'文字辨認',d:'自己念念看，從三張圖裡選一張',ic:'字🖼️',act:'readPic',p:{n:3,dist:'diff',text:1,read:1,clue:1,ph:['P2']},ad:{1:{n:2},3:{n:4,dist:'same'}},hint:'題目是國字＋注音，不念出讀音；點圖片會念出圖片的名稱，0.3 秒內跳出「答對了／再加油」；提示只說類別',need:['imgZy'],impl:'ready',stage:2},
   {star:3,lid:'picText',n:'看圖選字',d:'看圖片，從三個詞語裡選出對的文字',ic:'🖼️字',act:'picText',p:{n:3,dist:'same',len:1,opt:'zy',text:1,read:1,ph:['P2','P4']},ad:{1:{dist:'diff'},3:{n:4}},hint:'題目只有圖片、不念；三個選項是國字＋注音、字數一樣的同類詞；點選項會念出那個詞，0.3 秒內跳出「答對了／再加油」；提示：語意線索 → 指出答案',need:['imgZy'],impl:'ready',stage:2}]},
  {id:'A03',mode:'quiet',n:'2｜注音打字站',ic:'⌨️',d:'用注音把詞語打出來',goal:'語音、圖像與文字符號的連結及轉換',ind:['M2','M3','M5','M7'],legacy:2,enabled:true,levels:[
   {star:1,n:'看圖打字',d:'看圖、聽詞語，一個音一個音打',ic:'🖼️⌨️',act:'typePic',p:{},hint:'逐音語音引導',need:['imgZy'],impl:'ready',stage:1},
   {star:2,n:'聽音打字',d:'看國字、聽聲音，一個音一個音打',ic:'👂⌨️',act:'typeListen',p:{rep:3000},ad:{1:{rep:2000},3:{rep:5000}},hint:'畫面不顯示注音；一次念一個音，3 秒沒打就再念，直到打出來',need:['imgZy'],impl:'adapt',stage:1},
-  {star:3,n:'看字打字',d:'看國字，打出注音',ic:'字⌨️',act:'typeWord',p:{idle:5000},ad:{1:{idle:3000},3:{idle:8000}},hint:'開始時念出詞語；5 秒沒有按任何鍵，念「詞語＋一個一個注音」，之後每 5 秒再念一次',need:['zy'],impl:'adapt',stage:1}]},
+  {star:3,n:'看字打字',d:'看國字，打出注音',ic:'字⌨️',act:'typeWord',p:{idle:5000},ad:{1:{idle:4000},3:{idle:8000}},hint:'開始時念出詞語；5 秒沒有按任何鍵，念「詞語＋一個一個注音」，之後每 5 秒再念一次',need:['zy'],impl:'adapt',stage:1}]},
  {id:'A02',mode:'quiet',n:'3｜詞彙連結站',ic:'🔗',d:'把有關係的連在一起',goal:'語意關聯、問句理解',ind:['M1','M8','M5'],legacy:3,enabled:true,levels:[
   {star:1,n:'語意選擇',d:'聽問題，從三張圖裡選出答案',ic:'❓',act:'qaPick',p:{n:3,dist:'same',missOpen:2,clue:1,autoClue:1,nudge:1,ph:['R','P2','P4']},ad:{1:{dist:'diff',missOpen:0},2:{missOpen:0},3:{n:4,missOpen:0,autoClue:0}},hint:'念問題並顯示文字；三張同類、相似的圖（連續 2 題第一次就選錯，下一題改成不同類，答對後再回到同類；教師 2026-12-11）；選錯自動說線索；提示：再念一次 → 線索 → 指出答案',need:['qa'],impl:'built',stage:3},
   {star:2,n:'語意連連看',d:'把常常一起出現的東西連起來',ic:'🪢',act:'match',p:{pairs:3,ph:['P4'],nudge:1},ad:{1:{pairs:2},3:{pairs:4}},hint:'一題 3 組圖對圖；點圖會念出詞語；點左邊再點右邊；連錯搖一下可以再試；提示：指出一組',need:['rel'],impl:'built',stage:3,ok:'配對資料是自動整理的；教師在「學習架構 → 語意連連看配對檢查」取消勾選的配對不出題（教師 2026-12-11）'}]},
@@ -71,8 +71,8 @@ window.LA2_CONFIG={
  /* ---------- 綜合 ---------- */
  {id:'C01',mode:'integ',n:'1｜詞彙整合站',ic:'🎯',d:'先聽詞選圖，再說出來',goal:'詞彙理解與提取的整合、不同表徵間的轉換',ind:['M1','M3','M4','M5'],legacy:1,enabled:true,levels:[
   {star:1,n:'引導說詞',d:'選圖片，再跟著提示說',ic:'🖼️🗣️',act:'pickSay',p:{n:3,dist:'mix',nudge:1,hints:['P3v','P4v'],auto:'P3',sw:3,step:5},ad:{1:{pkN:2,sw:2,step:4},3:{pkDist:'near',sw:5,step:7}},hint:'3 秒沒說出念第一個注音，之後每 5 秒：第 1 個字 → 前 2 個字 → … → 整個詞',need:['name'],impl:'adapt',stage:1},
-  {star:2,n:'自主說詞',d:'選圖片，再自己說',ic:'👂🗣️',act:'pickSay',p:{n:3,dist:'mix',hints:['P3v','P4v'],auto:'off',sw:15},ad:{1:{pkN:2},3:{pkDist:'near'}},hint:'必要時由大人按提示',need:['name'],impl:'adapt',stage:1},
-  {star:3,n:'自主辨認與表達',d:'選比較像的圖片，再自己說',ic:'🌟',act:'pickSay',p:{n:3,dist:'near',ph:['P1','P2'],hints:['P3v'],auto:'off',sw:15},ad:{1:{pkDist:'mix'},3:{pkN:4}},hint:'首音（由大人按）',need:['name'],impl:'adapt',stage:1,ok:'先不加入注音輸入（教師 2026-12-11）'}]},
+  {star:2,n:'自主說詞',d:'選圖片，再自己說',ic:'👂🗣️',act:'pickSay',p:{n:3,dist:'mix',hints:['P3v','P4v'],auto:'off',sw:15},ad:{1:{pkN:2,auto:'P3',noTurn:1},3:{pkDist:'near'}},hint:'必要時由大人按提示',need:['name'],impl:'adapt',stage:1},
+  {star:3,n:'自主辨認與表達',d:'選比較像的圖片，再自己說',ic:'🌟',act:'pickSay',p:{n:3,dist:'near',ph:['P1','P2'],hints:['P3v'],auto:'off',sw:15},ad:{1:{pkDist:'mix',auto:'P3',sw:20,noTurn:1},3:{pkN:4}},hint:'首音（由大人按）',need:['name'],impl:'adapt',stage:1,ok:'先不加入注音輸入（教師 2026-12-11）'}]},
  {id:'C02',mode:'integ',n:'2｜語意整合站',ic:'💡',d:'聽問題，選一選、說一說',goal:'語意理解與口語表達的整合',ind:['M1','M4','M8','M5'],legacy:3,enabled:true,levels:[
   {star:1,n:'引導問答',d:'聽問題、選圖片，再跟著說',ic:'❓🖼️',act:null,p:{},hint:'引導口語回答',need:['qa'],impl:'new',stage:5,todo:'教材已有（詞彙連結站的問句題庫），題型尚未製作'},
   {star:2,n:'自選自答',d:'自己選答案，再自己說',ic:'👉🗣️',act:null,p:{},hint:'必要時提示',need:['qa'],impl:'new',stage:5,todo:'教材已有（詞彙連結站的問句題庫），題型尚未製作'},

@@ -5,7 +5,7 @@
        出題時把這一段的設定蓋在 p 上（包裝 LA2.curLv）；口語秒數 sw／step、綜合題選圖 pkN／pkDist 同步到這一題的練習設定（FLR.ps）。
    二、開關：教師端「🧱 學習架構」勾選表的「適性練習」欄，每位學生、每一站各自打勾（LA2.mem().adOn），預設不勾＝完全照原本。
    三、判斷（穩定版）：學生每題都會試到對，所以看「第一次有沒有對＋作答秒數」。秒數從題目念完開始算（題目還在念就按＝0 秒）。
-       表現好：第一次就對、5 秒內、沒有按提示。打注音：沒有打錯、沒有自動念注音、平均每個注音 2.5 秒內。連連看：沒有連錯、平均每組 5 秒內。
+       表現好：第一次就對、5 秒內（讀字題 7 秒、聽問句 6 秒、4 個選項再加 1 秒；見 AD.lim）、沒有按提示。打注音：沒有打錯、沒有自動念注音、平均每個注音 2.5 秒內。連連看：沒有連錯、平均每組 5 秒內。
        吃力：第一次選錯／打錯／連錯、大人按「尚未正確說出」、有按提示（打注音：已經自動念注音）、超過 10 秒（打注音：平均每個注音超過 5 秒；連連看：平均每組超過 10 秒）。
        5～10 秒答對：不升不降，連續計數重新開始；跳題也一樣。
        語音沒有辨識出來、無法確認、技術問題：不列入，也不中斷連續計數。口語題自動給的注音提示不算「按提示」，只反映在秒數上。
@@ -44,6 +44,13 @@ AD.sync=()=>{if(!AD.act()){if(FLR&&FLR.adPs0){FLR.ps=FLR.adPs0;FLR.adPs0=null}re
 /* ---------- 每題判定：good 表現好／hard 吃力／mid 不升不降（重新計數）／skip 不列入（不中斷） ---------- */
 AD.nz=c=>Math.max(1,[...((c&&c.zy)||'')].filter(ch=>/[ㄅ-ㄩˊˇˋ˙]/.test(ch)).length);
 AD.byMs=(ms,g,s,what)=>ms<=g?{res:'good',why:what+'，'+AD.sec(ms)}:ms>s?{res:'hard',why:'超過 '+s/1000+' 秒（'+AD.sec(ms)+'）'}:{res:'mid',why:'答對，但比較慢（'+AD.sec(ms)+'）'};
+/* 快／慢的秒數依題型（教師 2026-12-12 確認，適性練習檢查第 4～7 項）：
+   要先讀字（文字辨認、看圖選字）7／14 秒；聽問句（語意選擇、選擇後表達的選圖）6／12 秒；其他選圖 5／10 秒；
+   4 個選項時快、慢各多 1 秒。詞彙提取站 ★★ 自主說詞：等到自動念首音（這一段的 sw 秒）才說出來才算慢。 */
+AD.lim=(m,pk)=>{let g=AD.GOOD,s=AD.SLOW;try{const l=LA2.curLv()||{p:{}},a=l.act,p=l.p||{};
+  if(m==='pick'){if(a==='readPic'||a==='picText'){g=7000;s=14000}else if(a==='qaPick'||(a==='pickSay'&&p.qa)){g=6000;s=12000}
+   if(pk&&pk.opts&&pk.opts.length>=4){g+=1000;s+=1000}}
+  else if(m==='speak'&&p.noTurn){const sw=+((FLR&&FLR.ps&&FLR.ps.sw)||p.sw)||15;s=Math.max(s,sw*1000)}}catch(e){}return[g,s]};
 AD.sec=ms=>(Math.round(ms/100)/10)+' 秒';
 AD.judge=(r0,rec,pk,it)=>{const out=rec.outcome,now=Date.now(),t0=r0?r0.t0:now,H=(rec.hints||[]).map(h=>t0+(+h.at||0)),hAt=H.length?Math.min(...H):Infinity,adult=!!(G.used&&G.used.adult),m=r0?r0.mode:S.set.mode;
  if(out==='tech_error')return{res:'skip',why:'技術問題，不列入'};
@@ -53,7 +60,7 @@ AD.judge=(r0,rec,pk,it)=>{const out=rec.outcome,now=Date.now(),t0=r0?r0.t0:now,H
   const n=Math.max(1,+((LA2.curLv()||{p:{}}).p.pairs)||3),ms=Math.max(0,now-G.adB)/n;return AD.byMs(ms,AD.GOOD,AD.SLOW,'沒有連錯，平均每組')}
  if(m==='pick'){const f=G.adF,ch=(pk&&pk.ch)||[],c0=ch[0];if(!f||!c0)return sk||{res:'skip',why:'沒有作答'};
   if(hAt<=f.at||adult&&!c0.ok)return{res:'hard',why:'先按了提示'};if(!c0.ok)return{res:'hard',why:'第一次選錯'};
-  const ms=f.busy?0:Math.max(0,f.at-G.adB);return AD.byMs(ms,AD.GOOD,AD.SLOW,'第一次就選對')}
+  const ms=f.busy?0:Math.max(0,f.at-G.adB),[g,sl]=AD.lim('pick',pk);return AD.byMs(ms,g,sl,'第一次就選對')}
  if(['key','listen','spell'].includes(m)){if(G.adW!=null)return{res:'hard',why:'第一次打錯'};if(sk)return sk;
   if(r0&&r0.autoHelp&&r0.autoHelp.n)return{res:'hard',why:'等到自動念注音'};if(H.length||adult)return{res:'hard',why:'按了提示'};
   if(out!=='correct')return{res:'skip',why:'沒有完成'};const n=AD.nz(it),ms=Math.max(0,now-G.adB)/n;return AD.byMs(ms,AD.ZG,AD.ZS,'沒有打錯，平均每個注音')}
@@ -61,10 +68,10 @@ AD.judge=(r0,rec,pk,it)=>{const out=rec.outcome,now=Date.now(),t0=r0?r0.t0:now,H
   let vt=null;try{vt=window.LA2PZ&&LA2PZ.voiceAt()}catch(e){}
   const tm=x=>Math.max(0,(x!=null?x:now)-G.adB),manual=H.filter(t=>{const h=(rec.hints||[]).find(y=>t0+(+y.at||0)===t);return h&&h.src!=='auto'}).length||adult;
   if(ma&&ma.choice==='wrong')return{res:'hard',why:'大人確認：尚未正確說出'};
-  if(ma&&(ma.choice==='correct'||ma.choice==='ind')){if(manual)return{res:'hard',why:'按了提示'};return AD.byMs(tm(vt!=null?vt:t0+(+ma.at||0)),AD.GOOD,AD.SLOW,'大人確認：正確說出')}
+  if(ma&&(ma.choice==='correct'||ma.choice==='ind')){if(manual)return{res:'hard',why:'按了提示'};return AD.byMs(tm(vt!=null?vt:t0+(+ma.at||0)),...AD.lim('speak'),'大人確認：正確說出')}
   if(ma&&(ma.choice==='partial'||ma.choice==='attempt'))return{res:'mid',why:'大人確認：'+(FL.CFN&&FL.CFN[ma.choice]||ma.choice)};
   if(sk)return{res:'skip',why:'沒有說出或語音沒有辨識出來就跳題，不列入（不算錯）'};
-  if(A[0]&&A[0].matched){if(manual)return{res:'hard',why:'按了提示'};return AD.byMs(tm(vt!=null?vt:t0+(+A[0].at||0)-1500),AD.GOOD,AD.SLOW,'第一次就說對')}
+  if(A[0]&&A[0].matched){if(manual)return{res:'hard',why:'按了提示'};return AD.byMs(tm(vt!=null?vt:t0+(+A[0].at||0)-1500),...AD.lim('speak'),'第一次就說對')}
   return{res:'skip',why:A.length?'語音沒有辨識出來，不列入（不算錯）':'沒有辨識到聲音，不列入（不算錯）'}}
  return sk||{res:'skip',why:'無法判定'}};
 AD.after=(r0,rec,it,pk)=>{const k=AD.key(it),M=AD.mem(),lv0=AD.tier(k),st=G.ad.st[k]||(G.ad.st[k]={ok:0,bad:0}),j=AD.judge(r0,rec,pk,it);let adj=null,adjWhy='';

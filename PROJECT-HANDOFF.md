@@ -5,7 +5,21 @@
 > **重要教訓**：增量包必須以 GitHub 實際提交為基準（不是舊 ZIP）；交付前比對校驗碼；部署後用 Console `APP.build+' '+APP.id` 確認版本。教師以 GitHub 網頁版「Add file → Upload files」上傳，**只能拖入檔案本身，不能拖整個資料夾**（曾因此產生子資料夾 vocabulary-express-v22_2-patch／v22_3-patch，待刪除）。
 > 新對話請提供：GitHub 目前的實際檔案（或最新完整網站）＋本文件＋DEVELOPMENT-ROADMAP.md。
 
-## 0-Z. 新專案與第 02 階段（最新，v23.13.1）
+## 0-Z. 新專案與第 02 階段（最新，v23.14.1）
+- v23.14.1（教師 2026-12-12，`ADAPT-AUDIT.md` 第 3 項）：`vocab/lang/qa-bank.json` 的問句排除名單 `x` 依 `tools/qa-x-proposal.json` 縮小（`tools/qa-x-apply.mjs` 套用，縮小的題目標 `xn:1`，檔案頂層有 `xnarrow` 紀錄）；原檔 `vocab/lang/qa-bank.before-xnarrow-2026-12-12.json`。**重新執行 `tools/make-qa.mjs` 後要再執行 `tools/qa-x-apply.mjs`**，否則會回到整類排除。
+- v23.14.0（教師 2026-12-12，`ADAPT-AUDIT.md` 第 4～12 項）：
+  - `AD.lim(m,pk)`（`arch/la2-adapt.js`）回傳 [快, 慢] 毫秒：
+    - readPic／picText：7000／14000。
+    - qaPick、pickSay（p.qa）：6000／12000。
+    - 選項 ≥4 時各加 1000。
+    - speak 且 `p.noTurn` 的層級：慢＝sw×1000。
+  - 對 ad 的修改：
+    - A01★2 第 3 段：`{n:4,dist:'same'}`。
+    - A03★3 第 1 段：`idle:4000`。
+    - C01★2 第 1 段：加 `auto:'P3',noTurn:1`。
+    - C01★3 第 1 段：加 `auto:'P3',sw:20,noTurn:1`。
+    - noTurn 從合併後的 curLv().p 讀取。
+  - 第 3 項待處理：QB.fix 補圖不足的原因，是題庫排除名單（h.x）整類排除，例如「什麼在汪汪叫？」x＝84 種動物；不是補圖順序的問題。
 - v23.13.1（教師 2026-12-12，適性練習檢查 `ADAPT-AUDIT.md` 第 1、2 項）：
   - `arch/la2-oral.js` 末段：`O.lastSk` 記住最後一題的 sk；包裝 `SK.start`、`FL.end`，先 clearTimeout 舊的 `sk.t`。原因：`SK.tick` 只檢查 `G.sk`／`RE.cur.sk`，舊計時器會被當成新題目的計時器。
   - `arch/la2-pick.js` 末段：`PICK.build` 包裝，只處理 `act==='pickSay'` 且非問句版（`!p.qa`），以及 `A1.lv()` 為空的情況。`pkDist:'near'` 改用 `A1.pick(c,n-1,true)`；`mix` 用 `A1.ok3` 換掉會混淆的選項。
