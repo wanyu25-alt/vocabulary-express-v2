@@ -67,4 +67,11 @@ O.tone=alts=>{const c=G.cur;if(!c)return false;const tz=MV.tgtZy(c);if(!tz.lengt
 {const _j=MV.judge;MV.judge=function(alts){const r=_j.apply(this,arguments);try{if(r&&r.near&&O.oral()&&O.tone(alts))return{by:'tone'}}catch(e){console.warn('LA2 tone',e)}return r}}
 /* 紀錄：P28 會記 by:'tone'，類別改為 C（接近） */
 {const _k=P28.cls;P28.cls=function(o){return o&&o.by==='tone'?'C':_k.apply(this,arguments)}}
+/* ---------- 計時器清乾淨（教師 2026-12-12，適性練習檢查第 1 項）----------
+   原本的問題：每一題開始時會建立新的提示狀態，但上一題（或上一輪）的提示計時器沒有清掉。
+   上一題按「跳過」、或離開後馬上再開始，舊的計時器到時間會在新題目觸發，首音提早出現（例：應等 15 秒，8 秒就念）。
+   修正：記住最後一題的提示狀態；新題目開始前，把它和目前的計時器都清掉（所有提示計時器都存在 sk.t）。 */
+O.lastSk=null;
+{const _s=SK.start;SK.start=function(){try{[O.lastSk,G&&G.sk].forEach(k=>{if(k&&k.t){clearTimeout(k.t);k.t=0}})}catch(e){}const r=_s.apply(this,arguments);try{O.lastSk=G.sk||null}catch(e){}return r}}
+{const _e=FL.end;FL.end=function(){try{[O.lastSk,G&&G.sk].forEach(k=>{if(k&&k.t){clearTimeout(k.t);k.t=0}})}catch(e){}return _e.apply(this,arguments)}}
 }

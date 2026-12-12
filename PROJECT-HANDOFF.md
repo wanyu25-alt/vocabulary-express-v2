@@ -5,7 +5,11 @@
 > **重要教訓**：增量包必須以 GitHub 實際提交為基準（不是舊 ZIP）；交付前比對校驗碼；部署後用 Console `APP.build+' '+APP.id` 確認版本。教師以 GitHub 網頁版「Add file → Upload files」上傳，**只能拖入檔案本身，不能拖整個資料夾**（曾因此產生子資料夾 vocabulary-express-v22_2-patch／v22_3-patch，待刪除）。
 > 新對話請提供：GitHub 目前的實際檔案（或最新完整網站）＋本文件＋DEVELOPMENT-ROADMAP.md。
 
-## 0-Z. 新專案與第 02 階段（最新，v23.13.0）
+## 0-Z. 新專案與第 02 階段（最新，v23.13.1）
+- v23.13.1（教師 2026-12-12，適性練習檢查 `ADAPT-AUDIT.md` 第 1、2 項）：
+  - `arch/la2-oral.js` 末段：`O.lastSk` 記住最後一題的 sk；包裝 `SK.start`、`FL.end`，先 clearTimeout 舊的 `sk.t`。原因：`SK.tick` 只檢查 `G.sk`／`RE.cur.sk`，舊計時器會被當成新題目的計時器。
+  - `arch/la2-pick.js` 末段：`PICK.build` 包裝，只處理 `act==='pickSay'` 且非問句版（`!p.qa`），以及 `A1.lv()` 為空的情況。`pkDist:'near'` 改用 `A1.pick(c,n-1,true)`；`mix` 用 `A1.ok3` 換掉會混淆的選項。
+  - 檢查程式 `tests/e2e/adapt-audit.js`：預設統計教材；`AUDIT=shots` 截圖並量秒數；`AUDIT=report` 產生對照表；`OUT` 指定輸出資料夾。
 - v23.13.0（教師 2026-12-12）：`arch/la2-wcard.js`（`LA2WC`，載入在 la2-fam.js 之後）＝上方「📊 學習分析」的「詞彙熟悉度卡」分頁（PAR.TABS 加 'wc'，排在 'fam' 前；PAR.sec.wc）。
   - 讀 S.recs 的 ext.la2.act／step／of／heard、itemId、independent（不寫紀錄）。能力對應見 `WC.kind`：聽＝pick／readPic／picText／qaPick／pickSay 第 1 步；說＝name／qaSay；打＝typePic／typeListen／typeWord；heard＝仿說另計（o.H）；match／phrase／sent* 不列入；st 'REV' 不列入。
   - 分級門檻和 la2-fam.js 相同（0.8／0.4、少於 3 次標次數少）；整詞＝全部 fa→fa、全部 weak→weak、其他 mid。

@@ -124,4 +124,18 @@ A1.toneFix=()=>{try{const u=document.createElement('span');u.className='la2z';u.
  u.remove();A1.tf=1}catch(e){console.warn('LA2 tone',e)}};
 {const st=document.createElement('style');st.textContent='.la2zc u{display:inline-block}.la2zc u[data-t="1"]{transform:translateY(var(--la2t1,.3em))}.la2zc u[data-t="2"]{transform:translateY(var(--la2t2,.3em))}.la2zc u[data-t="3"]{transform:translateY(var(--la2t3,.3em))}';document.head.appendChild(st)}
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(A1.toneFix);if(document.body)A1.toneFix();else addEventListener('DOMContentLoaded',A1.toneFix);
+/* ---------- 詞彙整合站（選圖後說）的干擾圖：避開兩個都可能對的選項（教師 2026-12-12，適性練習檢查第 2 項）----------
+   原本用舊的挑圖方式：「相似」只看語意、主題、詞性，沒有避開上下位（父母／爸爸、家人／爸爸）、互相包含（桃子／水蜜桃）、易混淆（堂姐／姐姐）。
+   修正：「相似」改用詞彙認識站同一套挑圖（A1.pick 同類優先，會避開上面這些，也套用老師勾的易混淆詞）；
+   「隨機」維持隨機，只把會混淆的那張換掉。只影響「選圖後說」（不含問句版，問句版另有題庫檢查）。 */
+A1.ok3=(c,ds)=>{const all=[c,...ds];return all.every((a,i)=>all.every((b,j)=>j<=i||!A1.clash(a,b)))};
+{const _b=PICK.build;PICK.build=function(c){const r=_b.apply(this,arguments);try{const L=LA2.cur(),l=LA2.curLv();
+  if(!r||r.sub!=='word'||!L||!l||l.act!=='pickSay'||l.p.qa||A1.lv()||!c)return r;
+  const ok=r.opts.find(o=>o.correct),n=r.opts.length,ps=PS(),mk=x=>({cid:x.id,img:x.img,imgId:WD.imgId(x),correct:false,gen:false});
+  let ds=r.opts.filter(o=>!o.correct).map(o=>byId(o.cid)).filter(Boolean);
+  if(ps.pkDist==='near'){const d=A1.pick(c,n-1,true);if(d.length===n-1)ds=d}
+  else if(!A1.ok3(c,ds)){const keep=[];for(const d of ds)if(A1.ok3(c,[...keep,d]))keep.push(d);
+   const pool=shuffle(S.cards.filter(x=>x.img&&!x.part&&x.lib&&x.id!==c.id&&!(window.LA2H&&LA2H(x))));for(const x of pool){if(keep.length>=n-1)break;if(!keep.some(y=>y.id===x.id)&&A1.ok3(c,[...keep,x]))keep.push(x)}
+   if(keep.length===n-1)ds=keep}
+  r.opts=shuffle([ok,...ds.map(mk)]);r.ci=r.opts.findIndex(o=>o.correct)}catch(e){console.warn('LA2 pickSay dist',e)}return r}}
 }
