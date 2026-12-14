@@ -3,7 +3,7 @@
 // 只讀 vocab/lang/qa-bank.json 和 tools/qa-x-proposal.json，不修改題庫。
 import fs from 'fs';
 const R=p=>JSON.parse(fs.readFileSync(new URL('../'+p,import.meta.url),'utf8'));
-const QB=R('vocab/lang/qa-bank.json'),V=R('vocab/vocabulary.json'),P=R('tools/qa-x-proposal.json').q;
+const BK='vocab/lang/qa-bank.before-xnarrow-2026-12-12.json',QB=R(fs.existsSync(new URL('../'+BK,import.meta.url))?BK:'vocab/lang/qa-bank.json')/* 已套用縮小時，讀原本的題庫才找得到整類排除的問句 */,V=R('vocab/vocabulary.json'),P=R('tools/qa-x-proposal.json').q;
 const W=new Map(V.map(v=>[v.id,v])),byWord=new Map(V.filter(v=>v.hasImage!==false).map(v=>[v.word,v.id]));
 /* 每一句：答案、原本排除幾個 */
 const Q=new Map();for(const it of QB.items)for(const q of it.qs){if((q.x||[]).length<20)continue;const o=Q.get(q.q)||{q:q.q,ans:[],x:new Set(),ids:[]};o.ans.push(W.get(it.id).word);o.ids.push(it.id);q.x.forEach(i=>o.x.add(i));Q.set(q.q,o)}

@@ -46,9 +46,10 @@ const begin=(p,sid,k,ad)=>p.evaluate(async([sid,k,ad])=>{const sl=x=>new Promise
  /* 第 3 項：問句排除名單縮小（QA-EXCLUDE-REVIEW.md）：只避開真的也答得對的詞，其他同類可以當干擾圖 */
  r=await p.evaluate(()=>{const W=t=>S.cards.find(z=>z.text===t&&z.img),q0=CLZ.q,o={};
   const fx=(ans,q,ds)=>{const c=W(ans);CLZ.q=()=>q;try{const r={opts:[{cid:c.id,correct:true},...ds.map(d=>({cid:W(d).id,correct:false}))],ci:0};LA2QB.fix(r,c);return r.opts.filter(x=>!x.correct).map(x=>byId(x.cid).text)}finally{CLZ.q=q0}};
-  o.dog=fx('狗','什麼在汪汪叫？',['貓','兔子']);o.rab=fx('兔子','什麼在吃紅蘿蔔？',['馬','貓']);o.red=fx('紅色','草莓是什麼顏色的？',['藍色','黃色']);o.fam=fx('媽媽','誰在洗衣服？',['爸爸','貓']);
+  o.dog=fx('狗','什麼在汪汪叫？',['貓','兔子']);o.rab=fx('兔子','什麼在吃紅蘿蔔？',['馬','貓']);o.red=fx('紅色','草莓是什麼顏色的？',['藍色','黃色']);o.fam=fx('媽媽','誰在洗衣服？',['爸爸','貓']);o.sq=fx('樹幹','松鼠在什麼上？',['松樹','汽車']);o.wipe=fx('毛巾','我用什麼擦臉？',['面紙','汽車']);
   o.n=LA2QB.of(W('狗'),'什麼在汪汪叫？');o.n=o.n&&(o.n.x||[]).length;return o});
  t('Q1 問句排除名單縮小：「什麼在汪汪叫？」可以用貓、兔子當干擾圖；「草莓是什麼顏色的？」可以用藍色、黃色',r.dog.join()==='貓,兔子'&&r.red.join()==='藍色,黃色'&&r.n===0,r);
  t('Q2 也答得對的詞仍然換掉：「什麼在吃紅蘿蔔？」不出現馬；「誰在洗衣服？」（維持整類）不出現爸爸',!r.rab.includes('馬')&&r.rab.includes('貓')&&r.rab.length===2&&!r.fam.includes('爸爸')&&r.fam.length===2,r);
+ t('Q3 2026-12-13 補上的詞也會避開：「松鼠在什麼上？」不出現松樹；「我用什麼擦臉？」不出現面紙',!r.sq.includes('松樹')&&r.sq.length===2&&!r.wipe.includes('面紙')&&r.wipe.length===2,r);
  t('F6 沒有頁面錯誤',!p.errs.length,p.errs.slice(0,3));await b.close()}
  console.log(`\n${P} 通過 / ${F} 失敗`);process.exit(F?1:0)})().catch(e=>{console.error('CRASH',e);process.exit(2)});

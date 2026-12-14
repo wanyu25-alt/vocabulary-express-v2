@@ -5,7 +5,8 @@
 > **重要教訓**：增量包必須以 GitHub 實際提交為基準（不是舊 ZIP）；交付前比對校驗碼；部署後用 Console `APP.build+' '+APP.id` 確認版本。教師以 GitHub 網頁版「Add file → Upload files」上傳，**只能拖入檔案本身，不能拖整個資料夾**（曾因此產生子資料夾 vocabulary-express-v22_2-patch／v22_3-patch，待刪除）。
 > 新對話請提供：GitHub 目前的實際檔案（或最新完整網站）＋本文件＋DEVELOPMENT-ROADMAP.md。
 
-## 0-Z. 新專案與第 02 階段（最新，v23.14.1）
+## 0-Z. 新專案與第 02 階段（最新，v23.14.2）
+- v23.14.2（教師 2026-12-13）：`tools/qa-x-proposal.json` 補上漏掉／有爭議的詞（`QA-EXCLUDE-PRIORITY.md`），重新套用題庫。建議檔裡的詞要用詞彙庫的名稱，名稱不同會被略過。
 - v23.14.1（教師 2026-12-12，`ADAPT-AUDIT.md` 第 3 項）：`vocab/lang/qa-bank.json` 的問句排除名單 `x` 依 `tools/qa-x-proposal.json` 縮小（`tools/qa-x-apply.mjs` 套用，縮小的題目標 `xn:1`，檔案頂層有 `xnarrow` 紀錄）；原檔 `vocab/lang/qa-bank.before-xnarrow-2026-12-12.json`。**重新執行 `tools/make-qa.mjs` 後要再執行 `tools/qa-x-apply.mjs`**，否則會回到整類排除。
 - v23.14.0（教師 2026-12-12，`ADAPT-AUDIT.md` 第 4～12 項）：
   - `AD.lim(m,pk)`（`arch/la2-adapt.js`）回傳 [快, 慢] 毫秒：
