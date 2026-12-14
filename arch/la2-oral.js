@@ -66,7 +66,19 @@ O.tone=alts=>{const c=G.cur;if(!c)return false;const tz=MV.tgtZy(c);if(!tz.lengt
  return false};
 {const _j=MV.judge;MV.judge=function(alts){const r=_j.apply(this,arguments);try{if(r&&r.near&&O.oral()&&O.tone(alts))return{by:'tone'}}catch(e){console.warn('LA2 tone',e)}return r}}
 /* 紀錄：P28 會記 by:'tone'，類別改為 C（接近） */
-{const _k=P28.cls;P28.cls=function(o){return o&&o.by==='tone'?'C':_k.apply(this,arguments)}}
+{const _k=P28.cls;P28.cls=function(o){return o&&(o.by==='tone'||o.by==='similar')?'C':_k.apply(this,arguments)}}
+/* ---------- 相近的音也自動過關（教師 2026-12-14） ----------
+   每個音都對得上、只差下面這些常見的相近音（或聲調），就算說對，不用大人再按：
+   ㄓ／ㄗ、ㄔ／ㄘ、ㄕ／ㄙ（捲舌、不捲舌）、ㄖ／ㄌ、ㄋ／ㄌ、ㄈ／ㄏㄨ（飛／灰）、ㄣ／ㄥ（含 ㄧㄣ／ㄧㄥ）。
+   只說出一部分、或有一個音完全不同，仍是「很接近，再說一次」。紀錄 by:'similar'，口語紀錄類別 C（接近）。 */
+O.simz=s=>O.base(s).replace(/^ㄓ/,'ㄗ').replace(/^ㄔ/,'ㄘ').replace(/^ㄕ/,'ㄙ').replace(/^[ㄖㄋ]/,'ㄌ').replace(/^ㄈㄨ?/,'ㄏㄨ').replace(/ㄥ$/,'ㄣ');
+O.sim=alts=>{const c=G.cur;if(!c)return false;const tz=MV.tgtZy(c);if(!tz.length)return false;
+ const short=typeof P28!=='undefined'&&P28.short(c);
+ for(const a of alts||[]){let t=a;if(!t)continue;if(short){t=P28.core(t);if([...t].length!==1)continue}
+  if(!/[一-鿿]/.test(t))continue;const hz=MV.zy(t);if(!hz)continue;
+  for(const z of tz){const w=z.length;for(let i=0;i+w<=hz.length;i++){let ok=true;for(let k=0;k<w;k++)if(O.simz(hz[i+k])!==O.simz(z[k])){ok=false;break}if(ok)return true}}}
+ return false};
+{const _j=MV.judge;MV.judge=function(alts){const r=_j.apply(this,arguments);try{if((!r||r.near)&&O.oral()&&O.sim(alts))return{by:'similar'}}catch(e){console.warn('LA2 similar',e)}return r}}
 /* ---------- 計時器清乾淨（教師 2026-12-12，適性練習檢查第 1 項）----------
    原本的問題：每一題開始時會建立新的提示狀態，但上一題（或上一輪）的提示計時器沒有清掉。
    上一題按「跳過」、或離開後馬上再開始，舊的計時器到時間會在新題目觸發，首音提早出現（例：應等 15 秒，8 秒就念）。

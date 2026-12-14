@@ -10,17 +10,31 @@ HD.k=()=>G.rid+':'+G.i;
 HD.ignored=()=>{const now=Date.now();try{if(G.lock||G.paused||(typeof SP!=='undefined'&&SP.speaking)||AM.cur||ZQ.busy||now<ASR.skipUntil||now<(ASR.lockUntil||0))return true;if(typeof MV!=='undefined'&&MV.gate&&!MV.gate())return true}catch(e){}return false};
 HD.el=()=>{let e=document.getElementById('la2heard');if(e&&e.isConnected)return e;const host=document.getElementById('micbox')||document.querySelector('#mid .spq')||document.getElementById('mid');if(!host)return null;
  e=document.createElement('div');e.id='la2heard';e.setAttribute('aria-live','polite');host.after?host.after(e):host.appendChild(e);return e};
-HD.show=()=>{if(!HD.on())return;const e=HD.el();if(!e)return;if(!HD.txt){e.textContent='';e.className='';return}
+/* 還沒聽到字時，顯示語音辨識現在的狀態（教師 2026-12-14：Android 看不出到底有沒有在聽） */
+HD.ERR={'audio-capture':'麥克風被別的程式占用，語音辨識聽不到。請關掉其他正在用麥克風的 App。',network:'語音辨識需要網路，請確認平板有連上網路。','not-allowed':'語音辨識沒有麥克風權限。請用 Chrome 開啟，並允許麥克風。','service-not-allowed':'這個瀏覽器不允許語音辨識，請改用 Chrome 開啟。','language-not-supported':'平板的語音服務沒有「中文（台灣）」，請到設定加入這個語言。'};
+HD.stat=()=>{try{if(!(window.SpeechRecognition||window.webkitSpeechRecognition))return['bad','這個瀏覽器不能用語音辨識，請改用 Chrome，或由大人確認。'];
+  if(typeof V2!=='undefined'&&(!V2.micAllowed()||V2.noMic))return null;
+  if(S.asrDecl)return['bad','語音辨識沒有開啟，現在由大人確認。','on'];
+  if(HD.err&&Date.now()-HD.errT<15000)return['bad',HD.ERR[HD.err]||('語音辨識發生問題（'+HD.err+'），可以按「🎤 重新聆聽」或由大人確認。')];
+  if(ASR.fatal||ASR.gave)return['bad','語音辨識停止了，請按「🎤 重新聆聽」，或由大人確認。'];
+  if(ASR.on)return['ok','🎧 語音辨識在聽，說出來的字會顯示在這裡'];return null}catch(e){return null}};
+HD.enable=()=>{try{S.asrDecl=0;S.asrAgreed=1;save();ASR.fatal=false;ASR.gave=false;asrStart(true);HD.show()}catch(e){}};
+HD.show=()=>{if(!HD.on())return;const e=HD.el();if(!e)return;if(!HD.txt){const st=HD.stat(),k=st?st.join('|'):'';if(e.dataset.st===k)return;e.dataset.st=k;
+  if(!st){e.textContent='';e.className='';return}e.className='st '+st[0];e.innerHTML='<small></small>'+(st[2]?' <button class="btn go" type="button" onclick="LA2HEARD.enable()">開啟語音辨識</button>':'');e.querySelector('small').textContent=st[1];return}
+ e.dataset.st='';
  e.className=HD.off?'off':'';e.innerHTML='🎧 聽到：<b></b>'+(HD.off?'<small>（題目念的時候，不算）</small>':'');e.querySelector('b').textContent=HD.txt};
-HD.reset=()=>{HD.txt='';HD.off=false;HD.key=HD.k();const e=document.getElementById('la2heard');if(e){e.textContent='';e.className=''}};
+HD.reset=()=>{HD.txt='';HD.off=false;HD.key=HD.k();const e=document.getElementById('la2heard');if(e){e.textContent='';e.className='';e.dataset.st=''}};
 /* 包裝語音辨識結果：先顯示，再交給原本的判斷 */
 {const _r=asrRes;asrRes=function(e){try{if(HD.on()){if(HD.key!==HD.k())HD.reset();let t='';for(let i=e.resultIndex||0;i<e.results.length;i++){const a=e.results[i]&&e.results[i][0];if(a&&a.transcript)t+=a.transcript}
-   t=t.trim();if(t){HD.txt=t;HD.off=HD.ignored();HD.show()}}}catch(x){}return _r.apply(this,arguments)}}
+   t=t.trim();if(t){HD.err=null;HD.txt=t;HD.off=HD.ignored();HD.show()}}}catch(x){}return _r.apply(this,arguments)}}
+/* 記下語音辨識的錯誤代碼（顯示白話原因用） */
+{const _a=asrStart;asrStart=function(){const r=_a.apply(this,arguments);try{const sr=ASR.r;if(sr&&!sr.__hd){sr.__hd=1;const oe=sr.onerror;sr.onerror=function(e){try{const c=e&&e.error;if(c&&!/no-speech|aborted/.test(c)){HD.err=c;HD.errT=Date.now()}}catch(x){}return oe&&oe.apply(this,arguments)}}}catch(e){}return r}}
 /* 換題時清空；畫面重畫後再補上 */
 {const _q=showQ;showQ=function(){const r=_q.apply(this,arguments);try{if(HD.on()){if(HD.key!==HD.k())HD.reset();else HD.show()}}catch(e){}return r}}
-setInterval(()=>{try{if(HD.on()&&HD.key!==HD.k())HD.reset();else if(HD.on()&&HD.txt&&!document.getElementById('la2heard'))HD.show()}catch(e){}},500);
+setInterval(()=>{try{if(HD.on()&&HD.key!==HD.k())HD.reset();else if(HD.on()&&(HD.txt&&!document.getElementById('la2heard')||!HD.txt))HD.show()}catch(e){}},500);
 (()=>{const st=document.createElement('style');st.textContent=
  '#la2heard{margin:8px auto 0;max-width:92%;min-height:1.4em;font-size:24px;font-weight:700;color:#1d5fd0;text-align:center;word-break:break-all}'+
+ '#la2heard.st small{display:inline;font-size:15px;font-weight:600;color:#5a6b80}#la2heard.st.bad small{color:#b8322b}#la2heard.st .btn{font-size:15px;padding:4px 12px;margin-left:6px}'+
  '#la2heard b{color:#0d3b8a;font-size:28px}#la2heard.off{color:#9aa3ad}#la2heard.off b{color:#9aa3ad}#la2heard small{display:block;font-size:15px;font-weight:600}'+
  /* 口語題：大人按鈕放大 1.5 倍（原本約 36px 高、15px 字） */
  'body.la2sp #bot{flex-wrap:wrap;gap:8px}'+

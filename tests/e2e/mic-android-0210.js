@@ -46,13 +46,13 @@ const prep=(p,setup,wait)=>p.evaluate(async([setup,wait])=>{const sl=t=>new Prom
  /* 8 口語題：網頁麥克風全是 0、語音辨識照常 → 聲波跟著辨識、說對就答對 */
  const g=await p.evaluate(async()=>{const sl=t=>new Promise(r=>setTimeout(r,t));S.set.oj='C';S.asrAgreed=1;window.__micZ=1;document.querySelectorAll('.ov').forEach(e=>e.remove());try{G.on=false;FL.end()}catch(e){}UI.navTo(1);await sl(200);
   const s=LA2.st('B01');FL.mem().range='rec';FL.setW(5);UI.pick(s.mode);LA2.flow.toLevels('B01');LA2.flow.toSetup('B01',2);document.querySelector('#fl_go').click();await sl(500);const go=document.querySelector('[onclick="V2.prepGo(1)"]');if(go)go.click();
-  for(let i=0;i<100&&!(G.on&&S.set.mode==='speak'&&LA2MF.asrMode);i++)await sl(100);const o={mode:S.set.mode,asrMode:LA2MF.asrMode,why:LA2MF.last&&LA2MF.last.why};
-  for(let i=0;i<120&&(LA2PZ.playing()||G.lock||Date.now()<ASR.skipUntil||!__srCur()||MV.busy());i++)await sl(50);await sl(300);
+  for(let i=0;i<100&&!(G.on&&S.set.mode==='speak'&&LA2MF.asrMode);i++)await sl(100);const o={mode:S.set.mode,asrMode:LA2MF.asrMode,mic:!!MIC.st};
+  for(let i=0;i<120&&(LA2PZ.playing()||G.lock||Date.now()<ASR.skipUntil||!__srCur()||MV.busy());i++)await sl(50);await sl(300);for(let i=0;i<100&&(Date.now()<ASR.skipUntil+100||MV.busy()||!MV.gate());i++)await sl(30);
   const h0=Math.max(...[...document.querySelectorAll('#wave i')].map(e=>parseFloat(e.style.height)||0));__srEv('speechstart');await sl(120);
   o.h0=h0;o.h1=Math.max(...[...document.querySelectorAll('#wave i')].map(e=>parseFloat(e.style.height)||0));o.ev=(MV.evs||[]).filter(e=>e.src==='asr').map(e=>e.ev);
   const n=S.recs.length,i0=G.i;__say(G.cur.text,false);await sl(150);o.heard=(document.querySelector('#la2heard')||{}).textContent||'';__say(G.cur.text);for(let i=0;i<60&&G.i===i0;i++)await sl(50);
   const R=S.recs.slice(n).filter(x=>x.outcome==='correct');o.ok=R.length;o.pr=R[0]&&R[0].ext.praise;o.vad=R[0]&&R[0].vad;window.__micZ=0;try{G.on=false;FL.end()}catch(e){}leave();return o});
- T('M8 口語題：網頁麥克風全是 0 時改由語音辨識驅動',g.mode==='speak'&&g.asrMode&&g.why==='zero',g);
+ T('M8 口語題（Android，v23.16.0 起）：不開網頁麥克風，改由語音辨識驅動',g.mode==='speak'&&g.asrMode&&!g.mic,g);
  T('M9 開口時聲波會跳動，並記下開口時間',g.h1>g.h0+20&&g.ev.includes('vad_start'),g);
  T('M10 「🎧 聽到：」出現文字，說對就答對，紀錄是 by=voice',/聽到/.test(g.heard)&&g.ok===1&&g.pr&&g.pr.by==='voice',g);
  T('M11 沒有頁面錯誤',!p.errs.length,p.errs);await p.context().close();

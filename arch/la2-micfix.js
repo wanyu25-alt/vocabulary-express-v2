@@ -110,4 +110,25 @@ MF.draw=()=>{if(!MF.on())return;MF.lv*=.92;if(MF.inUtt){MIC.state='speaking';MIC
 {const _m=micLoop;micLoop=function(){const r=_m.apply(this,arguments);try{MF.draw()}catch(e){}return r}}
 /* 辨識已經聽到聲音：不要再提醒「靠近麥克風」 */
 {const _n=MV.noVoice;MV.noVoice=function(){if(MF.on()&&RE.cur&&RE.cur.vad&&RE.cur.vad.n)return;return _n.apply(this,arguments)}}
+/* ---------- Android：口語題改成「語音辨識優先」（教師 2026-12-14） ----------
+   真機回報：聲波會動，但說什麼都不會答對，「🎧 聽到」也沒有字。
+   原因：練習一開始，網頁自己的麥克風（畫聲波用）和語音辨識同時要麥克風；Android 一次只給一個，聲波拿到了，語音辨識就什麼都聽不到。
+   做法：Android 上可以用語音辨識時，練習中不開網頁自己的麥克風；聲波和「有沒有開口」改由語音辨識的事件驅動（上面的 MF.asrMode）。
+   語音辨識不能用（權限被拒絕、連續停掉）→ 這一輪自動改回網頁麥克風，由大人確認；下一輪再試。電腦、iPad 完全不變。 */
+MF.droid=()=>{try{return !!(MF.android&&!MF.droidOff&&typeof asrOK==='function'&&asrOK()&&S.asrAgreed&&!S.asrDecl&&G&&G.on)}catch(e){return false}};
+MF.give=()=>{try{if(MIC.st)micStop()}catch(e){}MF.asrMode=true;MF.loop()};
+{const _s=micStart;micStart=async function(){if(MF.droid()){MF.give();return true}return _s.apply(this,arguments)}}
+{const _a=asrStart;asrStart=function(){try{if(MF.droid()&&S.set.mode==='speak')MF.give()}catch(e){}return _a.apply(this,arguments)}}
+MF.loop=()=>{if(MF.tk)return;MF.tk=setInterval(()=>{try{
+  if(!G||!G.on){clearInterval(MF.tk);MF.tk=0;return}
+  if(!MF.droid()){clearInterval(MF.tk);MF.tk=0;return}
+  if(ASR.fatal||ASR.gave){MF.droidOff=1;MF.asrMode=false;clearInterval(MF.tk);MF.tk=0;try{RE.tech&&RE.tech('asr_droid_fallback')}catch(x){}micStart(1);return}
+  if(MIC.st)micStop();MF.asrMode=true;if(!MIC.raf)MF.draw()}catch(e){}},60)};
+{const _s=startRound;startRound=function(){MF.droidOff=0;return _s.apply(this,arguments)}}
+/* 沒有網頁麥克風時，聲波區的狀態跟著語音辨識（原本會一直顯示「麥克風準備中…」） */
+{const _st=P28.state;P28.state=function(){try{if(MF.on()&&!MIC.st){const now=performance.now(),sk=G&&G.sk;
+   if(G.lock&&sk&&sk.out==='correct'&&sk.by==='asr')return 'done';
+   if(ASR.fatal||ASR.gave||(P28.err&&now-P28.err.t<6000))return 'err:asr';
+   if(!MV.gate(now))return 'wait';if(MIC.state==='speaking')return 'voice';
+   if(now<P28.procUntil||(MV.asrWait&&now<MV.asrWait))return 'proc';if(MIC.state==='done')return 'after';return ASR.on?'listen':'idle'}}catch(e){}return _st.apply(this,arguments)}}
 }
