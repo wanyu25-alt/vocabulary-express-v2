@@ -26,7 +26,9 @@ O.arm=()=>{const sk=G.sk;if(!sk)return;clearTimeout(sk.t);
 /* 只念一部分答案的提示（首音、前幾個字、問題）：播放中與剛播完也接收學生的回答（教師 2026-12-03：小聲的學生常在提示時回答，原本會被丟掉）。
    念出完整答案的提示（整個詞、整個短語）維持原本的保護：播放中不收，避免把喇叭的聲音當成學生說的。 */
 O.pp=null;
-O.ppStart=()=>{const pp=O.pp={base:typeof ASR!=='undefined'?ASR.base:0};const w=()=>{if(O.pp!==pp)return;if(ZQ.busy||SP.speaking||AM.cur){setTimeout(w,100);return}
+/* v23.18.0 教師 2026-12-14：念題目／提示時說的不算，聽和說分開（先聽完，再換你說）→ 播放中一律不收。O.DURING 改成 true 可恢復舊做法 */
+O.DURING=false;
+O.ppStart=()=>{if(!O.DURING){O.pp=null;return}const pp=O.pp={base:typeof ASR!=='undefined'?ASR.base:0};const w=()=>{if(O.pp!==pp)return;if(ZQ.busy||SP.speaking||AM.cur){setTimeout(w,100);return}
  try{ASR.base=Math.min(ASR.base,pp.base);ASR.skipUntil=0;MIC.deafUntil=0;MV.quietUntil=0}catch(e){}O.pp=null};setTimeout(w,150)};
 {const _r=asrRes;asrRes=function(e){const pp=O.pp;try{if(pp&&G.on&&!G.lock&&!G.paused&&S.set.mode==='speak'&&G.cur&&RE.cur){
    let hit=null;for(let i=Math.max(e.resultIndex||0,0);i<e.results.length&&!hit;i++){const alts=[...e.results[i]].map(x=>nz(x.transcript));const m=SK.match(alts)||MV.judge(alts);if(m&&m.by)hit=m}
@@ -101,7 +103,7 @@ O.unq=alts=>{let q=[];try{if(window.CLZ&&CLZ.q)q=[nz(CLZ.q(G.cur)||'')].filter(B
 {const _m=SK.match;SK.match=function(alts){const r=_m.apply(this,arguments);if(r)return r;try{if(O.oral()){const A=O.unq(alts).filter(x=>!(alts||[]).includes(x));if(A.length)return _m.call(this,A)}}catch(e){}return r}}
 {const _j=MV.judge;MV.judge=function(alts){const r=_j.apply(this,arguments);if(r&&r.by)return r;try{if(O.oral()){const A=O.unq(alts).filter(x=>!(alts||[]).includes(x));if(A.length){const r2=_j.call(this,A);if(r2&&r2.by)return r2}}}catch(e){}return r}}
 O.talk=()=>{try{return O.busy()||ASR.paused||Date.now()<ASR.skipUntil||(MV.gate&&!MV.gate())}catch(e){return false}};
-{const _r=asrRes;asrRes=function(e){try{if((O.oral()||(window.LA2PH&&LA2PH.on()))&&!G.lock&&!G.paused&&G.cur&&RE.cur&&Date.now()>=(ASR.lockUntil||0)&&O.talk()&&!O.reveal()&&typeof P34!=='undefined'){
+{const _r=asrRes;asrRes=function(e){try{if(O.DURING&&(O.oral()||(window.LA2PH&&LA2PH.on()))&&!G.lock&&!G.paused&&G.cur&&RE.cur&&Date.now()>=(ASR.lockUntil||0)&&O.talk()&&!O.reveal()&&typeof P34!=='undefined'){
    const alts=[];for(let i=e.resultIndex||0;i<e.results.length;i++){const r=e.results[i];if(r)for(const x of r)alts.push(nz(x.transcript))}
    const m=alts.length?(SK.match(alts)||MV.judge(alts)):null;
    if(m&&m.by){O.pp=null;try{ZQ.stop()}catch(x){}try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(x){}ZQ.busy=false;ASR.skipUntil=0;MIC.deafUntil=0;MV.quietUntil=0;MV.holdQuiet=0;

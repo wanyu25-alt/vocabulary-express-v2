@@ -10,6 +10,16 @@ QA.lv=()=>{const r=LA2.cur();return r?r.sid+'.'+r.lv:''};
 /* 選圖時念問題：A02 ★，或 B02 ★ 的選圖步驟 */
 QA.on=()=>{try{return !!(G&&G.on&&G.cur&&S.set.mode==='pick'&&(QA.lv()==='A02.1'||G.cur._qa))}catch(e){return false}};
 LA2.ACT.qaPick=(s,l)=>({...FL.cPick('word',l.n,{pkN:l.p.n,pkDist:l.p.dist}),la2f:QA.f,ok:()=>LA2.cnt(QA.f,'有問句和圖片的詞語')});
+/* v23.18.0 詞彙連結表達站 ★「聽問題、跟著說」（教師 2026-12-14：★ 和 ★★ 太像，改成仿說）：
+   念完問題接著念答案（示範），換學生跟著說；沒說出每 step 秒再示範一次，最多 3 次，之後等大人確認。
+   示範是這一級的設計，不記成提示（RE.cur.model 記次數，紀錄 ext.la2.model），讚美、重複題、熟悉度卡都當作沒用提示。
+   適性練習較難（ad 3）：念完問題先等 3 秒，沒說出才示範。 */
+QA.model=()=>{try{const l=LA2.curLv();return !!(l&&l.p&&l.p.model&&l.act==='qaSay'&&S.set.mode==='speak'&&G.cur&&!G.cur._ph)}catch(e){return false}};
+QA.MAXM=3;
+{const _st=LA2O.step;LA2O.step=function(){if(!QA.model())return _st.apply(this,arguments);const sk=G.sk,c=G.cur,L=sk.lad;
+  if(L.i>=QA.MAXM){SK.msg('請大人幫忙確認');return}L.i++;
+  try{PH.say([PH.word(c)]);if(RE.cur)RE.cur.model=(RE.cur.model||0)+1}catch(e){}SK.msg(L.i===1?'跟著說說看':'再聽一次，跟著說');try{SK.ui()}catch(e){}LA2O.arm()}}
+{const _c=RE.close;RE.close=function(){const m=RE.cur&&RE.cur.model,rec=_c.apply(this,arguments);try{if(rec&&m){rec.ext=rec.ext||{};rec.ext.la2=rec.ext.la2||{};rec.ext.la2.model=m}}catch(e){}return rec}}
 LA2.ACT.qaSay=(s,l)=>{const p=l.p,f=c=>QA.f(c)&&LA2.fName(c);return{...FL.cSpeak('clz',l.n,{hints:p.hints,auto:p.auto,sw:p.sw,step:p.step,qrep:p.qrep}),la2f:f,ok:()=>LA2.cnt(f,'有問句和圖片的名詞')}};
 {const _p=LA2.ACT.pickSay;LA2.ACT.pickSay=(s,l)=>{const r=_p(s,l);if(!l.p.qa)return r;const f=c=>QA.f(c)&&LA2.fName(c);return{...r,la2f:f,ok:()=>LA2.cnt(f,'有問句和圖片的名詞'),go:()=>QA.goPickSay(f)}}};
 QA.goPickSay=f=>{const b=LA2.pool().filter(f),sn=SNAP.pick(b),ws=sn?sn.cards:shuffle(b).slice(0,+S.set.n||5);if(!ws.length)return false;

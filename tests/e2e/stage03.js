@@ -9,7 +9,7 @@ const begin=(p,sid,k)=>p.evaluate(async([sid,k])=>{const sl=t=>new Promise(r=>se
  FL.mem().range='rec';FL.setW(5);UI.pick(s.mode);LA2.flow.toLevels(sid);LA2.flow.toSetup(sid,k);const b=document.querySelector('#fl_go');if(b)b.click();await sl(500);for(const x of [1,0]){const g=document.querySelector('[onclick="V2.prepGo('+x+')"]');if(g){g.click();await sl(800);break}}await sl(1500);return G.on},[sid,k]);
 (async()=>{for(const[nm,eng]of[['chromium',chromium],['webkit',webkit]]){const b=await eng.launch();const p=await open(b);const t=(n,c,x)=>T(`[${nm}] ${n}`,c,x);
  /* 入口 */
- let r=await p.evaluate(()=>['A02','B02'].map(s=>LA2.st(s).levels.map(l=>[l.n,LA2.built(l)])));t('S0 四個層級都可以玩',JSON.stringify(r)===JSON.stringify([[['語意選擇',true],['語意連連看',true]],[['看圖回答',true],['選擇後表達',true]]]),r);
+ let r=await p.evaluate(()=>['A02','B02'].map(s=>LA2.st(s).levels.map(l=>[l.n,LA2.built(l)])));t('S0 四個層級都可以玩',JSON.stringify(r)===JSON.stringify([[['語意選擇',true],['語意連連看',true]],[['聽問題、跟著說',true],['選擇後表達',true]]]),r);
  /* ---------- A02 ★ 語意選擇 ---------- */
  let on=await begin(p,'A02',1);r=await p.evaluate(()=>{const c=G.cur,o=G.pk.opts.map(x=>byId(x.cid));return{q:CLZ.q(c),z:__z.map(x=>x.k),qaq:(document.querySelector('#qaq')||{}).textContent,n:o.length,near:o.filter(x=>x.id!==c.id).map(x=>LA2A1.near(c,x)),d0:G.pk.dist0,xs:(()=>{const h=LA2QB.of(c,CLZ.q(c));return new Set((h&&h.x)||[]).size})(),pkt:document.querySelector('#pkt')?getComputedStyle(document.querySelector('#pkt')).display:'none',word:!!document.querySelector('#word'),mode:S.set.mode}});
  t('S1 念問題（不念答案），顯示問句文字，三張圖，不顯示答案的國字',on&&r.q&&r.z.length>=1&&r.z[0].startsWith('QA:')&&r.qaq===r.q&&r.n===3&&r.pkt==='none'&&!r.word,r);
@@ -41,7 +41,7 @@ const begin=(p,sid,k)=>p.evaluate(async([sid,k])=>{const sl=t=>new Promise(r=>se
  on=await begin(p,'B02',1);r=await p.evaluate(async()=>{const sl=t=>new Promise(r=>setTimeout(r,t));const o={mode:S.set.mode,pic:getComputedStyle(document.querySelector('#pic')).display,ps:{sw:PS().sw,step:PS().step},q:CLZ.q(G.cur)};
   const t0=(__z.find(x=>x.k.startsWith('CLZ:'))||{t:0}).t;o.q1=!!t0;await sl(5200);o.z=__z.filter(x=>x.t>t0).map(x=>({d:x.t-t0,k:x.k}));o.h=RE.cur.hints.map(h=>h.type);
   const n=S.recs.length,s0=S.rw.stars;for(let i=0;i<40&&(ZQ.busy||Date.now()<ASR.skipUntil+100);i++)await sl(100);__say(G.cur.text);await sl(1200);const x=S.recs[n]||{};o.add=S.rw.stars-s0;o.cls=x.sp&&x.sp.cls;o.qa=x.ext&&x.ext.clz&&x.ext.clz.q;return o});
- t('S11 B02 ★：念問題、圖片直接顯示；3 秒沒說出念第一個注音；說對 1 顆星，記為有提示',on&&r.mode==='speak'&&r.pic!=='none'&&r.q1&&r.ps.sw===3&&r.ps.step===5&&r.z[0]&&r.z[0].d>=2800&&r.z[0].d<5000&&r.h[0]==='P3_voice'&&r.add===1&&r.cls==='ok_prompted'&&r.qa===r.q,r);
+ t('S11 B02 ★（v23.18.0 聽問題、跟著說）：念問題、圖片直接顯示；念完接著念答案示範（不算提示）；跟著說對 1 顆星',on&&r.mode==='speak'&&r.pic!=='none'&&r.q1&&r.ps.sw===0.5&&r.ps.step===3&&r.z[0]&&/^W:/.test(r.z[0].k)&&r.z[0].d<2500&&r.h.length===0&&r.add===1&&r.cls==='ok_indep'&&r.qa===r.q,r);
  on=await begin(p,'B02',1);r=await p.evaluate(async()=>{const sl=t=>new Promise(r=>setTimeout(r,t)),n=S.recs.length;for(let i=0;i<40&&(ZQ.busy||Date.now()<ASR.skipUntil+100);i++)await sl(100);__say(G.cur.text);await sl(1200);const x=S.recs[n]||{};return{cls:x.sp&&x.sp.cls,ind:x.independent}});
  t('S12 B02 ★ 沒有提示就說對：記為自主',r.cls==='ok_indep'&&r.ind===true,r);
  r=await p.evaluate(()=>{const tz=MV.tgtZy(G.cur);return{w:G.cur.text,ok:!!tz.length}});

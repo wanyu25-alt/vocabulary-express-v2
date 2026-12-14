@@ -67,13 +67,30 @@ PHR.judge=alts=>{const ws=G.cur._ph.words.map(w=>[...w].length>1?w.replace(/的$
  return best>0?{near:true,part:best}:null};
 {const _m=SK.match;SK.match=function(alts){if(PHR.on()){const r=PHR.judge(alts);return r&&r.by?r:null}return _m.apply(this,arguments)}}
 {const _j=MV.judge;MV.judge=function(alts){if(PHR.on()){const r=PHR.judge(alts);return r&&r.near?r:r&&r.by?r:null}return _j.apply(this,arguments)}}
+/* v23.18.0 說對的詞打勾（教師 2026-12-14：句子很長，常常只差一兩個詞，要看得出哪幾個已經說對）
+   每次辨識結果（含說到一半的暫時結果）逐詞檢查有沒有說到（文字或讀音，不管順序，「的」可省略）；同一題累計，換題清空。
+   語句表達站：火車車廂（.sxc[data-i]，_ph.si 對應）；短語組合站：圖卡（.phk[data-i]）。紀錄 ext.la2.phrase.hit。 */
+PHR.hits=alts=>{const ph=G.cur._ph,ws=ph.words.map(w=>[...w].length>1?w.replace(/的$/,''):w),out=new Set();
+ for(const a of alts||[]){if(!a)continue;const t=nz(a);let hz=null;try{hz=/[一-鿿]/.test(t)?MV.zy(t):null}catch(e){}
+  ws.forEach((w,i)=>{if(out.has(i))return;if(w&&t.includes(w)){out.add(i);return}if(!hz)return;const zz=PHR.zys(w,ph.ids[i]);for(const z of zz)if(z.length&&PHR.find(hz,z,0,false)>=0){out.add(i);return}})}
+ return out};
+PHR.hk=()=>G.rid+':'+G.i;
+PHR.hit=()=>{const k=PHR.hk();if(!PHR.H||PHR.H.k!==k)PHR.H={k,s:new Set()};return PHR.H.s};
+PHR.el=i=>{const ph=G.cur._ph,m=$('#mid');if(!m)return null;if(ph.si)return m.querySelector('.sxc[data-i="'+ph.si[i]+'"]');return m.querySelector('.phk[data-i="'+i+'"]')};
+PHR.mark=()=>{try{if(!PHR.on())return;const s=PHR.hit();s.forEach(i=>{const e=PHR.el(i);if(e&&!e.classList.contains('ph-ok')){e.classList.add('ph-ok');const v=document.createElement('span');v.className='phv';v.textContent='✔';v.setAttribute('aria-hidden','true');e.appendChild(v)}})}catch(e){}};
+{const _r=asrRes;asrRes=function(e){try{if(PHR.on()&&!G.lock&&!G.paused&&RE.cur&&!(window.LA2O&&LA2O.talk&&LA2O.talk())){const alts=[];for(let i=e.resultIndex||0;i<e.results.length;i++){const r=e.results[i];if(r)for(const x of r)alts.push(nz(x.transcript))}
+   const s=PHR.hit();PHR.hits(alts).forEach(i=>s.add(i));PHR.mark()}}catch(x){console.warn('LA2 phrase hit',x)}return _r.apply(this,arguments)}}
+setInterval(PHR.mark,250);
 /* ---------- 紀錄 ---------- */
-{const _c=RE.close;RE.close=function(){const x=PHR.on()&&G.cur._ph,rec=_c.apply(this,arguments);try{if(rec&&x&&rec.ext&&rec.ext.la2)rec.ext.la2.phrase={text:x.say,kind:x.kind,words:x.words}}catch(e){}return rec}}
+{const _c=RE.close;RE.close=function(){PHR.k0=PHR.hk();const x=PHR.on()&&G.cur._ph,rec=_c.apply(this,arguments);try{if(rec&&x&&rec.ext&&rec.ext.la2)rec.ext.la2.phrase={text:x.say,kind:x.kind,words:x.words,hit:PHR.H&&PHR.H.k===PHR.k0?[...PHR.H.s].sort():[]}}catch(e){}return rec}}
 (()=>{const st=document.createElement('style');st.textContent=
  '#phc{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;flex-wrap:nowrap}'+
  '#phc .phk{flex:0 1 auto;width:min(38vw,240px);aspect-ratio:1;padding:4px;border:4px solid #d6dde8;border-radius:16px;background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}'+
  '#phc.n3 .phk{width:min(28vw,200px)}#phc .phk img{max-width:100%;max-height:100%;object-fit:contain;pointer-events:none}'+
  '#phc .php{font-size:30px;color:#7a8699}'+
+ '.phk,.sxc{position:relative}.phv{position:absolute;top:-14px;right:-12px;width:40px;height:40px;border-radius:50%;background:#27ae60;color:#fff;font-size:26px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px #0004;animation:phpop .45s cubic-bezier(.3,1.6,.5,1);z-index:3;pointer-events:none}'+
+ '.ph-ok{border-color:#27ae60!important;box-shadow:0 0 0 4px #27ae6055}@keyframes phpop{0%{transform:scale(0) rotate(-30deg)}70%{transform:scale(1.25)}100%{transform:scale(1)}}'+
+ '@media (max-height:520px){.phv{width:26px;height:26px;font-size:17px;top:-9px;right:-8px}}'+
  /* 2026-12-04 教師：圖卡依畫面可用空間放大（寬度與高度取小的，不會擠出畫面） */
  '#phc .phk{width:min(calc((100% - 40px)/2),40vh,320px)}#phc.n3 .phk{width:min(calc((100% - 70px)/3),34vh,280px)}'+
  '@media (max-width:560px){#phc{gap:2px}#phc .php{font-size:22px}#phc .phk{padding:2px;border-width:3px;border-radius:12px}#phc.n3 .phk{width:min(calc((100% - 44px)/3),34vh)}}';document.head.appendChild(st)})();

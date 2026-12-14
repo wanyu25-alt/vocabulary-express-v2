@@ -198,7 +198,7 @@ addEventListener('resize',()=>{try{if(SX.pickOn()&&G.pk&&G.pk.sx&&!G.lock)SX.sho
 SX.sayOn=()=>{try{return !!(G&&G.on&&G.cur&&G.cur._sx&&S.set.mode==='speak')}catch(e){return false}};
 /* 判定用：哪些詞要說（補說＝後半句；其他＝整句的圖卡／文字卡） */
 SX.ph=(it,mode)=>{const mv=it.segs.map((g,i)=>[g,i]).filter(([g])=>SX.mov(g));let from=0;if(mode==='tail')from=mv.length-1;
- const ks=mv.slice(from);return{kind:'sent',ids:ks.map(([g])=>g.w||null),words:ks.map(([g])=>SX.wd(g)),text:it.text,say:it.text,from:from?mv[from][1]:0}};
+ const ks=mv.slice(from);return{kind:'sent',ids:ks.map(([g])=>g.w||null),si:ks.map(([g,i])=>i),words:ks.map(([g])=>SX.wd(g)),text:it.text,say:it.text,from:from?mv[from][1]:0}};
 SX.item=(c,it,mode,step,of,extra)=>({...c,_step:'speak',_sub:'obj',_sx:{id:it.id,mode,...(extra||{})},_ph:SX.ph(it,mode),_la2:{step,of,heard:mode==='built'}});
 SX.pickCards=(l,mode,n)=>{const b=LA2.pool().filter(c=>SX.cands(c,l,mode).length),sn=SNAP.pick(b);return sn?sn.cards:shuffle(b).slice(0,n)};
 SX.go=(l,mode)=>()=>{const n=+S.set.n||5,ws=SX.pickCards(l,mode,n);if(!ws.length)return false;const items=[];

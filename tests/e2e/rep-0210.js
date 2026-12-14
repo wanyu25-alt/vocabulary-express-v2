@@ -46,7 +46,7 @@ const begin=(p,sid,k,w=5)=>p.evaluate(async([sid,k,w])=>{const sl=t=>new Promise
  r=await p.evaluate(async()=>{const sl=t=>new Promise(r=>setTimeout(r,t));const wait=async()=>{for(let i=0;i<80&&(G.lock||!G.cur);i++)await sl(100);await sl(Math.max(0,700-(Date.now()-G.t0)));for(let i=0;i<80&&(LA2PZ.playing()||G.lock||Date.now()<ASR.skipUntil||Date.now()<(ASR.lockUntil||0)||!__srCur());i++)await sl(50)};
   await wait();const n0=G.n,id0=G.cur.id;await sl(3000);SK.mark('correct');await sl(1500);const n1=G.n,q1=G.q.filter(c=>c.id===id0).length;
   await wait();__mic.voice(.3);await sl(400);__say(G.cur.text);await sl(200);__mic.voice(0);await sl(1800);const n2=G.n;return{n0,n1,n2,q1,rep:(S.recs.at(-1).ext||{}).rep}});
- t('R5 口語題：3 秒後大人按「正確說出」→ 再出 1 次；1 秒內開口說對 → 不重複',on&&r.n1===r.n0+1&&r.q1===2&&r.n2===r.n1,r);
+ t('R5 v23.18.0 口語題：說對不重複（3 秒後大人按「正確說出」、1 秒內開口說對都不重複）',on&&r.n1===r.n0&&r.n2===r.n1,r);
  t('R6 沒有頁面錯誤',!p.errs.length,p.errs.slice(0,3));await p.context().close();
  /* ---------- 三、觸控一碰就算；四、即時字幕；五、按鈕放大；六、全螢幕 ---------- */
  p=await open(b,{viewport:{width:1280,height:800},userAgent:UA,isMobile:true,hasTouch:true,deviceScaleFactor:2});const cdp=await p.context().newCDPSession(p);

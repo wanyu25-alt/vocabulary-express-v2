@@ -5,7 +5,15 @@
 > **重要教訓**：增量包必須以 GitHub 實際提交為基準（不是舊 ZIP）；交付前比對校驗碼；部署後用 Console `APP.build+' '+APP.id` 確認版本。教師以 GitHub 網頁版「Add file → Upload files」上傳，**只能拖入檔案本身，不能拖整個資料夾**（曾因此產生子資料夾 vocabulary-express-v22_2-patch／v22_3-patch，待刪除）。
 > 新對話請提供：GitHub 目前的實際檔案（或最新完整網站）＋本文件＋DEVELOPMENT-ROADMAP.md。
 
-## 0-Z. 新專案與第 02 階段（最新，v23.17.1）
+## 0-Z. 新專案與第 02 階段（最新，v23.18.0）
+- v23.18.0（教師 2026-12-14）：
+  - `la2-repeat.js` 口語題（`RP.oral`）：說對不重複；用提示或說錯才對 → 重複 1 次；一輪重複題 ≤ floor(新詞數/9)。
+  - 新檔 `la2-phase.js`（`LA2PS`）：網站出聲＝`ph-listen`（👂 認真聽，念到的 `.sxc`／`.phk` 加 `ph-on` 發亮，用包裝 `ZQ.one` 記下的文字與 audio 進度換算）；停 0.4 秒後＝`ph-speak`（🎤 換你說）。
+  - `la2-oral.js` 的 `O.DURING=false`：播放中不收答案（`O.ppStart` 停用、`O.talk` 包裝停用）；`la2-micfix.js` 的 `MF.mid` 也跟著停用。
+  - B02 ★ 改為「聽問題、跟著說」（`p.model`，`la2-qa.js` 包裝 `LA2O.step` 念 `PH.word` 示範，最多 3 次，記 `RE.cur.model`→`ext.la2.model`，不算提示）。
+  - `la2-phrase.js` 的 `PHR.hits`＋`asrRes` 包裝：說到的詞加 `ph-ok`＋✔（`_ph.si` 對應車廂），紀錄 `ext.la2.phrase.hit`。
+  - 測試：`tests/e2e/oral-1214b.js`。
+- v23.17.1：手機橫放（max-height:520px）口語題版面（`la2-heard.js`）；六裝置比較測試 `tests/e2e/devices-1214.js`；iOS 專用的填空題題目文字改成只看「顯示文字」設定；Android 念題目時按鈕仍顯示「重新聆聽」。
 - v23.17.0（教師 2026-12-14）：`la2-oral.js` 題目播放中說對也算（`O.talk()` 期間比對，`O.reveal()`＝P4_voice／P3_card 非 partial 時不收；用 `P34.take`）；`la2-phrase.js` 詞卡結尾「的」可省；`la2-app.js` 刪 `FL.RANGE.rec`、`FL.mem` 包裝 `LA2.noRec` 把 rec 改 pick（沒選過→Level 01）；`la2-pictap.js` `PT.on` 改為所有 LA2 選圖、`forceOk` 只限 `PT.rd()`，B02 ★ 點 `#pic` 念答案記 P4_voice src:tap；`la2-micfix.js` `MF.mid` 先播 0.6 秒再開辨識。測試 `fix-1214.js`。
 - （原 v23.16.1，未上傳即併入 v23.17.0）：Android 真機上辨識開著會把網頁聲音關掉 → `MF.hush()`（包裝 `ZQ.play`＋`MF.loop` 偵測 `MV.busy()`）先 `stopAsr()`、`MF.resume()` 說完再 `asrStart()`；`micUI` 包裝在辨識驅動時隱藏「啟用麥克風」。
 - v23.16.0（教師 2026-12-14）：Android 口語題「語音辨識優先」——`la2-micfix.js` 的 `MF.droid()`（Android＋可用語音辨識＋已同意）時包裝 `micStart` 不開網頁麥克風、`asrStart` 前先 `micStop`，`MF.asrMode` 由辨識事件畫聲波，`P28.state` 改用辨識狀態；`ASR.fatal/gave` → `MF.droidOff` 改回網頁麥克風（每輪 `startRound` 重設）。`la2-heard.js` 的 `HD.stat()` 顯示辨識狀態與白話錯誤原因、`HD.enable()` 重新開啟。`la2-oral.js` 的 `O.sim()`：相近音（ㄓㄗ ㄔㄘ ㄕㄙ ㄖㄌ ㄋㄌ ㄈ/ㄏㄨ ㄣㄥ＋聲調）自動過關 `by:'similar'`。真機（Android）尚待老師確認。

@@ -16,7 +16,7 @@ const quiet=p=>p.evaluate(async()=>{const sl=t=>new Promise(r=>setTimeout(r,t));
  r=await p.evaluate(async()=>{const sl=t=>new Promise(r=>setTimeout(r,t)),o={w:G.cur.text};const n=S.recs.length,i0=G.i;
   ZQ.play([{tts:'這是什麼？請說出圖片中的詞語。請說出圖片中的詞語。'}]);await sl(100);o.busy=MV.busy();__say('這是什麼'+G.cur.text);for(let i=0;i<60&&G.i===i0;i++)await sl(50);
   const R=S.recs.slice(n);o.ok=R.filter(x=>x.outcome==='correct').length;o.dp=R[0]&&R[0].ext&&R[0].ext.oral&&R[0].ext.oral.duringPrompt;return o});
- T('S1 題目還在念的時候說對，馬上算答對（紀錄 duringPrompt）',r.busy&&r.ok===1&&r.dp===true,r);
+ T('S1 v23.18.0 題目還在念的時候說的不算（聽和說分開）',r.busy&&r.ok===0,r);await p.evaluate(()=>{try{ZQ.stop()}catch(e){}});
  r=await p.evaluate(()=>{const c0=G.cur,c=S.cards.find(x=>x.text==='蟬'&&x.img),o={};G.cur=c;const M=a=>{const m=SK.match([a])||MV.judge([a]);return m?(m.by||'near'):null};o.a=M('這是什麼蟬');o.b=M('請說出圖片中的詞語蟬');o.c=M('這是什麼');o.d=M('蟬子');G.cur=c0;return o});
  T('S1b 一個字的詞：辨識把題目和回答連在一起（這是什麼蟬）也算對；只有題目不算',!!r.a&&r.a!=='near'&&!!r.b&&r.b!=='near'&&(!r.c||r.c==='near'),r);
  await quiet(p);

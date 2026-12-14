@@ -98,7 +98,7 @@ const begin=(p,sid,k)=>p.evaluate(async([sid,k])=>{const sl=t=>new Promise(r=>se
  r=await p.evaluate(async()=>{const sl=t=>new Promise(r=>setTimeout(r,t)),k=()=>G.rid+':'+G.i,busy=()=>!!(ZQ.busy||SP.speaking||AM.cur);
   for(let i=0;i<60&&!(LA2SX.qt&&LA2SX.qt.k===k()&&busy()&&__srCur());i++)await sl(50);const o={busy:busy(),s0:S.rw.stars,n:S.recs.length};__say(LA2SX.it().text);await sl(1500);
   o.add=S.rw.stars-o.s0;const x=S.recs[o.n]||{};o.cls=x.sp&&x.sp.cls;return o});
- t('B14 題目還在念的時候就說出句子，也算答對（1 顆星）',on&&r.busy&&r.add===1&&/^ok/.test(r.cls),r);
+ t('B14 v23.18.0 題目還在念的時候說的不算（聽和說分開）',on&&r.busy&&r.add===0,r);
  on=await begin(p,'B04',1);
  r=await p.evaluate(async()=>{const sl=t=>new Promise(r=>setTimeout(r,t)),k=()=>G.rid+':'+G.i;for(let i=0;i<80&&!(LA2SX.qt&&LA2SX.qt.k===k());i++)await sl(50);const t0=LA2SX.qt.t,first=LA2O.first()*1000;let end=0,hint=0;
   for(let i=0;i<120&&!hint;i++){if(!end&&!(ZQ.busy||SP.speaking||AM.cur))end=Date.now();if(RE.cur&&RE.cur.hints.length)hint=Date.now();await sl(50)}return{first,read:end-t0,hint:hint-t0}});
