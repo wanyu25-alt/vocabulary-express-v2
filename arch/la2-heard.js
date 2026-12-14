@@ -41,7 +41,15 @@ setInterval(()=>{try{if(HD.on()&&HD.key!==HD.k())HD.reset();else if(HD.on()&&(HD
  /* 原本 body.ig #bot.p47b .btn 會把按鈕壓回 36px／14px（!important），這裡提高優先順序 */
  'body.la2sp.ig #bot #asrb,body.la2sp.ig #bot #spadult .btn,body.la2sp.ig #bot #p46b,body.la2sp #bot #asrb,body.la2sp #bot #spadult .btn,body.la2sp #bot #p46b{min-height:54px!important;font-size:21px!important;padding:8px 18px!important;border-radius:14px}'+
  'body.la2sp #bot #spadult .btn[onclick*="correct"]{min-width:180px;box-shadow:0 3px 0 #1d6b3a}'+
- '@media (max-width:560px){body.la2sp.ig #bot #asrb,body.la2sp.ig #bot #spadult .btn,body.la2sp.ig #bot #p46b,body.la2sp #bot #asrb,body.la2sp #bot #spadult .btn,body.la2sp #bot #p46b{font-size:18px!important;padding:6px 12px!important;min-height:52px!important}}';
+ '@media (max-width:560px){body.la2sp.ig #bot #asrb,body.la2sp.ig #bot #spadult .btn,body.la2sp.ig #bot #p46b,body.la2sp #bot #asrb,body.la2sp #bot #spadult .btn,body.la2sp #bot #p46b{font-size:18px!important;padding:6px 12px!important;min-height:52px!important}}'+
+ /* v23.17.0 手機橫放（畫面高度 520 以下）：放大的按鈕會排成兩列、把圖片擠到看不見；改回一列小按鈕，上方選單變矮，聽到的字縮小 */
+ '@media (max-height:520px){body.ig>nav{padding-top:2px;padding-bottom:2px}body.ig>nav button{min-height:28px!important;padding:2px 4px;font-size:13px!important}'+
+ 'body.la2sp #bot.p47b{flex-wrap:nowrap;gap:4px}body.la2sp #bot .btn{white-space:nowrap;flex-shrink:0}body.la2sp:not(.p47) #bot.p47b #p47s{flex:1 1 0;min-width:0}body.la2sp:not(.p47) #bot.p47b #p47s #msg{font-size:15px}'+
+ 'body.la2sp.ig #bot #asrb,body.la2sp.ig #bot #spadult .btn,body.la2sp.ig #bot #p46b,body.la2sp #bot #asrb,body.la2sp #bot #spadult .btn,body.la2sp #bot #p46b{min-height:38px!important;font-size:15px!important;padding:3px 10px!important;border-radius:10px}'+
+ 'body.la2sp #bot #spadult .btn[onclick*="correct"]{min-width:0}'+
+ '#la2heard{margin-top:2px;font-size:15px;min-height:0}#la2heard b{font-size:17px}#la2heard small,#la2heard.st small{font-size:12px}#la2heard.st .btn{font-size:13px;padding:2px 8px}'+
+ 'body.ig.p47 #p47s{gap:2px}body.ig.p47 #p47s .wv{height:44px!important}body.ig.p47 #p47s #micbox{gap:2px}body.ig.p47 #p47s #wst,body.ig.p47 #p47s #msg{font-size:15px!important}#la2heard.st small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;max-width:100%}'+
+ 'body.ig.p47.p47p #mid>#clzq{grid-row:1;align-self:end;margin:0!important}body.ig #clzq>div:first-child{display:none}body.ig #clzq .btn{min-height:30px;padding:2px 10px;font-size:14px}}';
  document.head.appendChild(st)})();
 setInterval(()=>{try{document.body.classList.toggle('la2sp',HD.on())}catch(e){}},300);
 }
