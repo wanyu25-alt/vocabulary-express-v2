@@ -124,13 +124,17 @@ MF.loop=()=>{if(MF.tk)return;MF.tk=setInterval(()=>{try{
   if(!MF.droid()){clearInterval(MF.tk);MF.tk=0;return}
   if(ASR.fatal||ASR.gave){MF.droidOff=1;MF.asrMode=false;clearInterval(MF.tk);MF.tk=0;try{RE.tech&&RE.tech('asr_droid_fallback')}catch(x){}micStart(1);return}
   if(MIC.st)micStop();MF.asrMode=true;if(!MIC.raf)MF.draw();
-  if(S.set.mode==='speak'){if(MV.busy())MF.hush();else MF.resume();const n=$('#mnote');if(n&&n.innerHTML)micUI()}}catch(e){}},60)};
+  if(S.set.mode==='speak'){const b=MV.busy(),now=Date.now();if(b){if(!MF.bt){MF.bt=now;MF.hush()}else MF.mid(now)}else{MF.bt=0;MF.resume()}const n=$('#mnote');if(n&&n.innerHTML)micUI()}}catch(e){}},60)};
 {const _s=startRound;startRound=function(){MF.droidOff=0;MF.pz=0;return _s.apply(this,arguments)}}
 /* 系統說話時先停聽（教師 2026-12-14 真機：第 1 題辨識聽到網站自己念的「這是什麼」；第 2 題起題目完全沒有聲音）
    原因：Android 上語音辨識一直開著時，會把網頁的聲音（題目、提示、稱讚）關掉；開始播放前辨識還沒開的第 1 題才聽得到。
-   做法：網站要出聲前先停掉語音辨識，說完再開始聽。學生在題目念的時候說的話本來就不算，所以不影響判定。 */
+   做法：網站要出聲前先停掉語音辨識，聲音開始播以後再開始聽（見 MF.mid）。 */
 MF.hush=()=>{try{if(MF.droid()&&S.set.mode==='speak'&&(ASR.r||ASR.on)){MF.pz=1;stopAsr()}}catch(e){}};
-{const _z=ZQ.play;ZQ.play=function(){MF.hush();return _z.apply(this,arguments)}}
+{const _z=ZQ.play;ZQ.play=function(){if(MF.droid()&&S.set.mode==='speak')MF.bt=Date.now();MF.hush();return _z.apply(this,arguments)}}
+/* 題目開始播 0.6 秒後再開始聽（教師 2026-12-14：題目念的時候說的也要算）。
+   真機第 1 題：先開始播、辨識才開，題目聽得到，也聽得到學生；第 2 題起是辨識先開著才播，題目就沒有聲音。所以一律「先播、再聽」。
+   正在念整個詞（或每一張圖卡）的提示時不開，等念完。 */
+MF.mid=now=>{if(!MF.pz||now-MF.bt<600||ASR.r||ASR.on||!G.on||G.lock||G.paused)return;try{if(window.LA2O&&LA2O.reveal())return}catch(e){}MF.pz=0;try{asrStart(true)}catch(e){}if(!ASR.on)MF.pz=1};
 MF.resume=()=>{if(!MF.pz||ASR.r||ASR.on||!G.on||G.lock||G.paused||S.set.mode!=='speak'||MV.busy())return;MF.pz=0;try{asrStart()}catch(e){}};
 /* 沒有網頁麥克風時，不顯示「點一下啟用麥克風，才會有聲音動畫」（聲波由語音辨識驅動） */
 {const _u=micUI;micUI=function(){const r=_u.apply(this,arguments);try{const b=$('#micbox');if(b&&MF.on()&&!MIC.st){b.querySelector('#mnote').innerHTML='';b.querySelector('#wave').style.display='flex';b.querySelector('#wst').style.display='block'}}catch(e){}return r}}

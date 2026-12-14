@@ -86,4 +86,24 @@ O.sim=alts=>{const c=G.cur;if(!c)return false;const tz=MV.tgtZy(c);if(!tz.length
 O.lastSk=null;
 {const _s=SK.start;SK.start=function(){try{[O.lastSk,G&&G.sk].forEach(k=>{if(k&&k.t){clearTimeout(k.t);k.t=0}})}catch(e){}const r=_s.apply(this,arguments);try{O.lastSk=G.sk||null}catch(e){}return r}}
 {const _e=FL.end;FL.end=function(){try{[O.lastSk,G&&G.sk].forEach(k=>{if(k&&k.t){clearTimeout(k.t);k.t=0}})}catch(e){}return _e.apply(this,arguments)}}
+/* ---------- 題目念的時候說的也算（教師 2026-12-14） ----------
+   原本只有「這是什麼／換你說囉」播放中說對才算；其他題目語音（聽問題、請說出圖片中的詞語…）播放中說的話都不算。
+   現在：題目或只念一部分的提示播放中，學生說對（含同音、相近的音），馬上停掉語音、算答對。
+   例外：正在念「整個詞」或「每一張圖卡」的提示（以及念完 1.5 秒內）不收，避免把喇叭念的答案當成學生說的。
+   適用：詞彙提取站、詞彙連結表達站、綜合練習、說短語／句子。 */
+O.rv=null;O.rvEnd=0;
+{const _h=RE.hint;RE.hint=function(t,d){try{if(G&&G.on&&S.set.mode==='speak'&&(t==='P4_voice'||t==='P3_card')&&!(d&&d.partial)){O.rv=RE.cur;O.rvEnd=0}}catch(e){}return _h.apply(this,arguments)}}
+O.reveal=()=>{try{if(!O.rv||O.rv!==RE.cur)return false;if(O.busy()){O.rvEnd=0;return true}if(!O.rvEnd)O.rvEnd=Date.now();return Date.now()-O.rvEnd<1500}catch(e){return false}};
+/* 辨識常把網站念的題目和學生的回答連在一起（「這是什麼蟬」）：先拿掉題目的字再比對（只有一個字的詞才比得到） */
+O.PQ=['這是什麼','請說出圖片中的詞語','請說出圖片中的詞','說出圖片中的詞語','換你說囉','換你說','說說看','請說出來'];
+O.unq=alts=>{let q=[];try{if(window.CLZ&&CLZ.q)q=[nz(CLZ.q(G.cur)||'')].filter(Boolean)}catch(e){}const P=[...q,...O.PQ.map(nz)].sort((a,b)=>b.length-a.length);
+ const out=[];(alts||[]).forEach(a=>{if(!a)return;out.push(a);let t=a;P.forEach(x=>{if(x)t=t.split(x).join('')});t=t.replace(/^[嗎呢啊吧？?]+/,'');if(t&&t!==a)out.push(t)});return out};
+{const _m=SK.match;SK.match=function(alts){const r=_m.apply(this,arguments);if(r)return r;try{if(O.oral()){const A=O.unq(alts).filter(x=>!(alts||[]).includes(x));if(A.length)return _m.call(this,A)}}catch(e){}return r}}
+{const _j=MV.judge;MV.judge=function(alts){const r=_j.apply(this,arguments);if(r&&r.by)return r;try{if(O.oral()){const A=O.unq(alts).filter(x=>!(alts||[]).includes(x));if(A.length){const r2=_j.call(this,A);if(r2&&r2.by)return r2}}}catch(e){}return r}}
+O.talk=()=>{try{return O.busy()||ASR.paused||Date.now()<ASR.skipUntil||(MV.gate&&!MV.gate())}catch(e){return false}};
+{const _r=asrRes;asrRes=function(e){try{if((O.oral()||(window.LA2PH&&LA2PH.on()))&&!G.lock&&!G.paused&&G.cur&&RE.cur&&Date.now()>=(ASR.lockUntil||0)&&O.talk()&&!O.reveal()&&typeof P34!=='undefined'){
+   const alts=[];for(let i=e.resultIndex||0;i<e.results.length;i++){const r=e.results[i];if(r)for(const x of r)alts.push(nz(x.transcript))}
+   const m=alts.length?(SK.match(alts)||MV.judge(alts)):null;
+   if(m&&m.by){O.pp=null;try{ZQ.stop()}catch(x){}try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(x){}ZQ.busy=false;ASR.skipUntil=0;MIC.deafUntil=0;MV.quietUntil=0;MV.holdQuiet=0;
+    if(RE.cur)RE.cur.duringHint=(RE.cur.duringHint||0)+1;P34.take(m,alts);return}}}catch(x){console.warn('LA2 talk',x)}return _r.apply(this,arguments)}}
 }

@@ -93,6 +93,12 @@ LA2.quickHtml=mode=>{try{const n=VP.quickCands(mode).length;return n?`<p class="
 LA2.levelsHtml=()=>{const s=LA2.st(LA2.v.sid),m=s.mode;
  return `<div class="hm3 md3 lm-${m}">${LA2.back()}<h2>${s.ic} ${esc(s.n)}</h2><p class="hq2">選一種練習方式</p><div class="la2g la2l n${s.levels.length}">${s.levels.map(l=>{const on=LA2.enabled(s,l)&&LA2.built(l);
   return `<button class="la2c ${on?'':'off'}" data-lv="${l.star}" ${on?`onclick="LA2.flow.toSetup('${s.id}',${l.star})"`:'disabled'}><span class="la2s" aria-label="學習層級 ${l.star}">${LA2.stars(l.star)}</span><span class="la2i" aria-hidden="true">${l.ic}</span><span class="la2t"><b>${esc(l.n)}</b><span>${esc(l.d)}</span>${on?'':`<em>${LA2.enabled(s,l)?'準備中':'老師已停用'}</em>`}</span></button>`}).join('')}</div></div>`};
+/* 移除「系統推薦」（教師 2026-12-14）：系統推薦常出還沒學過的詞，學生答不出來。所有站的練習範圍只留「複習學過的詞彙」「自行選擇教材」。
+   原本是系統推薦的學生，改成「自行選擇教材」；還沒選過教材的，先只選 Level 01（老師可以在練習設定頁再改）。舊的學習紀錄不變。 */
+delete FL.RANGE.rec;
+LA2.noRec=m=>{try{if(m&&(!m.range||m.range==='rec')){m.range='pick';if(!m.dim){const L=(MAT.dims().level||[]).filter(x=>x.words>0)[0];m.sel=m.sel||{theme:[],level:[],custom:[]};m.sel.custom=m.sel.custom||[];
+  if(L){m.dim='level';m.sel.level=[L.id];m.cat='all'}}}}catch(e){console.warn('LA2 noRec',e)}return m};
+{const _m=FL.mem;FL.mem=function(){return LA2.noRec(_m.apply(this,arguments))}}
 LA2.setupHtml=()=>{const s=LA2.st(LA2.v.sid),l=LA2.lv(s,LA2.v.lv),mm=FL.mem(),rng=mm.range||'rec';if(rng==='pick')FL.migDim();
  const c=LA2.chk(s,l),w=MAT.wOf();
  return `<div class="hm3 md3 fsu lm-${s.mode}">${LA2.back()}<h2>${s.ic} ${esc(s.n)}　<small>${LA2.stars(l.star)} ${esc(l.n)}</small></h2>

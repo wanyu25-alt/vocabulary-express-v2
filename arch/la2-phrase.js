@@ -56,7 +56,8 @@ PHR.base=s=>(s||'').replace(/[ˊˇˋ˙]/g,'');
 PHR.find=(hz,z,from,exact)=>{for(let i=from;i+z.length<=hz.length;i++){let ok=true;for(let k=0;k<z.length;k++){const a=hz[i+k],b=z[k];if(exact?a!==b:PHR.base(a)!==PHR.base(b)){ok=false;break}}if(ok)return i+z.length}return -1};
 /* 每個詞的讀音：詞庫的注音（臺灣讀音）和自動拼音都可以 */
 PHR.zys=(w,id)=>{const c=byId(id),a=[MV.zy(w)||[],c&&c.zy?zyFix(c.zy).trim().split(/\s+/).filter(Boolean):[]].filter(x=>x.length);return a};
-PHR.judge=alts=>{const ws=G.cur._ph.words,zs=ws.map((w,i)=>PHR.zys(w,G.cur._ph.ids[i]));let best=0;
+/* 「黃色的」這類詞卡：說「黃色」也算（教師 2026-12-14：「黃色的馬鈴薯」說成「黃色馬鈴薯」要算對） */
+PHR.judge=alts=>{const ws=G.cur._ph.words.map(w=>[...w].length>1?w.replace(/的$/,''):w),zs=ws.map((w,i)=>PHR.zys(w,G.cur._ph.ids[i]));let best=0;
  for(const a of alts||[]){if(!a)continue;const t=nz(a);
   /* 文字直接比對 */
   let pos=0,n=0;for(const w of ws){const j=t.indexOf(w,pos);if(j<0)break;pos=j+w.length;n++}if(n===ws.length)return{by:'phrase'};best=Math.max(best,n,ws.filter(w=>t.includes(w)).length);

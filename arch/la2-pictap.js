@@ -1,4 +1,4 @@
-/* 詞彙特快車｜詞彙認識站 ★★ 文字辨認、★★★ 看圖選字：點選項就念出那個詞
+/* 詞彙特快車｜點選項就念出那個詞（2026-12-14 起所有站的選圖／選字；詞彙連結表達站 ★ 點圖片念答案）
    教師 2026-12-10：★★★ 點文字選項念出那個詞（學生透過聽，慢慢練習認字）。
    教師 2026-12-11：★★ 點圖片也念出圖片的名稱；不論對錯，按下後 0.3 秒內就跳出「答對了」或「再加油」，不用等詞念完再等 1 秒。
      （取代 2026-12-0x「★★ 答對後不念讀音」的決定）
@@ -7,7 +7,9 @@
    答題快慢（答對囉、依秒數重複出題）仍以「按下的那一刻」計算。 */
 if(LA2.on){
 const PT={fb:300,busy:0,hold:null};window.LA2PT=PT;
-PT.on=()=>!!(window.LA2A1&&LA2A1.rd()&&G.on&&G.pk&&S.set.mode==='pick');
+/* 教師 2026-12-14：所有站的選圖／選字都一樣，按下選項就念出那個詞（學生才能認識這個詞） */
+PT.on=()=>{try{return !!(G.on&&G.pk&&S.set.mode==='pick'&&LA2.cur())}catch(e){return false}};
+PT.rd=()=>!!(window.LA2A1&&LA2A1.rd());
 PT.k=()=>G.rid+':'+G.i;
 /* 念詞的時候，「答對了／再一次喔」先記著，詞念完馬上說 */
 PT.VO=new Set(['ok','retry','retry2','cheer','done','pass']);
@@ -21,19 +23,24 @@ PT.pop=(good,i)=>{try{document.querySelectorAll('.la2fb').forEach(e=>e.remove())
  const o=pk.opts[i],c=o&&S.cards.find(x=>x.id===o.cid);if(!c)return _c.apply(this,arguments);
  const q=PT.k(),self=this,h={k:q,v:null};
  PT.busy=1;try{LA2PZ.mark()}catch(e){}const b=document.querySelectorAll('#mid .pko')[i];if(b)b.classList.add('la2tap');
- const m=$('#msg');if(m){m.style.color='#2f6fe4';m.textContent='聽聽看：'+c.text}
+ const m=$('#msg');if(m&&PT.rd()){m.style.color='#2f6fe4';m.textContent='聽聽看：'+c.text}
  PT.hold=h;let ended=0;const end=()=>{if(ended)return;ended=1;if(PT.hold===h){PT.hold=null;PT.out(h)}};
  PH.say([PH.word(c)],end);setTimeout(end,4000);
  setTimeout(()=>{PT.busy=0;if(!(G.on&&!G.paused&&PT.k()===q)){if(PT.hold===h)PT.hold=null;return}
   /* 按下的時間已經記好；這裡不要重新計時 */
   /* 答對時原本會停掉正在播的聲音（V2.done）：詞還沒念完就先不要停 */
   /* 這兩個層級答對一律說「答對了」（不論快慢、有沒有先錯）*/
-  if(o.correct){LA2PZ.forceOk=1;clearTimeout(PT.fo);PT.fo=setTimeout(()=>{LA2PZ.forceOk=0},2500)}
+  if(o.correct&&PT.rd()){LA2PZ.forceOk=1;clearTimeout(PT.fo);PT.fo=setTimeout(()=>{LA2PZ.forceOk=0},2500)}
   const mk=LA2PZ.mark,zs=ZQ.stop;LA2PZ.mark=()=>{};if(!ended)ZQ.stop=()=>{};try{_c.call(self,i)}finally{LA2PZ.mark=mk;ZQ.stop=zs}
-  const n=$('#msg');if(n){if(o.correct){n.style.color='var(--leaf)';n.textContent='答對了！'}else{n.style.color='#b8322b';n.textContent='再加油！選選看別的'}}
-  PT.pop(!!o.correct,i);
+  /* 其他站：只多念詞，畫面上的字照各站原本的（例如選錯時提醒可以按提示） */
+  const n=PT.rd()?$('#msg'):null;if(n){if(o.correct){n.style.color='var(--leaf)';n.textContent='答對了！'}else{n.style.color='#b8322b';n.textContent='再加油！選選看別的'}}
+  if(PT.rd())PT.pop(!!o.correct,i);
   /* 詞已經念完（很短的詞）：直接說 */
   if(ended&&h.v){const v=h.v;h.v=null;PT.out({k:q,v})}},PT.fb)}}
+/* 詞彙連結表達站 ★ 看圖回答：圖片直接顯示、沒有選項 → 點圖片念出答案（記為「聽了答案」的提示，適性練習與紀錄照實反映） */
+PT.picOn=()=>{try{const L=LA2.cur();return !!(G.on&&G.cur&&S.set.mode==='speak'&&L&&L.sid==='B02'&&!(window.LA2PH&&LA2PH.on()))}catch(e){return false}};
+PT.picTap=()=>{if(!PT.picOn()||G.lock||G.paused||!RE.cur)return;const c=G.cur;PH.say([PH.word(c)]);RE.hint('P4_voice',{level:4,src:'tap',what:'點圖片聽答案：'+c.text});G.used.voice=true;try{SK.ui()}catch(e){}};
+document.addEventListener('click',e=>{try{if(e.target&&e.target.closest&&e.target.closest('#pic')&&PT.picOn())PT.picTap()}catch(x){}},true);
 /* 答對後：「答對了」說完才換下一題 */
 {const _a=FL.adv;FL.adv=function(fn,ms){if(!PT.on())return _a.apply(this,arguments);const t0=Date.now(),w=function(){if((PT.hold||ZQ.busy||AM.cur)&&Date.now()-t0<ms+5000){setTimeout(w,120);return}fn()};return _a.call(this,w,ms)}}
 {const st=document.createElement('style');st.textContent='.pkg .pko.la2tap{border-color:#ffb300;box-shadow:0 0 0 5px #ffe7a8}'
