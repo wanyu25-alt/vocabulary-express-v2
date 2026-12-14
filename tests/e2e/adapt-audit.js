@@ -38,7 +38,7 @@ if(process.env.AUDIT==='report'){const M=JSON.parse(fs.readFileSync(path.join(OU
 (async()=>{const b=await chromium.launch({channel:'chromium'});const p=await open(b);
 if(process.env.AUDIT==='shots'){const SD=path.join(OUT,'shots');fs.mkdirSync(SD,{recursive:true});const R={pick:{},time:{}};
  /* 固定兩個詞（Level 01、Level 15 各一個，要符合這個層級的教材），每一段都出同一個詞 */
- const force=(t,key,sid,wid)=>p.evaluate(async([t,key,sid,wid])=>{const sl=x=>new Promise(r=>setTimeout(r,x));const m=LA2.mem();m.adOn=[sid];m.adlv={};m.adlv[key]=t;
+ const force=(t,key,sid,wid)=>p.evaluate(async([t,key,sid,wid])=>{const sl=x=>new Promise(r=>setTimeout(r,x));const m=LA2.mem();m.adOn=[sid];m.adlv={};m.adlv[key]=t;window.__adT0={[key]:t};if(G.ad)G.ad.lv={};
   for(let i=0;i<60;i++){if(G.on&&(G.pk||S.set.mode!=='pick'))break;await sl(100)}await sl(300);const tg=byId(wid);try{RE.cur=null}catch(e){}ZQ.stop&&ZQ.stop();
   G.q[G.i]={...G.q[G.i],...tg};window.__zt=[];ask();const t0=Date.now();window.__t0=t0;await sl(1600);const pk=G.pk||{},mt=pk.mt;
   return{w:tg.text,n:pk.opts?pk.opts.length:0,ops:pk.opts?pk.opts.map(o=>(byId(o.cid)||{}).text):[],pairs:mt?mt.L.map((c,i)=>c.text+'—'+mt.R[mt.ans.indexOf(i)].text):null,txt:!!(document.querySelector('#pkt')&&getComputedStyle(document.querySelector('#pkt')).display!=='none'&&document.querySelector('#pkt').textContent.trim())}},[t,key,sid,wid]);
@@ -50,7 +50,7 @@ if(process.env.AUDIT==='shots'){const SD=path.join(OUT,'shots');fs.mkdirSync(SD,
  await p.evaluate(()=>{const z=ZQ.play;ZQ.play=function(a){try{if(window.__zt)window.__zt.push([Date.now()-window.__t0,(a||[]).map(x=>String(x&&(x.k||x.tts||x.url))).join('+').slice(0,60)])}catch(e){}return z.apply(this,arguments)};
   const h=RE.hint;RE.hint=function(t){try{if(window.__zt)window.__zt.push([Date.now()-window.__t0,'提示:'+t])}catch(e){}return h.apply(this,arguments)}});
  for(const [sid,k,ms] of [['A03',2,14000],['A03',3,14000],['B01',1,22000],['B01',2,26000],['B02',1,22000]]){const key=sid+'.'+k;R.time[key]={};
-  for(const t of[1,2,3]){await p.evaluate(([sid,key,t])=>{const m=LA2.mem();m.adOn=[sid];m.adlv={};m.adlv[key]=t;if(!window.__aw){window.__aw=1;const a=ask;ask=function(){if(!window.__one){window.__t0=Date.now();window.__zt=[]}window.__one=1;return a.apply(this,arguments)}}window.__one=0},[sid,key,t]);
+  for(const t of[1,2,3]){await p.evaluate(([sid,key,t])=>{const m=LA2.mem();m.adOn=[sid];m.adlv={};m.adlv[key]=t;window.__adT0={[key]:t};if(G.ad)G.ad.lv={};if(!window.__aw){window.__aw=1;const a=ask;ask=function(){if(!window.__one){window.__t0=Date.now();window.__zt=[]}window.__one=1;return a.apply(this,arguments)}}window.__one=0},[sid,key,t]);
    await begin(p,sid,k,5);await p.waitForTimeout(ms);R.time[key][t]={w:await p.evaluate(()=>G.cur&&G.cur.text),ev:await p.evaluate(()=>window.__zt.slice())}}}
  fs.writeFileSync(path.join(OUT,'shots.json'),JSON.stringify(R,null,1));console.log(JSON.stringify(R.time,null,0).slice(0,6000));await b.close();return}
  /* ==================== 二、教材夠不夠用 ==================== */
@@ -60,7 +60,7 @@ if(process.env.AUDIT==='shots'){const SD=path.join(OUT,'shots');fs.mkdirSync(SD,
    const lvOf=c=>((c.cats||[]).find(z=>/^LIB-LV/.test(z))||'').replace('LIB-LV',''),thOf=c=>((c.cats||[]).find(z=>/^LIB-CAT/.test(z))||'');
    const words=S.cards.filter(c=>c.img&&c.lib&&!c.part&&(!f||f(c)));const out={key,n:words.length,tiers:{}};
    const it0=G.q[G.i];
-   for(const t of[1,2,3]){x.adlv[key]=t;const T={big:0,want:0,got:[],short:0,sameW:0,sameOk:0,diffW:0,diffBad:0,clash:0,near:[0,0,0,0,0],txt:null,ex:[],byLv:{}};
+   for(const t of[1,2,3]){x.adlv[key]=t;window.__adT0={[key]:t};if(G.ad)G.ad.lv={};const T={big:0,want:0,got:[],short:0,sameW:0,sameOk:0,diffW:0,diffBad:0,clash:0,near:[0,0,0,0,0],txt:null,ex:[],byLv:{}};
     for(const c of words){G.q[G.i]={...c,_step:it0&&it0._step,_sub:it0&&it0._sub,_qa:it0&&it0._qa,_fw:0,_la2:it0&&it0._la2};G.cur=G.q[G.i];G.qaMiss=0;LA2AD.sync();
      const l=LA2.curLv(),ps=FLR.ps||{},isA1=!!A.lv(),want=isA1?l.p.n:Math.max(2,Math.min(4,+ps.pkN||2)),dist=isA1?l.p.dist:ps.pkDist;let r=null;try{r=PICK.build(c)}catch(e){}
      T.want=want;T.dist=dist;T.txt=isA1?(l.p.zyq===0?'不顯示國字':l.p.text?'顯示國字':''):'';if(!r)continue;
@@ -75,7 +75,7 @@ if(process.env.AUDIT==='shots'){const SD=path.join(OUT,'shots');fs.mkdirSync(SD,
  /* 連連看：每一段實際組 4 組能不能湊滿 */
  await begin(p,'A02',2,5);
  res['A02.2']=await p.evaluate(()=>{const x=LA2.mem();x.adOn=['A02'];x.adlv=x.adlv||{};const words=S.cards.filter(c=>c.img&&c.lib&&LA2MT.f(c)),o={key:'A02.2',n:words.length,tiers:{}};
-  for(const t of[1,2,3]){x.adlv['A02.2']=t;const T={want:0,got:[],short:0,ex:[]};for(const c of words){G.q[G.i]={...c};G.cur=G.q[G.i];LA2AD.sync();const want=+LA2.curLv().p.pairs;T.want=want;
+  for(const t of[1,2,3]){x.adlv['A02.2']=t;window.__adT0={'A02.2':t};if(G.ad)G.ad.lv={};const T={want:0,got:[],short:0,ex:[]};for(const c of words){G.q[G.i]={...c};G.cur=G.q[G.i];LA2AD.sync();const want=+LA2.curLv().p.pairs;T.want=want;
     let best=0;for(let k=0;k<3;k++){const m=LA2MT.build(c);best=Math.max(best,m?m.L.length:0)}T.got.push(best);if(best<want){T.short++;if(T.ex.length<200)T.ex.push(c.text+'（'+best+' 組）')}}o.tiers[t]=T}return o}).catch(e=>({err:String(e)}));
  fs.writeFileSync(path.join(OUT,'material.json'),JSON.stringify(res,null,1));
  for(const [k,v] of Object.entries(res)){if(v.err){console.log(k,'ERR',v.err);continue}console.log('\n==',k,'詞數',v.n);for(const t of[1,2,3]){const T=v.tiers[t];if(!T)continue;

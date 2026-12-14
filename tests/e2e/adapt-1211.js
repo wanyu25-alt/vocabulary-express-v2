@@ -72,7 +72,7 @@ const pick=(p,how)=>p.evaluate(async how=>{const sl=t=>new Promise(r=>setTimeout
  r=await p.evaluate(()=>{const R=S.recs.slice(-4).map(r=>r.ext.la2);return R.map(x=>[x.dist,x.miss])});t('Q4 紀錄每題用的是同類或不同類、連錯題數',r.length===4&&r[0][0]==='same',r);
 
  /* ==================== 五、適性練習（第二版：詞語不換，題目變難／變簡單） ==================== */
- const adOn=(p,a,lv)=>p.evaluate(([a,lv])=>{const x=LA2.mem();x.adOn=a;x.adlv=lv||{}},[a,lv]);
+ const adOn=(p,a,lv)=>p.evaluate(([a,lv])=>{const x=LA2.mem();x.adOn=a;x.adlv={...(lv||{})};window.__adT0=lv||{}},[a,lv]);
  r=await p.evaluate(async()=>{const sl=t=>new Promise(r=>setTimeout(r,t));LA2.mem().adOn=[];UI.navTo(2);await sl(200);sub='la2';tch();await sl(300);const o={a01:!!document.querySelector('#la2lk input[data-k="ad.A01"]'),a04:!!document.querySelector('#la2lk input[data-k="ad.A04"]')};
   document.querySelector('#la2lk input[data-k="ad.A01"]').click();await sl(200);o.on=LA2.mem().adOn.slice();o.setup=null;return o});
  t('A1 勾選表的「適性練習」欄：詞彙認識站可以勾，句子的站（語言理解站）沒有；勾了存在學生自己的資料',r.a01&&!r.a04&&r.on.join()==='A01',r);
@@ -80,18 +80,18 @@ const pick=(p,how)=>p.evaluate(async how=>{const sl=t=>new Promise(r=>setTimeout
  const seq=[];const run=async hows=>{for(const h of hows){for(let g=0;g<6;g++){await ready(p);const rt=await p.evaluate(()=>!!(G.cur&&G.cur._rt));if(!rt)break;await pick(p,'ok')}await ready(p);
    const q=await p.evaluate(()=>({n:G.pk.opts.length,d:G.pk.dist0,zq:!!document.querySelector('#la2zq'),q:G.q.filter(c=>!c._rt).map(c=>c.id).join()}));seq.push({h,...q,...await pick(p,h)})}};
  const q0=await p.evaluate(()=>G.q.filter(c=>!c._rt).map(c=>c.id).join());
- await run(['ok','ok','ok','ok','bad','bad','bad','bad','ok','slow','vslow','hint']);
+ await run(['ok','ok','ok','ok','ok','bad','bad','bad','bad','ok','slow','vslow','hint']);
  const D=seq.map(x=>({h:x.h,w:x.w,n:x.n,d:x.d,zq:x.zq,tier:x.x&&x.x.tier,f:x.x&&x.x.first,adj:x.x&&x.x.adj,why:x.x&&x.x.why,lv:x.x&&x.x.lv}));
- t('A2 第一次是中等（原本的設定：4 張同類、顯示國字＋注音）',D[0].tier===2&&D[0].n===4&&D[0].d==='same'&&D[0].zq,D);
- t('A3 連續 3 題第一次就對、5 秒內 → 下一題難一級（較難：只念、不顯示國字）',D[2].f==='good'&&D[2].adj==='up'&&D[3].tier===3&&!D[3].zq&&D[3].n===4,D);
- t('A4 連續 2 題第一次選錯 → 簡單一級；再 2 題 → 容易（3 張不同類）',D[5].adj==='down'&&D[6].tier===2&&D[7].adj==='down'&&D[8].tier===1&&D[8].n===3&&D[8].d==='diff',D);
- t('A5 5～10 秒答對：不升不降、重新計數；超過 10 秒、先按提示＝吃力',D[9].f==='mid'&&/比較慢/.test(D[9].why)&&D[10].f==='hard'&&/超過 10 秒/.test(D[10].why)&&D[11].f==='hard'&&/提示/.test(D[11].why),D);
+ t('A2 每一輪第一題是容易（3 張不同類、顯示國字＋注音）',D[0].tier===1&&D[0].n===3&&D[0].d==='diff'&&D[0].zq,D);
+ t('A3 容易連續 2 題表現好 → 中等（4 張同類）；中等連續 3 題 → 較難（只念、不顯示國字）',D[1].adj==='up'&&D[2].tier===2&&D[2].n===4&&D[2].d==='same'&&D[2].zq&&D[3].adj==null&&D[4].adj==='up'&&D[5].tier===3&&!D[5].zq&&D[5].n===4,D);
+ t('A4 連續 2 題第一次選錯 → 簡單一級；再 2 題 → 容易（3 張不同類）',D[6].adj==='down'&&D[7].tier===2&&D[8].adj==='down'&&D[9].tier===1&&D[9].n===3&&D[9].d==='diff',D);
+ t('A5 5～10 秒答對：不升不降、重新計數；超過 10 秒、先按提示＝吃力',D[10].f==='mid'&&/比較慢/.test(D[10].why)&&D[11].f==='hard'&&/超過 10 秒/.test(D[11].why)&&D[12].f==='hard'&&/提示/.test(D[12].why),D);
  t('A6 詞語不換：出題順序和原本一樣',seq.every(x=>x.q===q0),{q0,q:seq.map(x=>x.q)});
  r=await p.evaluate(()=>S.recs.filter(r=>r.ext&&r.ext.adapt).slice(-1)[0].ext.adapt);
  t('A7 紀錄有題型、詞語、這題的難度、判斷、原因、調整',r&&r.v===2&&r.typeN&&r.word&&r.tierN&&r.first&&r.why&&r.adjWhy,r);
  /* 下一輪從上次的段別開始 */
- r=await p.evaluate(()=>LA2.mem().adlv['A01.1']);await begin(p,'A01',1,3);await ready(p);
- s=await p.evaluate(()=>({n:G.pk.opts.length,d:G.pk.dist0}));t('A8 記住每位學生的段別：下一輪從上次的難度接著練',r===1&&s.n===3&&s.d==='diff',{r,s});
+ r=await p.evaluate(()=>{LA2.mem().adlv['A01.1']=3;return LA2.mem().adlv['A01.1']});await begin(p,'A01',1,3);await ready(p);
+ s=await p.evaluate(()=>({n:G.pk.opts.length,d:G.pk.dist0}));t('A8 上次停在較難，下一輪還是先從容易開始（3 張不同類）',r===3&&s.n===3&&s.d==='diff',{r,s});
  /* 口語：秒數跟著難度；沒辨識出來不列入、不中斷；大人按「尚未正確說出」＝吃力 */
  await adOn(p,['B01'],{'B01.1':1});await begin(p,'B01',1,6);await ready(p);
  r=await p.evaluate(async()=>{const sl=t=>new Promise(r=>setTimeout(r,t)),o={sw:PS().sw,step:PS().step};G.ad.st['B01.1']={ok:2,bad:0};const n=S.recs.length;window.__srErr&&__srErr('no-speech');await sl(500);RE.skip();for(let i=0;i<20&&S.recs.length===n;i++)await sl(100);o.a=S.recs[n]&&S.recs[n].ext.adapt;o.st1={...G.ad.st['B01.1']};

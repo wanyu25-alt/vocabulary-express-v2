@@ -9,8 +9,9 @@
        吃力：第一次選錯／打錯／連錯、大人按「尚未正確說出」、有按提示（打注音：已經自動念注音）、超過 10 秒（打注音：平均每個注音超過 5 秒；連連看：平均每組超過 10 秒）。
        5～10 秒答對：不升不降，連續計數重新開始；跳題也一樣。
        語音沒有辨識出來、無法確認、技術問題：不列入，也不中斷連續計數。口語題自動給的注音提示不算「按提示」，只反映在秒數上。
-   四、連續 3 題表現好 → 下一題難一級；連續 2 題吃力 → 下一題簡單一級；最難、最容易就維持。
-       選圖和說話分開算（綜合題、選擇後表達各有兩段）。每位學生每一站每個層級記住最後一段（LA2.mem().adlv），下次從那裡接著練；第一次是中等。
+   四、每一輪練習都先從「容易」開始（教師 2026-12-14）。容易連續 2 題表現好 → 中等；中等連續 3 題表現好 → 較難；
+       連續 2 題吃力 → 下一題簡單一級；最難、最容易就維持。
+       選圖和說話分開算（綜合題、選擇後表達各有兩段）。這一輪的段別記在 G.ad.lv；LA2.mem().adlv 只記「上次停在哪一段」，不再決定起點。
    五、學生畫面看不到任何難度文字。紀錄 ext.adapt＝{v:2,type,typeN,word,itemId,tier,tierN,ms,first,why,adj,adjWhy,lv,streak}；舊紀錄照常讀取。
    v23.11.0 的「詞彙難度標記」（S.wdiff）不再使用，資料保留不刪。 */
 if(LA2.on){
@@ -25,12 +26,15 @@ AD.item=()=>(G&&G.q&&G.q[G.i])||G.cur;
 AD.key=it=>{const L=LA2.cur();return L.sid+'.'+L.lv+(it&&it._step?':'+it._step:'')};
 AD.kname=k=>{const [a,b]=k.split(':'),[sid,lv]=a.split('.'),s=LA2.st(sid),l=LA2.lv(s,+lv);return(s?s.n.replace(/^\d｜/,''):sid)+' '+LA2.stars(+lv)+(l?' '+l.n:'')+(b?'（'+(b==='pick'?'選圖':b==='speak'?'說出來':b)+'）':'')};
 AD.mem=()=>{const x=LA2.mem();x.adlv=x.adlv||{};return x.adlv};
-AD.tier=k=>{const v=AD.mem()[k];return v===1||v===3?v:2};
+/* 這一輪的段別（教師 2026-12-14：每一輪都先從容易開始）：記在 G.ad.lv，換一輪就重來；adlv 只留「上次停在哪一段」，不再決定起點 */
+AD.rd=()=>{if(!G)return null;if(!G.ad||G.ad.rid!==G.rid)G.ad={rid:G.rid,st:{},lv:{...(window.__adT0||{})}};G.ad.lv=G.ad.lv||{};return G.ad};
+AD.tier=k=>{try{const g=G&&G.ad;if(g&&g.rid===G.rid&&g.lv){const v=g.lv[k];if(v===1||v===2||v===3)return v}const t=window.__adT0&&window.__adT0[k];if(t===1||t===2||t===3)return t}catch(e){}return 1};
+AD.set=(k,t)=>{const g=AD.rd();if(g)g.lv[k]=t;try{AD.mem()[k]=t}catch(e){}};
 /* 這一題的設定：中等＝原本的 p；容易／較難蓋上 ad[段] */
 {const _l=LA2.curLv;LA2.curLv=function(){const l=_l.apply(this,arguments);try{if(l&&l.ad&&AD.act()){const o=l.ad[AD.tier(AD.key(AD.item()))];if(o)return{...l,p:{...l.p,...o}}}}catch(e){}return l}}
 AD.PS=['pkN','pkDist','sw','step','auto'];
 AD.sync=()=>{if(!AD.act()){if(FLR&&FLR.adPs0){FLR.ps=FLR.adPs0;FLR.adPs0=null}return}
- G.ad=G.ad||{rid:G.rid,st:{}};if(G.ad.rid!==G.rid)G.ad={rid:G.rid,st:{}};
+ AD.rd();
  const l=AD._lv(),k=AD.key(AD.item()),o=l.ad[AD.tier(k)]||{};
  if(FLR){if(!FLR.adPs0)FLR.adPs0={...(FLR.ps||{})};const ps={...FLR.adPs0};AD.PS.forEach(x=>{if(o[x]!==undefined)ps[x]=o[x]});FLR.ps=ps}
  G.adB=Date.now();G.adBz=0;G.adF=null;G.adK=null;G.adW=null};
@@ -74,9 +78,10 @@ AD.judge=(r0,rec,pk,it)=>{const out=rec.outcome,now=Date.now(),t0=r0?r0.t0:now,H
   if(A[0]&&A[0].matched){if(manual)return{res:'hard',why:'按了提示'};return AD.byMs(tm(vt!=null?vt:t0+(+A[0].at||0)-1500),...AD.lim('speak'),'第一次就說對')}
   return{res:'skip',why:A.length?'語音沒有辨識出來，不列入（不算錯）':'沒有辨識到聲音，不列入（不算錯）'}}
  return sk||{res:'skip',why:'無法判定'}};
-AD.after=(r0,rec,it,pk)=>{const k=AD.key(it),M=AD.mem(),lv0=AD.tier(k),st=G.ad.st[k]||(G.ad.st[k]={ok:0,bad:0}),j=AD.judge(r0,rec,pk,it);let adj=null,adjWhy='';
- if(j.res==='good'){st.ok++;st.bad=0;if(st.ok>=3){st.ok=0;if(lv0<3){M[k]=lv0+1;adj='up';adjWhy='連續 3 題表現好，下一題難一級'}else adjWhy='連續 3 題表現好；已經是較難，維持'}}
- else if(j.res==='hard'){st.bad++;st.ok=0;if(st.bad>=2){st.bad=0;if(lv0>1){M[k]=lv0-1;adj='down';adjWhy='連續 2 題吃力，下一題簡單一級'}else adjWhy='連續 2 題吃力；已經是容易，維持'}}
+AD.UP={1:2,2:3,3:3};
+AD.after=(r0,rec,it,pk)=>{const k=AD.key(it),lv0=AD.tier(k),st=G.ad.st[k]||(G.ad.st[k]={ok:0,bad:0}),j=AD.judge(r0,rec,pk,it),up=AD.UP[lv0];let adj=null,adjWhy='';
+ if(j.res==='good'){st.ok++;st.bad=0;if(st.ok>=up){st.ok=0;if(lv0<3){AD.set(k,lv0+1);adj='up';adjWhy='連續 '+up+' 題表現好，下一題難一級'}else adjWhy='連續 3 題表現好；已經是較難，維持'}}
+ else if(j.res==='hard'){st.bad++;st.ok=0;if(st.bad>=2){st.bad=0;if(lv0>1){AD.set(k,lv0-1);adj='down';adjWhy='連續 2 題吃力，下一題簡單一級'}else adjWhy='連續 2 題吃力；已經是容易，維持'}}
  else if(j.res==='mid'){st.ok=0;st.bad=0;adjWhy='重新計數（'+j.why+'）'}
  else adjWhy='不列入，連續計數不變';
  rec.ext=rec.ext||{};rec.ext.adapt={v:2,type:k,typeN:AD.kname(k),word:it.text,itemId:it.id,tier:lv0,tierN:AD.N[lv0],first:j.res,why:j.why,adj,adjWhy,lv:AD.tier(k),streak:{ok:st.ok,bad:st.bad}}};
