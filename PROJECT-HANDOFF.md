@@ -5,7 +5,8 @@
 > **重要教訓**：增量包必須以 GitHub 實際提交為基準（不是舊 ZIP）；交付前比對校驗碼；部署後用 Console `APP.build+' '+APP.id` 確認版本。教師以 GitHub 網頁版「Add file → Upload files」上傳，**只能拖入檔案本身，不能拖整個資料夾**（曾因此產生子資料夾 vocabulary-express-v22_2-patch／v22_3-patch，待刪除）。
 > 新對話請提供：GitHub 目前的實際檔案（或最新完整網站）＋本文件＋DEVELOPMENT-ROADMAP.md。
 
-## 0-Z. 新專案與第 02 階段（最新，v23.16.0）
+## 0-Z. 新專案與第 02 階段（最新，v23.16.1）
+- v23.16.1：Android 真機上辨識開著會把網頁聲音關掉 → `MF.hush()`（包裝 `ZQ.play`＋`MF.loop` 偵測 `MV.busy()`）先 `stopAsr()`、`MF.resume()` 說完再 `asrStart()`；`micUI` 包裝在辨識驅動時隱藏「啟用麥克風」。
 - v23.16.0（教師 2026-12-14）：Android 口語題「語音辨識優先」——`la2-micfix.js` 的 `MF.droid()`（Android＋可用語音辨識＋已同意）時包裝 `micStart` 不開網頁麥克風、`asrStart` 前先 `micStop`，`MF.asrMode` 由辨識事件畫聲波，`P28.state` 改用辨識狀態；`ASR.fatal/gave` → `MF.droidOff` 改回網頁麥克風（每輪 `startRound` 重設）。`la2-heard.js` 的 `HD.stat()` 顯示辨識狀態與白話錯誤原因、`HD.enable()` 重新開啟。`la2-oral.js` 的 `O.sim()`：相近音（ㄓㄗ ㄔㄘ ㄕㄙ ㄖㄌ ㄋㄌ ㄈ/ㄏㄨ ㄣㄥ＋聲調）自動過關 `by:'similar'`。真機（Android）尚待老師確認。
 - v23.15.0（教師 2026-12-14）：適性練習每一輪都先從「容易」開始。`arch/la2-adapt.js`：這一輪的段別記在 `G.ad.lv`（`AD.rd()` 依 `G.rid` 每輪重建，`AD.set(k,t)` 寫入），沒有就是 1；容易連續 2 題表現好升中等（`AD.UP`），中等仍是 3 題。`ext.la2.adlv` 只留「上次停在哪一段」，不再決定起點（資料不刪）。測試用 `window.__adT0={key:段}` 指定起點。
 - v23.14.2（教師 2026-12-13）：`tools/qa-x-proposal.json` 補上漏掉／有爭議的詞（`QA-EXCLUDE-PRIORITY.md`），重新套用題庫。建議檔裡的詞要用詞彙庫的名稱，名稱不同會被略過。

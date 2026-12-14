@@ -123,8 +123,17 @@ MF.loop=()=>{if(MF.tk)return;MF.tk=setInterval(()=>{try{
   if(!G||!G.on){clearInterval(MF.tk);MF.tk=0;return}
   if(!MF.droid()){clearInterval(MF.tk);MF.tk=0;return}
   if(ASR.fatal||ASR.gave){MF.droidOff=1;MF.asrMode=false;clearInterval(MF.tk);MF.tk=0;try{RE.tech&&RE.tech('asr_droid_fallback')}catch(x){}micStart(1);return}
-  if(MIC.st)micStop();MF.asrMode=true;if(!MIC.raf)MF.draw()}catch(e){}},60)};
-{const _s=startRound;startRound=function(){MF.droidOff=0;return _s.apply(this,arguments)}}
+  if(MIC.st)micStop();MF.asrMode=true;if(!MIC.raf)MF.draw();
+  if(S.set.mode==='speak'){if(MV.busy())MF.hush();else MF.resume();const n=$('#mnote');if(n&&n.innerHTML)micUI()}}catch(e){}},60)};
+{const _s=startRound;startRound=function(){MF.droidOff=0;MF.pz=0;return _s.apply(this,arguments)}}
+/* 系統說話時先停聽（教師 2026-12-14 真機：第 1 題辨識聽到網站自己念的「這是什麼」；第 2 題起題目完全沒有聲音）
+   原因：Android 上語音辨識一直開著時，會把網頁的聲音（題目、提示、稱讚）關掉；開始播放前辨識還沒開的第 1 題才聽得到。
+   做法：網站要出聲前先停掉語音辨識，說完再開始聽。學生在題目念的時候說的話本來就不算，所以不影響判定。 */
+MF.hush=()=>{try{if(MF.droid()&&S.set.mode==='speak'&&(ASR.r||ASR.on)){MF.pz=1;stopAsr()}}catch(e){}};
+{const _z=ZQ.play;ZQ.play=function(){MF.hush();return _z.apply(this,arguments)}}
+MF.resume=()=>{if(!MF.pz||ASR.r||ASR.on||!G.on||G.lock||G.paused||S.set.mode!=='speak'||MV.busy())return;MF.pz=0;try{asrStart()}catch(e){}};
+/* 沒有網頁麥克風時，不顯示「點一下啟用麥克風，才會有聲音動畫」（聲波由語音辨識驅動） */
+{const _u=micUI;micUI=function(){const r=_u.apply(this,arguments);try{const b=$('#micbox');if(b&&MF.on()&&!MIC.st){b.querySelector('#mnote').innerHTML='';b.querySelector('#wave').style.display='flex';b.querySelector('#wst').style.display='block'}}catch(e){}return r}}
 /* 沒有網頁麥克風時，聲波區的狀態跟著語音辨識（原本會一直顯示「麥克風準備中…」） */
 {const _st=P28.state;P28.state=function(){try{if(MF.on()&&!MIC.st){const now=performance.now(),sk=G&&G.sk;
    if(G.lock&&sk&&sk.out==='correct'&&sk.by==='asr')return 'done';
