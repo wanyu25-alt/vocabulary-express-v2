@@ -137,6 +137,8 @@ MF.hush=()=>{try{if(MF.droid()&&S.set.mode==='speak'&&(ASR.r||ASR.on)){MF.pz=1;s
 MF.mid=now=>{if(!MF.pz||now-MF.bt<600||ASR.r||ASR.on||!G.on||G.lock||G.paused)return;try{if(window.LA2O&&LA2O.reveal())return}catch(e){}MF.pz=0;try{asrStart(true)}catch(e){}if(!ASR.on)MF.pz=1};
 MF.resume=()=>{if(!MF.pz||ASR.r||ASR.on||!G.on||G.lock||G.paused||S.set.mode!=='speak'||MV.busy())return;MF.pz=0;try{asrStart()}catch(e){}};
 /* 沒有網頁麥克風時，不顯示「點一下啟用麥克風，才會有聲音動畫」（聲波由語音辨識驅動） */
+/* v23.17.0 各裝置一樣：Android 念題目時暫停辨識（念完自動再聽），按鈕仍顯示「🎤 重新聆聽」，和 iPad、電腦相同，不會變成綠色「開始聆聽」 */
+{const _b=asrBtn;asrBtn=function(){const r=_b.apply(this,arguments);try{const b=$('#asrb');if(b&&MF.pz&&MF.droid()&&G.on&&!ASR.fatal&&!ASR.gave){b.className='btn alt';b.textContent='🎤 重新聆聽'}}catch(e){}return r}}
 {const _u=micUI;micUI=function(){const r=_u.apply(this,arguments);try{const b=$('#micbox');if(b&&MF.on()&&!MIC.st){b.querySelector('#mnote').innerHTML='';b.querySelector('#wave').style.display='flex';b.querySelector('#wst').style.display='block'}}catch(e){}return r}}
 /* 沒有網頁麥克風時，聲波區的狀態跟著語音辨識（原本會一直顯示「麥克風準備中…」） */
 {const _st=P28.state;P28.state=function(){try{if(MF.on()&&!MIC.st){const now=performance.now(),sk=G&&G.sk;
