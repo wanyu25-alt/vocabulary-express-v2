@@ -40,14 +40,16 @@ PHR.sayItem=()=>({k:'PHR:'+G.cur._ph.say,tts:G.cur._ph.say,src:'tts',st:'ai'});
 /* ---------- 畫面：圖卡＋圖卡（點圖卡會念出詞） ---------- */
 {const _s=showS;showS=function(reveal){const r=_s.apply(this,arguments);try{if(PHR.on()){const cs=PHR.cards(),p=$('#pic'),h=cs.map((c,i)=>`<button class="phk" data-i="${i}" onclick="LA2PH.tap(${i})" aria-label="${esc(c.text)}"><img src="${c.img}" alt=""></button>`).join('<b class="php">＋</b>');
   if(p)p.outerHTML=`<div id="phc" class="n${cs.length}">${h}</div>`;const w=$('#word');if(w)w.textContent=reveal?G.cur._ph.say:'？';const q=$('#mid .spq');if(q&&!reveal)q.textContent='把圖卡合起來說說看'}}catch(e){console.warn('LA2 phrase show',e)}return r}}
-PHR.tap=i=>{if(!PHR.on()||G.lock||!RE.cur)return;const c=PHR.cards()[i];if(!c)return;PH.say([PH.word(c)]);RE.hint('P3_card',{level:3,src:'tap',what:'點圖卡聽詞語：'+c.text});G.used.voice=true;try{SK.ui()}catch(e){}};
+PHR.tap=i=>{if(!PHR.on()||G.lock||!RE.cur)return;const c=PHR.cards()[i];if(!c)return;PH.say([PH.word(c)]);try{PHR.lab(PHR.el(i),G.cur._ph.words[i]||c.text)}catch(e){}RE.hint('P3_card',{level:3,src:'tap',what:'點圖卡聽詞語：'+c.text});G.used.voice=true;try{SK.ui()}catch(e){}};
 /* ---------- 自動提示（由 la2-oral.js 的計時呼叫） ---------- */
-PHR.step=sk=>{const L=sk.lad,cs=PHR.cards(),l=LA2.curLv(),max=l&&l.p.part;
- if(max){/* ★★：一次多念一張圖卡，最多 max 張，之後等大人 */
-  if(L.i<max){const k=++L.i;LA2O.play(cs.slice(0,k).map(c=>PH.word(c)),'P3_card',{level:3,what:k===1?'第一張圖卡':'前 '+k+' 張圖卡',partial:1},k===1?'聽聽看第一張圖卡':'聽聽看前 '+k+' 張圖卡');return}
+/* v23.19.0（教師 2026-12-14）：已經說對（打勾）的圖卡不再念；只念還沒說對的，並在那張圖卡下面顯示詞語，讓孩子知道那張圖是什麼 */
+PHR.miss=()=>{const s=PHR.hit();return PHR.cards().map((c,i)=>i).filter(i=>!s.has(i))};
+PHR.step=sk=>{const L=sk.lad,cs=PHR.cards(),l=LA2.curLv(),max=l&&l.p.part,ms=PHR.miss(),say=ix=>{ix.forEach(i=>PHR.lab(PHR.el(i),G.cur._ph.words[i]||cs[i].text));return ix.map(i=>PH.word(cs[i]))};
+ if(max){/* ★★：一次多念一張「還沒說對」的圖卡，最多 max 次，之後等大人 */
+  if(L.i<max&&ms.length){const k=Math.min(++L.i,ms.length),ix=ms.slice(0,k);LA2O.play(say(ix),'P3_card',{level:3,what:ix.map(i=>'第 '+(i+1)+' 張').join('、')+'圖卡',cards:ix,partial:1},ix.length===1?'聽聽看這一張圖卡':'聽聽看這幾張圖卡');return}
   SK.msg('需要大人幫忙嗎？可以按提示或確認按鈕');const a=$('#spadult');if(a)a.classList.add('att');return}
- /* ★：先念每一張圖卡，之後念整個短語（重複） */
- if(L.i===0){L.i=1;LA2O.play(cs.map(c=>PH.word(c)),'P3_card',{level:3,what:'每一張圖卡的詞語'},'聽聽看每一張圖卡');return}
+ /* ★：先念還沒說對的圖卡，之後念整個短語（重複） */
+ if(L.i===0){L.i=1;const ix=ms.length?ms:cs.map((c,i)=>i);LA2O.play(say(ix),'P3_card',{level:3,what:ix.length===cs.length?'每一張圖卡的詞語':'還沒說對的圖卡',cards:ix,partial:ix.length<cs.length?1:undefined},'聽聽看'+(ix.length===cs.length?'每一張圖卡':'這'+(ix.length===1?'一張':'幾張')+'圖卡'));return}
  L.i++;sk.demo=true;if(!sk.used.includes('P4v'))sk.used.push('P4v');LA2O.play([PHR.sayItem()],'P4_voice',{level:4,audio:'ai',what:'短語示範（自動重複）'},'跟著說說看')};
 /* 大人按「完整示範」：念整個短語 */
 {const _g=SK.give;SK.give=function(id,src){if(PHR.on()&&id==='P4v'&&G.sk&&!G.lock){PH.say([PHR.sayItem()]);G.sk.demo=true;if(!G.sk.used.includes('P4v'))G.sk.used.push('P4v');RE.hint('P4_voice',{level:4,src:src||'button',what:'短語示範'});G.used.voice=true;SK.msg('跟著說說看');try{SK.ui()}catch(e){}return true}return _g.apply(this,arguments)}}
@@ -77,7 +79,9 @@ PHR.hits=alts=>{const ph=G.cur._ph,ws=ph.words.map(w=>[...w].length>1?w.replace(
 PHR.hk=()=>G.rid+':'+G.i;
 PHR.hit=()=>{const k=PHR.hk();if(!PHR.H||PHR.H.k!==k)PHR.H={k,s:new Set()};return PHR.H.s};
 PHR.el=i=>{const ph=G.cur._ph,m=$('#mid');if(!m)return null;if(ph.si)return m.querySelector('.sxc[data-i="'+ph.si[i]+'"]');return m.querySelector('.phk[data-i="'+i+'"]')};
-PHR.mark=()=>{try{if(!PHR.on())return;const s=PHR.hit();s.forEach(i=>{const e=PHR.el(i);if(e&&!e.classList.contains('ph-ok')){e.classList.add('ph-ok');const v=document.createElement('span');v.className='phv';v.textContent='✔';v.setAttribute('aria-hidden','true');e.appendChild(v)}})}catch(e){}};
+PHR.LB=null;PHR.lab=(e,t)=>{if(!e||!t)return;const k=PHR.hk();if(!PHR.LB||PHR.LB.k!==k)PHR.LB={k,m:new Map()};PHR.LB.m.set(e.getAttribute('data-i')+'|'+(e.classList.contains('sxc')?'s':'p'),t);PHR.labs()};
+PHR.labs=()=>{const B=PHR.LB;if(!B||B.k!==PHR.hk())return;const m=$('#mid');if(!m)return;B.m.forEach((t,key)=>{const [i,ty]=key.split('|'),e=m.querySelector((ty==='s'?'.sxc':'.phk')+'[data-i="'+i+'"]');if(!e||e.classList.contains('ph-ok')){const o=e&&e.querySelector('.phl');if(o)o.remove();return}if(!e.querySelector('.phl')){const v=document.createElement('span');v.className='phl';v.textContent=t;v.setAttribute('aria-hidden','true');e.appendChild(v)}})};
+PHR.mark=()=>{try{if(!PHR.on())return;PHR.labs();const s=PHR.hit();s.forEach(i=>{const e=PHR.el(i);if(e&&!e.classList.contains('ph-ok')){e.classList.add('ph-ok');const v=document.createElement('span');v.className='phv';v.textContent='✔';v.setAttribute('aria-hidden','true');e.appendChild(v)}})}catch(e){}};
 {const _r=asrRes;asrRes=function(e){try{if(PHR.on()&&!G.lock&&!G.paused&&RE.cur&&!(window.LA2O&&LA2O.talk&&LA2O.talk())){const alts=[];for(let i=e.resultIndex||0;i<e.results.length;i++){const r=e.results[i];if(r)for(const x of r)alts.push(nz(x.transcript))}
    const s=PHR.hit();PHR.hits(alts).forEach(i=>s.add(i));PHR.mark()}}catch(x){console.warn('LA2 phrase hit',x)}return _r.apply(this,arguments)}}
 setInterval(PHR.mark,250);
@@ -90,7 +94,8 @@ setInterval(PHR.mark,250);
  '#phc .php{font-size:30px;color:#7a8699}'+
  '.phk,.sxc{position:relative}.phv{position:absolute;top:-14px;right:-12px;width:40px;height:40px;border-radius:50%;background:#27ae60;color:#fff;font-size:26px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px #0004;animation:phpop .45s cubic-bezier(.3,1.6,.5,1);z-index:3;pointer-events:none}'+
  '.ph-ok{border-color:#27ae60!important;box-shadow:0 0 0 4px #27ae6055}@keyframes phpop{0%{transform:scale(0) rotate(-30deg)}70%{transform:scale(1.25)}100%{transform:scale(1)}}'+
- '@media (max-height:520px){.phv{width:26px;height:26px;font-size:17px;top:-9px;right:-8px}}'+
+ '.phl{position:absolute;left:50%;bottom:-16px;transform:translateX(-50%);background:#fff8d6;border:3px solid #f0b400;color:#5a3d00;border-radius:12px;padding:1px 12px;font-size:28px;font-weight:900;white-space:nowrap;z-index:3;pointer-events:none;box-shadow:0 2px 6px #0003;animation:phlin .35s}@keyframes phlin{from{opacity:0}to{opacity:1}}'+
+ '@media (max-height:520px){.phl{font-size:17px;bottom:-10px;padding:0 8px}.phv{width:26px;height:26px;font-size:17px;top:-9px;right:-8px}}'+
  /* 2026-12-04 教師：圖卡依畫面可用空間放大（寬度與高度取小的，不會擠出畫面） */
  '#phc .phk{width:min(calc((100% - 40px)/2),40vh,320px)}#phc.n3 .phk{width:min(calc((100% - 70px)/3),34vh,280px)}'+
  '@media (max-width:560px){#phc{gap:2px}#phc .php{font-size:22px}#phc .phk{padding:2px;border-width:3px;border-radius:12px}#phc.n3 .phk{width:min(calc((100% - 44px)/3),34vh)}}';document.head.appendChild(st)})();

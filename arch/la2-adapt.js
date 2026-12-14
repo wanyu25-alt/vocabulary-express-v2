@@ -98,4 +98,11 @@ AD.rHtml=()=>{let R=[];try{const id=LRN.id();R=(S.recs||[]).filter(r=>r&&r.ext&&
  return `<p><small>依作答的快慢和對錯，題目自動變難或變簡單（詞語不換）。連續 3 題表現好 → 難一級；連續 2 題吃力 → 簡單一級。學生畫面看不到。<br>目前不是「中等」的題型：${cur||'（全部是中等）'}</small></p>`+
  (R.length?`<div style="overflow-x:auto"><table class="lat" style="width:100%"><tr><th>時間</th><th>題型</th><th>詞語</th><th>這題的難度</th><th>判斷</th><th>調整</th></tr>${R.map(r=>{const a=r.ext.adapt,d=new Date(r.ts||r.t||Date.now());
   return `<tr><td><small>${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}</small></td><td><small>${esc(a.typeN||a.type||'')}</small></td><td>${esc(a.word||'')}</td><td>${esc(a.tierN||(a.v===2?'':'（舊版）'))}</td><td>${F[a.first]||'—'}<br><small>${esc(a.why||'')}</small></td><td>${a.adj?A[a.adj]:'—'}<br><small>${esc(a.adjWhy||'')}</small></td></tr>`}).join('')}</table></div>`:'<p>還沒有適性練習的紀錄。</p>')};
+/* v23.19.0（教師 2026-12-14）：口語站有勾「適性練習」時，答得越快、念得也越快：
+   這一題的段別 容易 ×1.0、中等 ×1.1、較難 ×1.2（以老師設定的 AI 語速、錄音速度為基準；上限照原本範圍再放寬到 ×1.2）。紀錄 ext.adapt.rate。 */
+AD.RATE={1:1,2:1.1,3:1.2};
+AD.rf=()=>{try{if(!AD.act()||S.set.mode!=='speak')return 1;return AD.RATE[AD.tier(AD.key(AD.item()))]||1}catch(e){return 1}};
+{const _a=V2.ar;V2.ar=function(){const r=_a.apply(this,arguments),f=AD.rf();return f===1?r:Math.min(1.45,r*f)}}
+{const _r=V2.rr;V2.rr=function(){const r=_r.apply(this,arguments),f=AD.rf();return f===1?r:Math.min(1.9,r*f)}}
+{const _c=RE.close;RE.close=function(){const f=AD.rf(),rec=_c.apply(this,arguments);try{if(rec&&rec.ext&&rec.ext.adapt&&f!==1)rec.ext.adapt.rate=f}catch(e){}return rec}}
 }

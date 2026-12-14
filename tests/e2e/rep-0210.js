@@ -31,16 +31,16 @@ const begin=(p,sid,k,w=5)=>p.evaluate(async([sid,k,w])=>{const sl=t=>new Promise
    const i0=G.i;PICK.choose(G.pk.opts.findIndex(o=>o.correct));for(let i=0;i<60&&G.on&&G.i===i0&&G.done<G.n;i++)await sl(100)}
   const cnt=first.map(id=>seen.filter(x=>x===id).length),adj=seen.filter((x,i)=>i&&seen[i-1]===x&&seen.slice(i).some(y=>y!==x)).length;   /* 後面還有別的詞卻連著出 */
   const reps=S.recs.slice(-seen.length).map(x=>x.ext&&x.ext.rep);return{cnt,adj,n:seen.length,first:first.length,reps:reps.slice(0,6)}});
- t('R1 按鈕題：1 秒內答對 0 次、4 秒 1 次、8 秒 2 次、12 秒 3 次、先答錯 3 次（各詞出現 1/2/3/4/4 次）',on&&JSON.stringify(r.cnt)==='[1,2,3,4,4]',r);
+ t('R1 v23.19.0 按鈕題：答對不論秒數都不重複；先答錯也只能再出 1 次，5 題一輪上限 0 → 各詞都只出 1 次',on&&JSON.stringify(r.cnt)==='[1,1,1,1,1]',r);
  t('R2 新詞數仍是 5 個；還有別的詞可以穿插時，同一個詞不連著出',r.first===5&&!r.adj,r);
- t('R3 作答紀錄有 ext.rep（排了幾次、秒數）',r.reps.some(x=>x&&x.plan===3),r.reps);
+ t('R3 作答紀錄有 ext.rep（排了幾次、上限、超過上限 over）',r.reps.some(x=>x&&x.plan===0&&x.cap===0&&x.over===1),r.reps);
  on=await begin(p,'A01',1,5);
  r=await p.evaluate(async()=>{const sl=t=>new Promise(r=>setTimeout(r,t));const seen=[];let guard=0,first=null;
   while(G.on&&G.done<G.n&&guard++<30){for(let i=0;i<80&&G.on&&(!G.pk||G.lock);i++)await sl(100);if(!G.on||G.done>=G.n)break;for(let i=0;i<60&&ZQ.busy;i++)await sl(50);await sl(100);
    const c=G.cur,rep=LA2REP.isRep(c);seen.push(c.id+(rep?'*':''));if(first==null)first=c.id;LA2PZ.base=Date.now()-(c.id===first&&!rep?12000:500);
    const i0=G.i;PICK.choose(G.pk.opts.findIndex(o=>o.correct));for(let i=0;i<60&&G.on&&G.i===i0&&G.done<G.n;i++)await sl(100)}
   return{seen,firstN:seen.filter(x=>x.startsWith(first)).length}});
- t('R4 重複題 2 秒內第一次就對：後面還沒出的同一個詞取消（12 秒的詞只多出 1 次）',on&&r.firstN===2,r);
+ t('R4 v23.19.0 答對（12 秒才答對也一樣）不重複',on&&r.firstN===1,r);
  /* 口語題：老師在 3 秒後按「正確說出」→ 再出 1 次；1 秒內開口說對 → 不重複 */
  on=await begin(p,'B01',2,5);
  r=await p.evaluate(async()=>{const sl=t=>new Promise(r=>setTimeout(r,t));const wait=async()=>{for(let i=0;i<80&&(G.lock||!G.cur);i++)await sl(100);await sl(Math.max(0,700-(Date.now()-G.t0)));for(let i=0;i<80&&(LA2PZ.playing()||G.lock||Date.now()<ASR.skipUntil||Date.now()<(ASR.lockUntil||0)||!__srCur());i++)await sl(50)};

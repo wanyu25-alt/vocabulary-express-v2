@@ -54,11 +54,11 @@ window.LA2_CONFIG={
   {star:3,n:'自主排列',d:'聽完句子，自己選圖卡排進火車',ic:'🧩',act:'sentPick',p:{sx:'train',extra:2,ss:['S2','S3','S4']},hint:'念完整句；月台多 2 張干擾卡；第一次放錯後，該放的圖卡發亮',need:['sent'],impl:'built',stage:4,ok:'干擾圖卡 2 張（p.extra，教師 2026-12-11 確認）'}]},
  /* ---------- 口語 ---------- */
  {id:'B01',mode:'oral',n:'1｜詞彙提取站',ic:'💬',d:'看圖片，說出詞語',goal:'自主命名、詞彙提取',ind:['M4','M5','M7'],legacy:2,enabled:true,levels:[
-  {star:1,n:'引導說詞',d:'先自己想，卡住時會給提示',ic:'🖼️🗣️',act:'name',p:{hints:['P3v','P4v'],auto:'P3',sw:3,step:5},ad:{1:{sw:2,step:4},3:{sw:5,step:7}},hint:'3 秒沒說出念第一個注音，之後每 5 秒：第 1 個字 → 前 2 個字 → … → 整個詞（重複）',need:['name'],impl:'ready',stage:1,ok:'提示秒數：3 秒、之後每 5 秒，從聲音播完開始算（教師 2026-12-11 確認）'},
-  {star:2,n:'自主說詞',d:'自己想、自己說',ic:'🗣️',act:'name',p:{hints:['P3v'],auto:'P3',sw:15,noTurn:1},ad:{1:{sw:10},3:{sw:20}},hint:'15 秒沒說出，自動念首音一次；大人也可以按首音',need:['name'],impl:'ready',stage:1,ok:'15 秒沒說出自動念首音（教師 2026-12-11）'}]},
+  {star:1,n:'引導說詞',d:'先自己想，卡住時會給提示',ic:'🖼️🗣️',act:'name',p:{hints:['P3v','P4v'],auto:'P3',sw:3,step:5},ad:{1:{sw:2,step:4},3:{sw:5,step:7}},hint:'3 秒沒說出念第 1 個字，之後每 5 秒：前 2 個字 → … → 整個詞（重複）；不念注音（教師 2026-12-14）',need:['name'],impl:'ready',stage:1,ok:'提示秒數：3 秒、之後每 5 秒，從聲音播完開始算（教師 2026-12-11 確認）'},
+  {star:2,n:'自主說詞',d:'自己想、自己說',ic:'🗣️',act:'name',p:{hints:['P3v'],auto:'P3',sw:15,noTurn:1},ad:{1:{sw:10},3:{sw:20}},hint:'15 秒沒說出，自動念第 1 個字一次；大人也可以按提示（口語練習不念注音，教師 2026-12-14）',need:['name'],impl:'ready',stage:1,ok:'15 秒沒說出自動念首音（教師 2026-12-11）'}]},
  {id:'B02',mode:'oral',n:'2｜詞彙連結表達站',ic:'🙋',d:'聽問題，說出答案',goal:'問句理解、語意提取與口語表達',ind:['M1','M4','M8','M5'],legacy:3,enabled:true,levels:[
   {star:1,n:'聽問題、跟著說',d:'聽問題，再聽答案，跟著說出來',ic:'👂🗣️',act:'qaSay',p:{pic:1,model:1,hints:['P3v','P4v'],auto:'P3',sw:0.5,step:3},ad:{1:{sw:0.5,step:3},3:{sw:3,step:4}},hint:'圖片直接顯示；念完問題接著念答案（示範，不算提示），學生跟著說；沒說出每 3 秒再示範一次，最多 3 次，之後請大人確認（教師 2026-12-14 由「看圖回答」改成仿說）',need:['qa'],impl:'adapt',stage:3},
-  {star:2,n:'選擇後表達',d:'聽問題，先選圖片，再說出答案',ic:'👉🗣️',act:'pickSay',p:{qa:1,n:3,dist:'diff',clue:1,autoClue:1,nudge:1,ph:['R','P2','P4'],hints:['P3v','P4v'],auto:'P3',sw:3,step:5},ad:{1:{n:2,sw:2,step:4},3:{dist:'same',sw:5,step:7}},hint:'選圖同語意選擇；說的時候：3 秒沒說出念第一個注音，之後每 5 秒多念一個字',need:['qa'],impl:'built',stage:3}]},
+  {star:2,n:'選擇後表達',d:'聽問題，先選圖片，再說出答案',ic:'👉🗣️',act:'pickSay',p:{qa:1,n:3,dist:'diff',clue:1,autoClue:1,nudge:1,ph:['R','P2','P4'],hints:['P3v','P4v'],auto:'P3',sw:3,step:5},ad:{1:{n:2,sw:2,step:4},3:{dist:'same',sw:5,step:7}},hint:'選圖同語意選擇；說的時候：3 秒沒說出念第 1 個字，之後每 5 秒多念一個字（不念注音）',need:['qa'],impl:'built',stage:3}]},
  {id:'B03',mode:'oral',n:'3｜短語組合站',ic:'➕',d:'把詞語組合起來說',goal:'語言組合、語意組織及組合彈性',ind:['M4','M8','M9','M5'],legacy:4,enabled:true,levels:[
   {star:1,n:'雙元素組合',d:'兩張圖卡合起來說',ic:'②',act:'phrase',p:{kinds:['vo','pa','co'],hints:['P4v'],auto:'P3',sw:3,step:5},hint:'動作＋物品、人物＋動作、顏色＋物品；點圖卡聽詞語；3 秒念每張圖卡，之後每 5 秒念整個短語',need:['phrase'],impl:'built',stage:4},
   {star:2,n:'三元素組合',d:'三張圖卡合起來說',ic:'③',act:'phrase',p:{kinds:['pvo'],part:2,hints:['P4v'],auto:'P3',sw:10,step:10},hint:'人物＋動作＋物品；點圖卡聽詞語；10 秒念第一張圖卡，再 10 秒念前兩張，之後由大人幫忙',need:['phrase'],impl:'built',stage:4},
@@ -70,9 +70,9 @@ window.LA2_CONFIG={
   {star:3,n:'自主表達',d:'句子變長挑戰：火車加長，再說一次',ic:'🌟🗣️',act:'sentSay',p:{sx:'grow',ss:['S2','S3','S4'],hints:['P4v'],auto:'P3',sw:5,step:5},hint:'從短句開始說，過關後加掛車廂再說（最多 3 階）；5 秒沒說出念每張圖卡，之後每 5 秒念整句',need:['struct'],impl:'built',stage:4,ok:'S0–S4 依星級自動分配（教師 2026-12-10），p.ss 可調整'}]},
  /* ---------- 綜合 ---------- */
  {id:'C01',mode:'integ',n:'1｜詞彙整合站',ic:'🎯',d:'先聽詞選圖，再說出來',goal:'詞彙理解與提取的整合、不同表徵間的轉換',ind:['M1','M3','M4','M5'],legacy:1,enabled:true,levels:[
-  {star:1,n:'引導說詞',d:'選圖片，再跟著提示說',ic:'🖼️🗣️',act:'pickSay',p:{n:3,dist:'mix',nudge:1,hints:['P3v','P4v'],auto:'P3',sw:3,step:5},ad:{1:{pkN:2,sw:2,step:4},3:{pkDist:'near',sw:5,step:7}},hint:'3 秒沒說出念第一個注音，之後每 5 秒：第 1 個字 → 前 2 個字 → … → 整個詞',need:['name'],impl:'adapt',stage:1},
+  {star:1,n:'引導說詞',d:'選圖片，再跟著提示說',ic:'🖼️🗣️',act:'pickSay',p:{n:3,dist:'mix',nudge:1,hints:['P3v','P4v'],auto:'P3',sw:3,step:5},ad:{1:{pkN:2,sw:2,step:4},3:{pkDist:'near',sw:5,step:7}},hint:'3 秒沒說出念第 1 個字，之後每 5 秒：前 2 個字 → … → 整個詞（不念注音）',need:['name'],impl:'adapt',stage:1},
   {star:2,n:'自主說詞',d:'選圖片，再自己說',ic:'👂🗣️',act:'pickSay',p:{n:3,dist:'mix',hints:['P3v','P4v'],auto:'off',sw:15},ad:{1:{pkN:2,auto:'P3',noTurn:1},3:{pkDist:'near'}},hint:'必要時由大人按提示',need:['name'],impl:'adapt',stage:1},
-  {star:3,n:'自主辨認與表達',d:'選比較像的圖片，再自己說',ic:'🌟',act:'pickSay',p:{n:3,dist:'near',ph:['P1','P2'],hints:['P3v'],auto:'off',sw:15},ad:{1:{pkDist:'mix',auto:'P3',sw:20,noTurn:1},3:{pkN:4}},hint:'首音（由大人按）',need:['name'],impl:'adapt',stage:1,ok:'先不加入注音輸入（教師 2026-12-11）'}]},
+  {star:3,n:'自主辨認與表達',d:'選比較像的圖片，再自己說',ic:'🌟',act:'pickSay',p:{n:3,dist:'near',ph:['P1','P2'],hints:['P3v'],auto:'off',sw:15},ad:{1:{pkDist:'mix',auto:'P3',sw:20,noTurn:1},3:{pkN:4}},hint:'第 1 個字（由大人按；口語練習不念注音）',need:['name'],impl:'adapt',stage:1,ok:'先不加入注音輸入（教師 2026-12-11）'}]},
  {id:'C02',mode:'integ',n:'2｜語意整合站',ic:'💡',d:'聽問題，選一選、說一說',goal:'語意理解與口語表達的整合',ind:['M1','M4','M8','M5'],legacy:3,enabled:true,levels:[
   {star:1,n:'引導問答',d:'聽問題、選圖片，再跟著說',ic:'❓🖼️',act:null,p:{},hint:'引導口語回答',need:['qa'],impl:'new',stage:5,todo:'教材已有（詞彙連結站的問句題庫），題型尚未製作'},
   {star:2,n:'自選自答',d:'自己選答案，再自己說',ic:'👉🗣️',act:null,p:{},hint:'必要時提示',need:['qa'],impl:'new',stage:5,todo:'教材已有（詞彙連結站的問句題庫），題型尚未製作'},

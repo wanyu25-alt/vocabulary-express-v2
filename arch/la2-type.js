@@ -1,5 +1,5 @@
 /* 詞彙特快車｜注音打字站 ★★ 聽音打字（教師 2026-12-01 決定）
-   畫面：國字放大、圖片縮小、不顯示注音；打對的注音才出現在格子裡。
+   畫面：國字放大、圖片縮小（v23.19.0 教師要求圖片放大為原本 1.75 倍）、不顯示注音；打對的注音才出現在格子裡。
    聲音：先念詞，再一次念一個要打的音；安靜 params.typeRepeat 毫秒沒有打字就再念同一個音，不限次數，直到打出來。
    打對：念出打的那個音（打完一個字就念那個字），接著念下一個要打的音。逐音引導沿用 ZG／P40。 */
 if(LA2.on){
@@ -32,7 +32,7 @@ setInterval(T2.tick,200);
 {const st=document.createElement('style');st.textContent=`
 #mid.la2t2{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:6px}
 .la2t2 #la2tt{display:flex;align-items:center;justify-content:center;gap:12px}
-.la2t2 #la2tp{height:clamp(52px,9vh,84px);aspect-ratio:4/3;object-fit:contain;background:#fff;border-radius:12px;border:3px solid #fff;box-shadow:0 2px 8px #0003}
+.la2t2 #la2tp{height:clamp(91px,15.75vh,147px);aspect-ratio:4/3;object-fit:contain;background:#fff;border-radius:12px;border:3px solid #fff;box-shadow:0 2px 8px #0003}
 .la2t2 #hint .hz{font-size:var(--la2z,120px);line-height:1.12;font-weight:700;white-space:nowrap}
 .la2t2 #rep{font-size:18px;padding:4px 14px;min-height:40px;margin:0}
 .la2t2 #ans-col{max-width:100%}.la2t2 #word.ans{flex-wrap:wrap;justify-content:center;max-width:100%;gap:6px clamp(8px,1.6vw,22px)}

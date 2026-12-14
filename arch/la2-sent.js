@@ -244,7 +244,8 @@ SX.qMark=q=>{SX.qt={k:q,t:Date.now()};try{LA2O.ppStart()}catch(e){}};
 {const _a=LA2O.arm;LA2O.arm=function(){const sk=G.sk;try{if(sk&&G.cur&&G.cur._sx&&SX.sayOn()&&!(sk.lad&&sk.lad.i)){clearTimeout(sk.t);const q=G.rid+':'+G.i,x=G.cur._sx;
    let n=0;const w=()=>{if(G.sk!==sk||!G.on||G.lock||(sk.lad&&sk.lad.i))return;
     if(!(SX.qt&&SX.qt.k===q)||(x.mode==='swap'&&!x.on)){if(++n>(x.mode==='swap'?150:25)){_a.call(LA2O);return}sk.t=setTimeout(w,200);return}
-    sk.t=setTimeout(()=>LA2O.go(sk),Math.max(0,SX.qt.t+LA2O.first()*1000-Date.now()))};
+    /* v23.19.0：題目念完、畫面換成「換你說」才開始算第一個提示的秒數（念題目時說的已經不算，不再從開始念題目算起） */
+    _a.call(LA2O)};
    sk.t=setTimeout(w,150);return}}catch(e){console.warn('LA2 sent arm',e)}return _a.apply(this,arguments)}}
 SX.tapSay=i=>{if(!SX.sayOn()||G.lock||!RE.cur)return;const g=SX.segsOf()[i];if(!g)return;PH.say([SX.segSay(g)]);RE.hint('P3_card',{level:3,src:'tap',what:'點圖卡聽詞語：'+g.t});G.used.voice=true;try{SK.ui()}catch(e){}};
 /* 短語模組的圖卡：只回傳有圖片的（文字卡沒有圖） */
@@ -255,7 +256,10 @@ SX.tapSay=i=>{if(!SX.sayOn()||G.lock||!RE.cur)return;const g=SX.segsOf()[i];if(!
   if(x.mode==='swap'){if(!x.on)return;if(L.i===0){L.i=1;const g=SX.segsOf()[x.i];LA2O.play([SX.segSay(g)],'P3_card',{level:3,what:'新換上的那一節：'+g.t,partial:1},'聽聽看新的車廂');return}
    L.i++;sk.demo=true;if(!sk.used.includes('P4v'))sk.used.push('P4v');LA2O.play([SX.tts(G.cur._ph.say)],'P4_voice',{level:4,audio:'ai',what:'新句子示範（自動重複）'},'跟著說說看');return}
   if(x.mode==='tail'){if(L.i<tail.length){const k=++L.i;LA2O.play(tail.slice(0,k).map(SX.segSay),'P3_card',{level:3,what:k===1?'後半句第一個詞':'後半句前 '+k+' 個詞',partial:1},'聽聽看');return}}
-  else if(L.i===0){L.i=1;LA2O.play(mv.map(SX.segSay),'P3_card',{level:3,what:'每一張圖卡的詞語',partial:1},'聽聽看每一張圖卡');return}
+  else if(L.i===0){L.i=1;/* v23.19.0：已經打勾的車廂不再念，只念還沒說對的，並在車廂下面顯示詞語 */
+   const ph=G.cur._ph,hs=new Set([...PHR.hit()].map(i=>ph.si?ph.si[i]:i)),rest=it.segs.map((g,j)=>[g,j]).filter(([g,j])=>SX.mov(g)&&!hs.has(j)),use=rest.length?rest:it.segs.map((g,j)=>[g,j]).filter(([g])=>SX.mov(g));
+   use.forEach(([g,j])=>{try{PHR.lab(document.querySelector('#mid .sxc[data-i="'+j+'"]'),g.t)}catch(e){}});
+   LA2O.play(use.map(([g])=>SX.segSay(g)),'P3_card',{level:3,what:use.length===mv.length?'每一張圖卡的詞語':'還沒說對的圖卡',partial:1},use.length===mv.length?'聽聽看每一張圖卡':'聽聽看這幾張圖卡');return}
   L.i++;sk.demo=true;if(!sk.used.includes('P4v'))sk.used.push('P4v');LA2O.play([SX.tts(it.text)],'P4_voice',{level:4,audio:'ai',what:'整句示範（自動重複）'},'跟著說說看')}}
 {const _si=PHR.sayItem;PHR.sayItem=function(){if(G.cur&&G.cur._sx)return SX.tts(G.cur._ph.say);return _si.apply(this,arguments)}}
 /* 句子題不念「這是什麼」，畫面提示改成「請說出句子」 */

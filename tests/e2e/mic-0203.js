@@ -13,10 +13,10 @@ const during=(p,re,said)=>p.evaluate(async([re,said])=>{const sl=t=>new Promise(
  const o={busy:ZQ.busy,k:__z.map(x=>x.k)},n=S.recs.length,s0=S.rw.stars;__say(said);await sl(300);o.add=S.rw.stars-s0;o.lock=G.lock;await sl(1200);const x=S.recs[n]||{};o.dh=x.ext&&x.ext.oral&&x.ext.oral.duringHint;o.cls=x.sp&&x.sp.cls;return o},[re,said]);
 (async()=>{for(const[nm,eng]of[['chromium',chromium],['webkit',webkit]]){const b=await eng.launch();const p=await open(b);const t=(n,c,x)=>T(`[${nm}] ${n}`,c,x);
  await p.evaluate(()=>{window.__dur=2500});   /* 讓每段提示播比較久，才能在播放中說話 */
- await begin(p,'B01',1,'玉米濃湯');let r=await during(p,'^S:','玉米濃湯');
- t('M1 v23.18.0 播放「第一個注音」提示時說的不算（聽和說分開）',r.busy&&r.add===0,r);
+ await begin(p,'B01',1,'玉米濃湯');let r=await during(p,'^Y:','玉米濃湯');
+ t('M1 v23.19.0 播放「第 1 個字」提示時說的不算（聽和說分開）',r.busy&&r.add===0,r);
  await begin(p,'B01',1,'蘋果');r=await p.evaluate(async()=>{const sl=t=>new Promise(r=>setTimeout(r,t));for(let i=0;i<600&&!(__z.some(x=>/^W:/.test(x.k))&&ZQ.busy);i++)await sl(50);const o={busy:ZQ.busy,k:__z.map(x=>x.k)},s0=S.rw.stars;__say('蘋果');await sl(400);o.add=S.rw.stars-s0;
-  for(let i=0;i<100&&(ZQ.busy||Date.now()<ASR.skipUntil+100);i++)await sl(50);__say('蘋果');await sl(600);o.add2=S.rw.stars-s0;return o});
+  for(let i=0;i<160&&(ZQ.busy||Date.now()<ASR.skipUntil+100||LA2PS.k!=='speak'||!__srCur());i++)await sl(50);__say('蘋果');await sl(600);o.add2=S.rw.stars-s0;return o});
  t('M2 播放「整個詞」示範時聽到的不算（避免把喇叭聲當成學生說的）；播完再說就算',r.busy&&r.add===0&&r.add2===1,r);
  await begin(p,'B01',1,'玉米濃湯');r=await p.evaluate(async()=>{const sl=t=>new Promise(r=>setTimeout(r,t));for(let i=0;i<200&&!(__z.length&&ZQ.busy);i++)await sl(50);for(let i=0;i<100&&ZQ.busy;i++)await sl(50);await sl(120);const s0=S.rw.stars,o={skip:ASR.skipUntil-Date.now()};for(let i=0;i<60&&(Date.now()<ASR.skipUntil+50||LA2PS.k!=='speak');i++)await sl(50);__say('玉米濃湯');await sl(500);o.add=S.rw.stars-s0;return o});
  t('M3 部分提示播完，1.3 秒內就換你說、可以回答',r.add===1&&r.skip<=1300,r);

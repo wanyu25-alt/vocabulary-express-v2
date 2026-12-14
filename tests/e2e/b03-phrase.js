@@ -12,7 +12,7 @@ const begin=(p,k,text)=>p.evaluate(async([k,text])=>{const sl=t=>new Promise(r=>
  /* ★ */
  let on=await begin(p,1,'洗蘋果');r=await p.evaluate(()=>({mode:S.set.mode,cards:document.querySelectorAll('#phc .phk').length,word:document.querySelector('#word').textContent,ps:{sw:PS().sw,step:PS().step},kinds:(()=>{const s=new Set(G.q.map(c=>c._ph&&c._ph.kind));return[...s]})()}));
  t('P2 ★：兩張圖卡、不顯示答案；一輪混合三種組合',on&&r.mode==='speak'&&r.cards===2&&r.word==='？'&&r.ps.sw===3&&r.ps.step===5,r);
- await p.waitForTimeout(14500);r=await p.evaluate(()=>({z:__z.map(x=>({d:x.t-__t0,k:x.k})),h:RE.cur.hints.map(h=>h.type)}));
+ await p.waitForTimeout(17500);/* v23.19.0 提示秒數從「換你說」才算，每一步多約 1.3 秒 */r=await p.evaluate(()=>({z:__z.map(x=>({d:x.t-__t0,k:x.k})),h:RE.cur.hints.map(h=>h.type)}));
  t('P3 ★：3 秒念每張圖卡，之後每 5 秒念整個短語',r.z.length>=3&&r.z[0].k==='W:洗+W:蘋果'&&r.z[0].d>=2500&&r.z[0].d<4800&&r.z[1].k==='PHR:洗蘋果'&&r.z[2].k==='PHR:洗蘋果'&&r.z[1].d-r.z[0].d>=4900&&r.h[0]==='P3_card'&&r.h.includes('P4_voice'),r);
  r=await p.evaluate(()=>{const j=a=>JSON.stringify(SK.match(a)||MV.judge(a));return{full:j(['洗蘋果']),more:j(['我要洗蘋果喔']),tone:j(['洗平鍋']),order:j(['蘋果洗']),part:j(['蘋果']),none:j(['小狗'])}});
  t('P4 判定：說到兩個詞且順序對就過；多說其他字也算；只差聲調也算；順序錯或只說一部分＝很接近；無關＝不算',r.full==='{"by":"phrase"}'&&r.more==='{"by":"phrase"}'&&r.tone==='{"by":"tone"}'&&/near/.test(r.order)&&/near/.test(r.part)&&r.none==='null',r);

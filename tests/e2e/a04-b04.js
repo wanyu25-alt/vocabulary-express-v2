@@ -10,10 +10,10 @@ const open=async(b,o={})=>{const c=await b.newContext({viewport:{width:1180,heig
   /* 這一題的正確放法（月台卡片的順序） */
   window.__ord=()=>{const st=G.pk.sx;return st.cars.map(c=>c.fill!=null?null:st.pool.findIndex(p=>!p.used&&LA2SX.key(p)===LA2SX.key(st.it.segs[c.i]))).filter(x=>x!=null)};
   window.__wrongK=()=>{const st=G.pk.sx,n=st.cars.findIndex(c=>c.fill==null),want=st.it.segs[st.cars[n].i];return st.pool.findIndex(p=>!p.used&&LA2SX.key(p)!==LA2SX.key(want))};
-  window.__next=async i0=>{const sl=t=>new Promise(r=>setTimeout(r,t));for(let k=0;k<120;k++){if(!G.on)return 'end';if(G.i!==i0&&!G.lock&&RE.cur)return 'next';await sl(100)}return 'stuck'};
+  window.__next=async i0=>{const sl=t=>new Promise(r=>setTimeout(r,t));for(let k=0;k<120;k++){if(!G.on||G.done>=G.n)return 'end';/* v23.19.0：5 題一輪不重複，最後一題後是過關畫面 */if(G.i!==i0&&!G.lock&&RE.cur)return 'next';await sl(100)}return 'stuck'};
   window.__idle=async()=>{const sl=t=>new Promise(r=>setTimeout(r,t));for(let i=0;i<60&&(ZQ.busy||SP.speaking||AM.cur||G.lock);i++)await sl(100)}});return p};
-const begin=(p,sid,k)=>p.evaluate(async([sid,k])=>{const sl=t=>new Promise(r=>setTimeout(r,t)),s=LA2.st(sid);__z.length=0;document.querySelectorAll('.ov').forEach(e=>e.remove());try{G.on=false;FL.end()}catch(e){}UI.navTo(1);await sl(200);
- {const m=FL.mem();m.range='pick';m.dim='theme';m.sel=m.sel||{};m.sel.theme=MAT.dims().theme.map(x=>x.id);m.cat='all'}/* v23.17.0 起沒有系統推薦：用全部主題 */FL.setW(5);UI.pick(s.mode);LA2.flow.toLevels(sid);LA2.flow.toSetup(sid,k);const b=document.querySelector('#fl_go');if(b)b.click();await sl(500);for(const x of [1,0]){const g=document.querySelector('[onclick="V2.prepGo('+x+')"]');if(g){g.click();await sl(800);break}}await sl(1200);window.__t0=Date.now();return G.on},[sid,k]);
+const begin=(p,sid,k,w)=>p.evaluate(async([sid,k,w])=>{const sl=t=>new Promise(r=>setTimeout(r,t)),s=LA2.st(sid);__z.length=0;document.querySelectorAll('.ov').forEach(e=>e.remove());try{G.on=false;FL.end()}catch(e){}UI.navTo(1);await sl(200);
+ {const m=FL.mem();m.range='pick';m.dim='theme';m.sel=m.sel||{};m.sel.theme=MAT.dims().theme.map(x=>x.id);m.cat='all'}/* v23.17.0 起沒有系統推薦：用全部主題 */FL.setW(w||5);UI.pick(s.mode);LA2.flow.toLevels(sid);LA2.flow.toSetup(sid,k);const b=document.querySelector('#fl_go');if(b)b.click();await sl(500);for(const x of [1,0]){const g=document.querySelector('[onclick="V2.prepGo('+x+')"]');if(g){g.click();await sl(800);break}}await sl(1200);window.__t0=Date.now();return G.on},[sid,k,w]);
 (async()=>{for(const[nm,eng]of[['chromium',chromium],['webkit',webkit]]){const b=await eng.launch();const p=await open(b);const t=(n,c,x)=>T(`[${nm}] ${n}`,c,x);
  /* 題庫 */
  let r=await p.evaluate(()=>{const it=LA2SX.items,bad=it.filter(x=>x.segs.some(g=>g.w&&!byId(g.w))).length,ws=new Set();it.forEach(x=>x.segs.forEach(g=>g.w&&ws.add(g.w)));const cnt={};it.forEach(x=>cnt[x.s]=(cnt[x.s]||0)+1);
@@ -21,14 +21,14 @@ const begin=(p,sid,k)=>p.evaluate(async([sid,k])=>{const sl=t=>new Promise(r=>se
   const fill=it.filter(x=>x.blank!=null),fbad=fill.filter(x=>{const a=byId(x.segs[x.blank].w);return (x.dx||[]).some(d=>{const c=byId(d);return !c||c.id===a.id})}).length;return{n:it.length,cnt,bad,ws:ws.size,lv,fbad}});
  t('S1 句子題庫 2,000 句以上、用到 900 個以上的詞；每張圖卡都有圖片；六個層級都可以玩，每層 300 個以上的詞可以出題；填空的干擾卡不是答案',r.n>=2000&&r.ws>=900&&!r.bad&&!r.fbad&&Object.values(r.lv).every(x=>x.built&&x.n>=300),r);
  /* ---------- A04 ★ ---------- */
- let on=await begin(p,'A04',1);const seen=new Set();let star0=await p.evaluate(()=>S.rw.stars);let firstOK=null,cmpOK=null,fillOK=null,wrongOK=null;
- for(let q=0;q<5;q++){r=await p.evaluate(async()=>{await __idle();const st=G.pk.sx,o={mode:st.mode,i:G.i,text:st.it.text};
+ let on=await begin(p,'A04',1,8);/* v23.19.0：5 題一輪不重複，題數加到 8 才一定兩種題目都出 */const seen=new Set();let star0=await p.evaluate(()=>S.rw.stars);let firstOK=null,cmpOK=null,fillOK=null,wrongOK=null;
+ for(let q=0;q<8;q++){r=await p.evaluate(async()=>{await __idle();const st=G.pk.sx,o={mode:st.mode,i:G.i,text:st.it.text};
    if(st.mode==='fill'){const ans=st.pool.filter(x=>x.ok>=0);o.uniq=ans.length===1&&st.pool.length===3;const a=byId(st.it.segs[st.blank].w);o.dcat=st.pool.filter(x=>x.ok<0).every(x=>byId(x.w).category!==a.category||byId(x.w).img!==a.img);
     const wk=st.pool.findIndex(x=>x.ok<0),t0=G.tries;document.querySelector(`.sxp[data-k="${wk}"]`).dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:1}));document.querySelector(`.sxp[data-k="${wk}"]`).dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));
     o.wrong=G.tries===t0+1&&st.dis.includes(wk)&&st.cars.every(c=>c.fill!=='x');const k=st.pool.findIndex(x=>x.ok>=0);LA2SX.place(k,null,'tap')}
    else{const sig=r=>r.map(g=>g.w||g.t).join();o.uniq=new Set(st.rows.map(sig)).size===st.rows.length&&st.rows.length>=2;const wk=(st.ans+1)%st.rows.length;LA2SX.row(wk);o.wrong=st.dis.includes(wk);LA2SX.row(st.ans)}
    o.go=await __next(o.i);return o});
-  seen.add(r.mode);if(r.mode==='fill')fillOK=(fillOK!==false)&&r.uniq&&r.dcat;else cmpOK=(cmpOK!==false)&&r.uniq;wrongOK=(wrongOK!==false)&&r.wrong&&r.go!=='stuck';if(q===0)firstOK=r}
+  if(process.env.DBG)console.log('ITEM',q,JSON.stringify(r));seen.add(r.mode);if(r.mode==='fill')fillOK=(fillOK!==false)&&r.uniq&&r.dcat;else cmpOK=(cmpOK!==false)&&r.uniq;wrongOK=(wrongOK!==false)&&r.wrong&&r.go!=='stuck';if(q===0)firstOK=r}
  r=await p.evaluate(()=>({gum:__gum,stars:S.rw.stars,rec:(S.recs.filter(x=>x.ext&&x.ext.la2&&x.ext.la2.sent).pop()||{}).ext}));
  t('A1 ★ 語句辨認：「句子填空」和「比一比」輪流出',on&&seen.has('fill')&&seen.has('cmp'),[...seen]);
  t('A2 ★ 填空：三張卡只有一張對，干擾卡和答案不同類；比一比：每一組都不一樣',fillOK!==false&&cmpOK!==false,{fillOK,cmpOK,firstOK});
@@ -102,7 +102,7 @@ const begin=(p,sid,k)=>p.evaluate(async([sid,k])=>{const sl=t=>new Promise(r=>se
  on=await begin(p,'B04',1);
  r=await p.evaluate(async()=>{const sl=t=>new Promise(r=>setTimeout(r,t)),k=()=>G.rid+':'+G.i;for(let i=0;i<80&&!(LA2SX.qt&&LA2SX.qt.k===k());i++)await sl(50);const t0=LA2SX.qt.t,first=LA2O.first()*1000;let end=0,hint=0;
   for(let i=0;i<120&&!hint;i++){if(!end&&!(ZQ.busy||SP.speaking||AM.cur))end=Date.now();if(RE.cur&&RE.cur.hints.length)hint=Date.now();await sl(50)}return{first,read:end-t0,hint:hint-t0}});
- t('B15 第一個提示的等待從開始念題目就算起（不是念完才算），也不會打斷題目',r.hint>0&&r.hint>=r.read-100&&r.hint>=r.first-300&&r.hint<r.first+900&&r.read>2000,r);
+ t('B15 v23.19.0 第一個提示的等待從題目念完、出現「換你說」才算起（教師 2026-12-14），也不會打斷題目',r.hint>0&&r.hint>=r.read+r.first&&r.hint<r.read+r.first+2500&&r.read>2000,r);
  await p.evaluate(()=>{window.__dur=180});
  /* ---------- B04 ★★ 換一節再說 ---------- */
  on=await begin(p,'B04',2);

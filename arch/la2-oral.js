@@ -17,8 +17,10 @@ O.hard=()=>!!(G.paused||document.querySelector('.ov'));
 O.held=(sk,k,why,max)=>{const now=Date.now();sk.hold=sk.hold||{};if(!why){sk.hold[k]=0;return false}if(!sk.hold[k])sk.hold[k]=now;return now-sk.hold[k]<max};
 O.go=sk=>{if(G.sk===sk)SK.tick()};
 /* 計時：等聲音播完，再等 sw（第一次）或 step 秒 */
+/* v23.19.0（教師 2026-12-14）：提示的秒數從畫面換成「🎤 換你說」才開始算（原本從聲音停就算，扣掉辨識準備的時間，「換你說」常常只出現 1 秒就又念下一個詞） */
+O.lis=()=>{try{const P=window.LA2PS;return !!(P&&P.on()&&P.k!=='speak'&&!P.pend())}catch(e){return false}};
 O.arm=()=>{const sk=G.sk;if(!sk)return;clearTimeout(sk.t);
- const w=()=>{if(G.sk!==sk||!G.on||G.lock)return;if(O.hard()||O.held(sk,'play',O.busy(),10000)){sk.t=setTimeout(w,200);return}sk.hold={};const L=sk.lad;sk.t=setTimeout(()=>O.go(sk),(L&&L.i===0?O.first():O.sec())*1000)};
+ const w=()=>{if(G.sk!==sk||!G.on||G.lock)return;if(O.hard()||O.held(sk,'play',O.busy(),10000)||O.held(sk,'ph',O.lis(),6000)){sk.t=setTimeout(w,200);return}sk.hold={};const L=sk.lad;sk.t=setTimeout(()=>O.go(sk),(L&&L.i===0?O.first():O.sec())*1000)};
  sk.t=setTimeout(w,(O.qrep()||CLZ.is())&&!(sk.lad&&sk.lad.i)?900:150)};   /* 聽問題的題型：問題在出題後 0.5 秒才開始念，先等它開始 */
 /* 自動提示的計時只由這裡控制：環境聲音、「有聽到你的聲音」、說錯等其他地方要求重新計時，一律不理會（原本教室有聲音就會一直重算，空等很久） */
 {const _a=SK.arm;SK.arm=function(){if(O.on()){if(G.sk&&G.sk.lad)return;return O.arm()}return _a.apply(this,arguments)}}
@@ -42,11 +44,17 @@ O.step=()=>{const sk=G.sk,c=G.cur,L=sk.lad,n=O.n(c);
  if(c&&c._ph&&window.LA2PH)return LA2PH.step(sk);
  /* 自主問答：沒說出就再念一次問題（不算提示，記在 clzAuto） */
  if(O.qrep()){L.i++;try{O.ppStart();CLZ.play(0);if(RE.cur)RE.cur.clzAuto=(RE.cur.clzAuto||0)+1}catch(e){}SK.msg('再聽一次問題');O.arm();return}
- if(L.i===0){L.i=1;const f=PH.first(c);if(f){if(!sk.used.includes('P3v'))sk.used.push('P3v');O.play([f],'P3_voice',{level:3,audio:f.st,what:f.what,partial:1},'聽聽看第一個音');return}}
+ /* v23.19.0（教師 2026-12-14）：口語練習不念注音首音（說話時不會說注音），直接從「第一個字」開始 */
+ if(L.i===0)L.i=1;
  if(L.i>=1&&L.i<n){const k=L.i,a=O.prefix(c,k);if(a){L.i++;for(let i=0;i<k;i++)if(!L.ch.includes(i))L.ch.push(i);
   O.play(a,'P3_char',{level:3,audio:a.some(x=>x.src==='tts')?'ai':'human',what:k===1?'第 1 個字':'前 '+k+' 個字',n:k,of:n,partial:1},k===1?'聽聽看第一個字':'聽聽看前 '+k+' 個字');return}}
  L.i=n+1;const w=PH.word(c);sk.demo=true;if(!sk.used.includes('P4v'))sk.used.push('P4v');
  O.play([w],'P4_voice',{level:4,audio:w.st,what:'完整詞彙示範（自動重複）'},'跟著說說看')};
+/* v23.19.0：大人按「首音」也改念第一個字（口語練習不念注音）；一個字的詞念整個詞 */
+O.firstChar=c=>{const a=O.prefix(c,1);return a&&a.length?a:null};
+{const _g=SK.give;SK.give=function(id,src){try{if(id==='P3v'&&O.on()&&G.sk&&!G.lock&&RE.cur&&G.cur&&!G.cur._ph&&!(window.CLZ&&CLZ.is&&CLZ.is()&&!CLZ.st().shown)){const c=G.cur,n=O.n(c),a=n>1?O.firstChar(c):null;
+   if(a){PH.say(a);RE.hint('P3_char',{level:3,src:src||'button',audio:a.some(x=>x.src==='tts')?'ai':'human',what:'第 1 個字',n:1,of:n,partial:1});if(!G.sk.used.includes('P3v'))G.sk.used.push('P3v');G.used.voice=true;SK.msg('聽聽看第一個字');try{SK.ui()}catch(e){}return true}
+   return _g.call(this,'P4v',src)}}catch(e){console.warn('LA2 firstChar',e)}return _g.apply(this,arguments)}}
 /* p.noTurn（詞彙提取站 ★★，教師 2026-12-11）：逾時直接念首音，不先說「換你說」（否則要 2 倍時間才有首音） */
 {const _s=SK.start;SK.start=function(){const r=_s.apply(this,arguments);try{const l=LA2.curLv();if(G.sk&&l&&l.p.noTurn)G.sk.gvT=1}catch(e){}return r}}
 {const _t=SK.tick;SK.tick=function(){const sk=G&&G.sk;

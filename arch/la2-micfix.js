@@ -136,7 +136,8 @@ MF.hush=()=>{try{if(MF.droid()&&S.set.mode==='speak'&&(ASR.r||ASR.on)){MF.pz=1;s
    正在念整個詞（或每一張圖卡）的提示時不開，等念完。 */
 /* v23.18.0 念題目時不再提早開始聽（教師 2026-12-14：聽和說分開），播完才由 MF.resume 開始 */
 MF.mid=now=>{if(!(window.LA2O&&LA2O.DURING))return;if(!MF.pz||now-MF.bt<600||ASR.r||ASR.on||!G.on||G.lock||G.paused)return;try{if(window.LA2O&&LA2O.reveal())return}catch(e){}MF.pz=0;try{asrStart(true)}catch(e){}if(!ASR.on)MF.pz=1};
-MF.resume=()=>{if(!MF.pz||ASR.r||ASR.on||!G.on||G.lock||G.paused||S.set.mode!=='speak'||MV.busy())return;MF.pz=0;try{asrStart()}catch(e){}};
+/* v23.19.0：等畫面換成「🎤 換你說」才重開麥克風（兩段語音中間的空檔不開，Android 不會一直響提示音） */
+MF.resume=()=>{if(!MF.pz||ASR.r||ASR.on||!G.on||G.lock||G.paused||S.set.mode!=='speak'||MV.busy())return;try{if(window.LA2PS&&LA2PS.on()&&!LA2PS.ready())return}catch(e){}MF.pz=0;try{asrStart()}catch(e){}};
 /* 沒有網頁麥克風時，不顯示「點一下啟用麥克風，才會有聲音動畫」（聲波由語音辨識驅動） */
 /* v23.17.0 各裝置一樣：Android 念題目時暫停辨識（念完自動再聽），按鈕仍顯示「🎤 重新聆聽」，和 iPad、電腦相同，不會變成綠色「開始聆聽」 */
 {const _b=asrBtn;asrBtn=function(){const r=_b.apply(this,arguments);try{const b=$('#asrb');if(b&&MF.pz&&MF.droid()&&G.on&&!ASR.fatal&&!ASR.gave){b.className='btn alt';b.textContent='🎤 重新聆聽'}}catch(e){}return r}}
