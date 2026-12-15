@@ -42,4 +42,9 @@ if(window.LA2MT&&LA2MT.tap){const M=LA2MT,_t=M.tap;M.tap=function(){PZ.mark();re
   try{if(d&&(d.pick||d.speak)&&S.recs.length>n){const rec=S.recs[S.recs.length-1];rec.ext=rec.ext||{};rec.ext.praise={fast:!!d.fast,ms:d.ms,...(d.by?{by:d.by}:{})}}}catch(e){}return r}}
 /* 只攔「答對囉」（★★★ 看圖選字念完詞語後一律說，PZ.forceOk，教師 2026-12-10）；其他語音（再一次喔、恭喜過關…）完全不動 */
 {const _a=AM.say;AM.say=function(k,o){o=o||{};if(k==='ok'&&!o.test&&!PZ.forceOk){try{const d=PZ.last;if(G&&G.on&&!(d&&d.key===PZ.k()&&d.fast))return false}catch(e){}}return _a.call(this,k,o)}}
+/* v23.20.0（教師 2026-12-15）：過關、星星、答對的音效太大聲，蓋過題目和提示的語音。
+   量測：錄音的「答對囉／恭喜過關」比題目語音小聲，問題在合成音效——用 2000～4000 赫茲的高音（平板喇叭與人耳最敏感的範圍），聽起來比語音大聲很多。
+   做法：所有合成音效先整體降低（×PZ.FXK），再把 1800 赫茲以上的高音壓低 9 dB；音量仍跟著「提示音與 AI 語音音量」一起調整。 */
+PZ.FXK=.55;
+AM.bus=()=>{if(!AM.b){const g=ac.createGain();g.gain.value=PZ.FXK;let out=g;try{const f=ac.createBiquadFilter();f.type='highshelf';f.frequency.value=1800;f.gain.value=-9;g.connect(f);out=f}catch(e){}out.connect(ac.destination);AM.b=g}return AM.b};
 }

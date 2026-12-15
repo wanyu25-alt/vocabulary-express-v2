@@ -43,16 +43,16 @@ PHR.sayItem=()=>({k:'PHR:'+G.cur._ph.say,tts:G.cur._ph.say,src:'tts',st:'ai'});
 PHR.tap=i=>{if(!PHR.on()||G.lock||!RE.cur)return;const c=PHR.cards()[i];if(!c)return;PH.say([PH.word(c)]);try{PHR.lab(PHR.el(i),G.cur._ph.words[i]||c.text)}catch(e){}RE.hint('P3_card',{level:3,src:'tap',what:'點圖卡聽詞語：'+c.text});G.used.voice=true;try{SK.ui()}catch(e){}};
 /* ---------- 自動提示（由 la2-oral.js 的計時呼叫） ---------- */
 /* v23.19.0（教師 2026-12-14）：已經說對（打勾）的圖卡不再念；只念還沒說對的，並在那張圖卡下面顯示詞語，讓孩子知道那張圖是什麼 */
-PHR.miss=()=>{const s=PHR.hit();return PHR.cards().map((c,i)=>i).filter(i=>!s.has(i))};
+PHR.miss=()=>{const s=PHR.hit();return G.cur._ph.words.map((w,i)=>i).filter(i=>!s.has(i))};   /* 用詞的位置（句子裡的文字卡沒有圖，不能用圖卡清單的位置） */
 PHR.step=sk=>{const L=sk.lad,cs=PHR.cards(),l=LA2.curLv(),max=l&&l.p.part,ms=PHR.miss(),say=ix=>{ix.forEach(i=>PHR.lab(PHR.el(i),G.cur._ph.words[i]||cs[i].text));return ix.map(i=>PH.word(cs[i]))};
  if(max){/* ★★：一次多念一張「還沒說對」的圖卡，最多 max 次，之後等大人 */
   if(L.i<max&&ms.length){const k=Math.min(++L.i,ms.length),ix=ms.slice(0,k);LA2O.play(say(ix),'P3_card',{level:3,what:ix.map(i=>'第 '+(i+1)+' 張').join('、')+'圖卡',cards:ix,partial:1},ix.length===1?'聽聽看這一張圖卡':'聽聽看這幾張圖卡');return}
   SK.msg('需要大人幫忙嗎？可以按提示或確認按鈕');const a=$('#spadult');if(a)a.classList.add('att');return}
  /* ★：先念還沒說對的圖卡，之後念整個短語（重複） */
  if(L.i===0){L.i=1;const ix=ms.length?ms:cs.map((c,i)=>i);LA2O.play(say(ix),'P3_card',{level:3,what:ix.length===cs.length?'每一張圖卡的詞語':'還沒說對的圖卡',cards:ix,partial:ix.length<cs.length?1:undefined},'聽聽看'+(ix.length===cs.length?'每一張圖卡':'這'+(ix.length===1?'一張':'幾張')+'圖卡'));return}
- L.i++;sk.demo=true;if(!sk.used.includes('P4v'))sk.used.push('P4v');LA2O.play([PHR.sayItem()],'P4_voice',{level:4,audio:'ai',what:'短語示範（自動重複）'},'跟著說說看')};
+ L.i++;sk.demo=true;if(!sk.used.includes('P4v'))sk.used.push('P4v');LA2O.play([].concat(PHR.sayItem()),'P4_voice',{level:4,audio:'ai',what:'短語示範（自動重複）'},'跟著說說看')};
 /* 大人按「完整示範」：念整個短語 */
-{const _g=SK.give;SK.give=function(id,src){if(PHR.on()&&id==='P4v'&&G.sk&&!G.lock){PH.say([PHR.sayItem()]);G.sk.demo=true;if(!G.sk.used.includes('P4v'))G.sk.used.push('P4v');RE.hint('P4_voice',{level:4,src:src||'button',what:'短語示範'});G.used.voice=true;SK.msg('跟著說說看');try{SK.ui()}catch(e){}return true}return _g.apply(this,arguments)}}
+{const _g=SK.give;SK.give=function(id,src){if(PHR.on()&&id==='P4v'&&G.sk&&!G.lock){PH.say([].concat(PHR.sayItem()));G.sk.demo=true;if(!G.sk.used.includes('P4v'))G.sk.used.push('P4v');RE.hint('P4_voice',{level:4,src:src||'button',what:'短語示範'});G.used.voice=true;SK.msg('跟著說說看');try{SK.ui()}catch(e){}return true}return _g.apply(this,arguments)}}
 /* ---------- 判定：每個詞都說到、順序對；只差聲調也算 ---------- */
 PHR.base=s=>(s||'').replace(/[ˊˇˋ˙]/g,'');
 PHR.find=(hz,z,from,exact)=>{for(let i=from;i+z.length<=hz.length;i++){let ok=true;for(let k=0;k<z.length;k++){const a=hz[i+k],b=z[k];if(exact?a!==b:PHR.base(a)!==PHR.base(b)){ok=false;break}}if(ok)return i+z.length}return -1};
@@ -85,6 +85,16 @@ PHR.mark=()=>{try{if(!PHR.on())return;PHR.labs();const s=PHR.hit();s.forEach(i=>
 {const _r=asrRes;asrRes=function(e){try{if(PHR.on()&&!G.lock&&!G.paused&&RE.cur&&!(window.LA2O&&LA2O.talk&&LA2O.talk())){const alts=[];for(let i=e.resultIndex||0;i<e.results.length;i++){const r=e.results[i];if(r)for(const x of r)alts.push(nz(x.transcript))}
    const s=PHR.hit();PHR.hits(alts).forEach(i=>s.add(i));PHR.mark()}}catch(x){console.warn('LA2 phrase hit',x)}return _r.apply(this,arguments)}}
 setInterval(PHR.mark,250);
+/* v23.20.0（教師 2026-12-15）：說了一部分（有的圖卡打勾、有的沒有），停下來 1.5 秒就念「還沒打勾」的圖卡（圖卡發亮往上浮、下面出現詞語），
+   不用等提示秒數，也不是從第一張念起。同一組打勾狀態只念一次；短語組合站、語句表達站都適用。 */
+PHR.sayI=i=>{const ph=G.cur._ph,id=ph.ids[i],c=id&&byId(id),w=ph.words[i];return c&&c.text===w?PH.word(c):{k:'PHR:'+w,tts:w,src:'tts',st:'ai'}};
+PHR.qArm=()=>{const k=PHR.hk(),sig=()=>k+'|'+[...PHR.hit()].sort().join();if(PHR.qs===sig())return;clearTimeout(PHR.qt);
+ PHR.qt=setTimeout(function w(){if(PHR.hk()!==k||!PHR.on()||G.lock||!G.sk||!RE.cur)return;if(ZQ.busy||SP.speaking||AM.cur||G.paused){PHR.qt=setTimeout(w,300);return}
+  const ms=PHR.miss();if(!ms.length||!PHR.hit().size||PHR.qs===sig())return;PHR.qs=sig();const ph=G.cur._ph;ms.forEach(i=>PHR.lab(PHR.el(i),ph.words[i]));
+  LA2O.play(ms.map(PHR.sayI),'P3_card',{level:3,what:'說了一部分，念還沒說對的圖卡：'+ms.map(i=>ph.words[i]).join('、'),cards:ms,partial:1,quick:1},'還沒說到的是這'+(ms.length===1?'一張':'幾張')+'，聽聽看')},PHR.QMS)};
+PHR.QMS=1500;
+{const _r=asrRes;asrRes=function(e){const r=_r.apply(this,arguments);try{if(PHR.on()&&!G.lock&&!G.paused&&RE.cur&&G.sk){let fin=false;for(let i=e.resultIndex||0;i<e.results.length;i++)if(e.results[i]&&e.results[i].isFinal)fin=true;
+   if(fin&&PHR.hit().size&&PHR.miss().length)PHR.qArm()}}catch(x){console.warn('LA2 phrase quick',x)}return r}}
 /* ---------- 紀錄 ---------- */
 {const _c=RE.close;RE.close=function(){PHR.k0=PHR.hk();const x=PHR.on()&&G.cur._ph,rec=_c.apply(this,arguments);try{if(rec&&x&&rec.ext&&rec.ext.la2)rec.ext.la2.phrase={text:x.say,kind:x.kind,words:x.words,hit:PHR.H&&PHR.H.k===PHR.k0?[...PHR.H.s].sort():[]}}catch(e){}return rec}}
 (()=>{const st=document.createElement('style');st.textContent=

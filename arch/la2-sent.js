@@ -52,7 +52,7 @@ SX.cands=(c,l,mode)=>{if(!SX.ok||!c||!l)return[];const ss=l.p.ss||['S1'],off=SX.
  if(m==='fill')return L.filter(it=>{const i=SX.fillI(it,c);return i>=0&&(i===it.blank?SX.dxs(it).length>=2:SX.fdx(it,i).length>=2)});
  if(m==='cmp')return L.filter(it=>it.s!=='S0'&&SX.alts(it).length>=1);
  if(m==='tail')return L.filter(it=>{const mv=it.segs.filter(SX.mov);return mv.length>=2&&mv[mv.length-1].w===c.id&&it.s!=='S0'});
- if(m==='swap')return L.filter(it=>SX.vxOk(it).length&&it.s!=='S0');
+ if(m==='swap')return L.filter(it=>it.s!=='S0'&&SX.swapPos(it).length);
  if(m==='grow')return L.filter(it=>it.dn&&SX.chain(it).length>=2&&SX.chain(it)[SX.chain(it).length-1].segs.some(g=>g.w===c.id));
  return L.filter(it=>it.s!=='S0'&&it.segs.filter(SX.mov).length>=2)};
 SX.modes=l=>{const m=SX.mode0(l);return m==='pick'?['fill','cmp']:[m]};
@@ -61,6 +61,40 @@ SX.reset=()=>{SX._f={}};
 /* 換一節再說（B04 ★★，教師 2026-12-11）：題庫的 vx＝換掉一節車廂後的新句子（都有錄音） */
 SX.vxOk=it=>(it.vx||[]).filter(v=>!SX.alike(v.w,(it.segs[v.i]||{}).w)&&SX.card(v.w)&&it.segs[v.i]&&SX.card(it.segs[v.i].w||'')!==null);
 SX.vseg=(it,v)=>it.segs.map((g,i)=>i===v.i?{t:byId(v.w).text,w:v.w}:g);
+/* v23.20.0（教師 2026-12-15）換一節改成「隨機換一節」：原本只用題庫準備的換法，而且為了保留題目的詞，幾乎都換第一節（人物）。
+   現在每一節都可能換：人物 → 其他人物；物品 → 這個動作可以用、也符合前面形容（例：粉紅色的櫻花 → 粉紅色的桃子）的物品；顏色 → 這個物品也會有的顏色。
+   依據：語言屬性資料（acts＝這個東西可以做的動作、feat／短語＝特徵）。有形容（例：粉紅色的）時，「看」可以接任何有這個特徵的具體物品。
+   連續 2 題第一次就說對、而且說得快 → 下一題一次換兩節；沒說好就回到換一節。 */
+SX.GV=new Set(['看']);
+SX.NOSEM=new Set(['人物','職業','身體','地點','動作','顏色','形狀','數量','時間','方位','特徵','感覺','情緒','需求','禮貌用語','其他']);
+SX.FAST=6500;   /* 從念「換了一節，說說看新的句子」開始算，幾毫秒內說對算快 */
+SX.meta=id=>{try{return LM.map.get(id)||{}}catch(e){return{}}};
+SX.isP=id=>{try{return PHR.person(byId(id))||(SX.meta(id).sem||[]).some(x=>x==='人物'||x==='職業')}catch(e){return false}};
+SX.occ=id=>(SX.meta(id).sem||[]).includes('職業');
+SX.mtx=id=>{const m=SX.meta(id);return[(m.feat||[]).join('/'),(m.phrase||[]).flatMap(p=>p.with||[]).join('/')].join('/')};
+SX.attr=(nid,adj)=>{const k=(adj||'').replace(/的$/,'');if(!k)return false;const t=SX.mtx(nid);let b=k.replace(/色$/,'');const rd=b.length===2&&b[0]===b[1]?b[0]:null;let T=t;if(b==='紅')T=T.replace(/粉紅/g,'');
+ if(T.includes(b))return true;if(b==='粉紅'&&/粉粉/.test(t))return true;return !!(rd&&T.includes(rd))};
+SX.vOk=(id,v,mod)=>{if(!v)return false;if(mod&&SX.GV.has(v))return true;const m=SX.meta(id);return (m.acts||[]).some(a=>a.w===v)||(m.phrase||[]).some(p=>p.p==='動詞+名詞'&&(p.with||[]).includes(v))};
+SX.nouns=()=>{const n=(S.cards||[]).length;if(SX._nn&&SX._nnN===n)return SX._nn;SX._nnN=n;return SX._nn=(S.cards||[]).filter(d=>{const m=SX.meta(d.id);return SX.card(d.id)&&!d.part&&(m.pos||[]).includes('名詞')&&!SX.isP(d.id)&&(m.sem||[]).length&&!(m.sem||[]).some(x=>SX.NOSEM.has(x))}).map(d=>d.id)};
+SX.swapPos=it=>{if(it._swp)return it._swp;const segs=it.segs,out=[],has=new Set(segs.map(g=>g.w).filter(Boolean));
+ segs.forEach((g,i)=>{if(!g.w||!SX.card(g.w))return;const cur=g.w,nx=segs[i+1],pv=segs[i-1],sw=(it.sw&&it.sw[i])||[];let C=[];
+  if(SX.isP(cur)){const oc=SX.occ(cur);C=oc?[]:sw.filter(id=>SX.isP(id)&&!SX.occ(id))}   /* 職業人物（警察開警車）只用題庫準備好的換法；家人換家人 */
+  else if(/的$/.test(g.t)&&nx&&nx.w&&/色$/.test((byId(cur)||{}).text||''))C=sw.filter(id=>/色$/.test((byId(id)||{}).text||'')&&SX.attr(nx.w,byId(id).text));
+  else if(g.t===it.o||(i===segs.length-1&&!/的$/.test(g.t))){const mod=pv&&/的$/.test(pv.t)&&pv.w?pv.t:null,P=new Set([...sw,...SX.nouns()]);
+   C=[...P].filter(id=>!SX.isP(id)&&SX.vOk(id,it.v,mod)&&(!mod||SX.attr(id,mod)))}
+  C=C.filter(id=>{const d=SX.card(id),o=SX.card(cur);return d&&id!==cur&&!has.has(id)&&(!o||d.img!==o.img)&&!SX.alike(id,cur)});
+  if(C.length)out.push({i,ids:[...new Set(C)]})});
+ for(const v of SX.vxOk(it)){let o=out.find(x=>x.i===v.i);if(!o){o={i:v.i,ids:[]};out.push(o)}if(!o.ids.includes(v.w))o.ids.push(v.w)}
+ return it._swp=out};
+SX.pickSwap=(it,n)=>{const P=shuffle(SX.swapPos(it).slice()),ch=[];for(const p of P){if(ch.length>=n)break;
+  if(ch.some(c=>{const a=Math.min(c.i,p.i);return Math.abs(c.i-p.i)===1&&/的$/.test(it.segs[a].t)}))continue;   /* 顏色和它後面的物品不同時換 */
+  ch.push({i:p.i,w:p.ids[Math.random()*p.ids.length|0]})}return ch.length?ch.sort((a,b)=>a.i-b.i):null};
+SX.vsegN=(it,ch)=>it.segs.map((g,i)=>{const c=ch.find(x=>x.i===i);if(!c)return g;let t=(byId(c.w)||{}).text||g.t;if(/的$/.test(g.t)&&!/的$/.test(t))t+='的';return{t,w:c.w}});
+SX.chText=(it,ch)=>{const v=ch.length===1&&(it.vx||[]).find(x=>x.i===ch[0].i&&x.w===ch[0].w);return v?v.text:SX.vsegN(it,ch).map(g=>g.t).join('')};
+SX.chOf=x=>x.ch||[{i:x.i,w:x.w}];
+/* 新句子沒有預先錄好的整句錄音時，改成一個詞一個詞念（每個詞都有錄音） */
+SX.sayS=(t,segs)=>{try{if(window.P32&&P32.has&&!P32.has(t)&&segs&&segs.length)return segs.map(SX.segSay)}catch(e){}return[SX.tts(t)]};
+SX.stk=null;SX.two=()=>!!(SX.stk&&SX.stk.rid===G.rid&&SX.stk.n>=2);
 /* 變長挑戰：從最短的句子到這一句 */
 SX.chain=it=>{const a=[it];let x=it;for(let k=0;k<4&&x&&x.dn;k++){x=SX.idx.get(x.dn);if(x&&SX.usable(x))a.unshift(x);else break}return a};
 /* 比一比：把一張圖卡換成別的（換了就不對） */
@@ -151,16 +185,22 @@ SX.down=e=>{const b=e.currentTarget,k=+b.dataset.k,st=SX.st();if(!st||!G.on||G.l
  b.addEventListener('pointermove',mv);b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up)};
 SX.carAt=(x,y)=>{const els=document.elementsFromPoint?document.elementsFromPoint(x,y):[document.elementFromPoint(x,y)];for(const el of els){const c=el&&el.closest&&el.closest('.sxc');if(c&&!c.classList.contains('full'))return c}return null};
 SX.key=p=>p.w||p.t;
+/* v23.20.0：點圖卡念出來；「答對了／再一次喔」等詞念完才說（借用 la2-pictap.js 的 PT.hold），念的時候不被停掉 */
+SX.tapSay0=items=>{const PT=window.LA2PT;let res;const pr=new Promise(r=>res=r);let ended=0;const h=PT?{k:PT.k(),v:null}:null;if(PT)PT.hold=h;
+ const end=()=>{if(ended)return;ended=1;pr.done=1;if(PT&&PT.hold===h){PT.hold=null;PT.out(h)}res()};try{PH.say(items,end)}catch(e){end()}setTimeout(end,Math.max(4000,items.length*1600));pr.end=end;return pr};
+SX.quiet=(S0,fn)=>{const zs=ZQ.stop;if(!S0.done)ZQ.stop=()=>{};try{fn()}finally{ZQ.stop=zs}};
 /* 放一張卡：j＝車廂（null＝下一節空的） */
 SX.place=(k,j,how)=>{const st=SX.st();if(!st||!G.on||G.lock||G.paused||!RE.cur)return;const p=st.pool[k];if(!p||p.used||st.dis.includes(k))return;st.taps++;
  if(j==null)j=st.cars.findIndex(c=>c.fill==null);const car=st.cars[j];if(!car||car.fill!=null)return;RE.input();
  const g=st.it.segs[car.i],good=SX.key(p)===SX.key(g)&&(st.mode!=='train'||!st.seg||j===st.cars.findIndex(c=>c.fill==null));
+ /* v23.20.0（教師 2026-12-15）：點到哪一張圖卡就念哪一張（對的、錯的、最後一張都念；原本只有放對、而且不是最後一張才念） */
+ const S0=SX.tapSay0([SX.segSay(p)]);
  G.pk.ch.push({k,car:j,w:p.w||p.t,ok:good,how,at:Date.now()-RE.cur.t0});
  if(good){car.fill=k;p.used=1;st.glow=-1;clearTimeout(st.gt);SX.show(false);try{SX.ding(j)}catch(e){}
-  const left=st.cars.some(c=>c.fill==null);if(!left){const q=G.rid+':'+G.i;setTimeout(()=>{if(G.on&&!G.lock&&G.rid+':'+G.i===q)ok()},st.seg?900:600);return}
-  if(st.mode==='train'&&st.seg)setTimeout(()=>{if(SX.st()===st&&!G.lock)SX.playUnit(st)},450);else try{PH.say([SX.segSay(g)])}catch(e){}
+  const left=st.cars.some(c=>c.fill==null);if(!left){const q=G.rid+':'+G.i;setTimeout(()=>{if(G.on&&!G.lock&&G.rid+':'+G.i===q)SX.quiet(S0,ok)},st.seg?900:600);return}
+  if(st.mode==='train'&&st.seg)S0.then(()=>setTimeout(()=>{if(SX.st()===st&&!G.lock)SX.playUnit(st)},250));
   if(st.seg)SX.guide(st);return}
- st.wrong++;G.tries++;wrongHit();if(st.mode==='fill')st.dis.push(k);
+ st.wrong++;G.tries++;SX.quiet(S0,wrongHit);if(st.mode==='fill')st.dis.push(k);
  SX.show(false);const e=document.querySelector(`.sxp[data-k="${k}"]`);if(e){e.classList.add('no');setTimeout(()=>e.classList.remove('no'),600)}
  const m=$('#msg');if(m){m.style.color='#2f6fe4';m.textContent=st.mode==='fill'?'再聽一聽，選另一張':'再聽一聽，這一節要放哪一張？'}
  /* 自主排列：第一次放錯後，該放的卡發亮 */
@@ -170,7 +210,8 @@ SX.ding=j=>{const e=document.querySelector(`.sxc[data-j="${j}"]`);if(e){e.classL
 SX.tapCar=j=>{const st=SX.st();if(!st||!st.cars)return;const car=st.cars[j];if(!car)return;const g=st.it.segs[car.i];if(car.fill!=null||G.lock){try{PH.say([SX.segSay(g)])}catch(e){}}};
 /* 比一比：點一組 */
 SX.row=k=>{const st=SX.st();if(!st||!G.on||G.lock||G.paused||!RE.cur||st.dis.includes(k))return;RE.input();st.taps++;G.pk.ch.push({row:k,ok:k===st.ans,at:Date.now()-RE.cur.t0});
- if(k===st.ans){ok();return}st.wrong++;G.tries++;st.dis.push(k);wrongHit();SX.show(false);const m=$('#msg');if(m){m.style.color='#2f6fe4';m.textContent='再聽一聽，選另一組'}};
+ const S0=SX.tapSay0((st.rows[k]||[]).map(SX.segSay));
+ if(k===st.ans){SX.quiet(S0,ok);return}st.wrong++;G.tries++;st.dis.push(k);SX.quiet(S0,wrongHit);SX.show(false);const m=$('#msg');if(m){m.style.color='#2f6fe4';m.textContent='再聽一聽，選另一組'}};
 /* 分段排列：4 秒沒放，該放的卡輕輕發亮（記為提示） */
 SX.guide=st=>{clearTimeout(st.gt);const q=G.rid+':'+G.i;st.gt=setTimeout(function w(){if(SX.st()!==st||G.lock||G.rid+':'+G.i!==q)return;if(ZQ.busy||SP.speaking||AM.cur||G.paused){st.gt=setTimeout(w,300);return}
   const n=st.cars.findIndex(c=>c.fill==null),want=n>=0&&st.it.segs[st.cars[n].i],kk=want?st.pool.findIndex(p=>!p.used&&SX.key(p)===SX.key(want)):-1;if(kk>=0&&st.glow!==kk){st.glow=kk;st.hints++;RE.hint('P3_glow',{level:3,src:'auto',what:'下一張圖卡發亮'});SX.show(false)}},(LA2.C.params.sxGuide||4000))};
@@ -205,25 +246,28 @@ SX.go=(l,mode)=>()=>{const n=+S.set.n||5,ws=SX.pickCards(l,mode,n);if(!ws.length
  ws.forEach((c,fi)=>{const it=SX.choose(c,l,mode);if(!it)return;
   if(mode==='tail')items.push({...SX.item(c,it,'tail',1,1),_fw:fi});
   else if(mode==='built'){items.push({...c,_step:'pick',_sub:'word',_sx:{id:it.id,mode:'train'},_fw:fi,_la2:{step:1,of:2}});items.push({...SX.item(c,it,'built',2,2),_fw:fi})}
-  else if(mode==='swap'){const V=SX.vxOk(it),pref=V.filter(v=>it.segs[v.i].w!==c.id),v=(pref.length?pref:V)[Math.random()*(pref.length||V.length)|0],nit={...it,segs:SX.vseg(it,v),text:v.text};
-   items.push({...c,_step:'speak',_sub:'obj',_sx:{id:it.id,mode:'swap',i:v.i,w:v.w,on:false},_ph:SX.ph(nit,'swap'),_la2:{step:1,of:1},_fw:fi})}
+  else if(mode==='swap'){const ch=SX.pickSwap(it,1);if(!ch)return;const nit={...it,segs:SX.vsegN(it,ch),text:SX.chText(it,ch)};
+   items.push({...c,_step:'speak',_sub:'obj',_sx:{id:it.id,mode:'swap',i:ch[0].i,w:ch[0].w,ch,on:false},_ph:SX.ph(nit,'swap'),_la2:{step:1,of:1},_fw:fi})}
   else if(mode==='grow'){const ch=SX.chain(it).slice(-3);ch.forEach((x,k)=>items.push({...SX.item(c,x,'grow',k+1,ch.length,{k,prev:k?ch[k-1].id:null}),_fw:fi}))}});
  if(!items.length)return false;S.set.mix=false;S.set.mode=mode==='built'?'listen':'speak';PH.m0=null;PH.qq={items,flow:true};save();startRound();return true};
 SX.it=()=>G.cur&&G.cur._sx&&SX.idx.get(G.cur._sx.id);
 SX.sayText=()=>G.cur&&G.cur._ph?G.cur._ph.say:'';
 /* 畫面：火車（圖卡都在車廂裡）；補說＝後半句的車廂發亮；變長＝新加的車廂有星星 */
 SX.sayHtml=(reveal)=>{const x=G.cur._sx,it=SX.it();if(!it)return'';const prev=x.prev&&SX.idx.get(x.prev),old=new Set(prev?prev.segs.filter(g=>g.w||g.c).map(g=>g.w||g.t):[]),from=G.cur._ph.from||0;
- return SX.train(SX.segsOf(),(g,i)=>{const say=x.mode==='tail'&&i>=from,nw=x.mode==='grow'&&prev&&!old.has(g.w||g.t)||x.mode==='swap'&&i===x.i&&x.on;
+ return SX.train(SX.segsOf(),(g,i)=>{const say=x.mode==='tail'&&i>=from,nw=x.mode==='grow'&&prev&&!old.has(g.w||g.t)||x.mode==='swap'&&x.on&&SX.chOf(x).some(c=>c.i===i);
   return `<button class="sxc full${say&&!reveal?' say':''}${nw?' new':''}" data-i="${i}" onclick="LA2SX.tapSay(${i})" aria-label="${esc(g.t)}">${SX.face(g)}</button>`})};
-SX.segsOf=()=>{const it=SX.it(),x=G.cur&&G.cur._sx;if(!it)return[];if(x&&x.mode==='swap'&&x.on)return SX.vseg(it,{i:x.i,w:x.w});return it.segs};
-SX.Q={swap0:'先聽一聽這一句',swap:'換了一節，說說看新的句子',tail:'聽前面，說出後面',built:'說出整個句子',grow:'說出整個句子',grow2:'句子變長了，再說一次'};
-SX.q=()=>{const x=G.cur._sx;if(x.mode==='swap')return x.on?SX.Q.swap:SX.Q.swap0;return x.mode==='grow'&&x.k?SX.Q.grow2:SX.Q[x.mode]||SX.Q.built};
+SX.segsOf=()=>{const it=SX.it(),x=G.cur&&G.cur._sx;if(!it)return[];if(x&&x.mode==='swap'&&x.on)return SX.vsegN(it,SX.chOf(x));return it.segs};
+SX.Q={swap0:'先聽一聽這一句',swap:'換了一節，說說看新的句子',swap2:'換了兩節，說說看新的句子',tail:'聽前面，說出後面',built:'說出整個句子',grow:'說出整個句子',grow2:'句子變長了，再說一次'};
+SX.q=()=>{const x=G.cur._sx;if(x.mode==='swap')return x.on?(SX.chOf(x).length>1?SX.Q.swap2:SX.Q.swap):SX.Q.swap0;return x.mode==='grow'&&x.k?SX.Q.grow2:SX.Q[x.mode]||SX.Q.built};
 {const _s=showS;showS=function(reveal){const r=_s.apply(this,arguments);try{if(SX.sayOn()){const it=SX.it(),mid=$('#mid');if(it&&mid){
    mid.innerHTML=`<div class="sxw say"><div class="sxtr${reveal?' go':SX.inCls('s'+G.rid+':'+G.i)}">${SX.sayHtml(reveal)}</div><div id="word" class="sxwd" aria-label="${reveal?esc(SX.sayText()):''}">${reveal?SX.zySen(SX.segsOf()):''}</div><div class="spq" aria-label="${reveal?'':esc(SX.q())}">${reveal?'':SX.zyT(SX.q())}</div></div>`;SX.fit();
    try{SX.hook()}catch(e){}const key=G.rid+':'+G.i;if(!reveal&&SX.sk!==key){SX.sk=key;SX.intro()}}}}catch(e){console.warn('LA2 sent say show',e)}return r}}
 /* 一開始念：補說＝前半句；變長第 2 步以後＝「句子變長了，再說一次」 */
 SX.intro=()=>{const x=G.cur._sx,it=SX.it();if(!it)return;const q=G.rid+':'+G.i;let a=null;
- if(x.mode==='swap'&&!x.on){SX.swapRun(q,it);return}
+ if(x.mode==='swap'&&!x.on){if(!x.dyn){x.dyn=1;if(SX.two()){let it2=it,ch=SX.pickSwap(it,2);
+   /* 這一句只有一節可以換：改用同一個詞、可以換兩節的另一句 */
+   if(!(ch&&ch.length===2)){try{const A=shuffle(SX.cands(byId(G.cur.id)||G.cur,LA2.curLv(),'swap').filter(y=>y.id!==it.id));for(const y of A){const c2=SX.pickSwap(y,2);if(c2&&c2.length===2){it2=y;ch=c2;break}}}catch(e){}}
+   if(ch&&ch.length===2){x.ch=ch;x.i=ch[0].i;x.w=ch[0].w;G.cur._ph=SX.ph({...it2,segs:SX.vsegN(it2,ch),text:SX.chText(it2,ch)},'swap');if(it2!==it){x.id=it2.id;it=it2;try{showS(false)}catch(e){}}}}}SX.swapRun(q,it);return}
  if(x.mode==='tail'){const pre=it.segs.slice(0,G.cur._ph.from).map(g=>g.t).join('');if(pre)a=[SX.tts(pre)]}
  else if(x.mode==='grow'&&x.k)a=[SX.tts(SX.Q.grow2)];
  else if(x.mode==='grow'||x.mode==='built')a=[SX.tts(SX.Q.built)];
@@ -232,9 +276,9 @@ SX.intro=()=>{const x=G.cur._sx,it=SX.it();if(!it)return;const q=G.rid+':'+G.i;l
 SX.swapRun=(q,it)=>{const same=()=>G.on&&!G.lock&&G.rid+':'+G.i===q&&G.cur._sx&&!G.cur._sx.on,idle=()=>!ZQ.busy&&!SP.speaking&&!AM.cur;
  setTimeout(()=>{if(!same())return;try{PH.say([SX.tts(it.text)])}catch(e){}let n=0,t=0;
   const tick=()=>{if(!same()||n++>120)return;if(idle()){if(!t)t=Date.now();if(Date.now()-t>=600){SX.swapDo(q);return}}else t=0;setTimeout(tick,150)};setTimeout(tick,500)},450)};
-SX.swapDo=q=>{const x=G.cur._sx;const e=document.querySelector(`#mid .sxc[data-i="${x.i}"]`);if(e)e.classList.add('out');
- setTimeout(()=>{if(!(G.on&&!G.lock&&G.rid+':'+G.i===q))return;x.on=true;try{showS(false)}catch(e){}const n=document.querySelector(`#mid .sxc[data-i="${x.i}"]`);if(n)n.classList.add('swin');
-  try{if(window.SK&&G.sk&&G.sk.lad)G.sk.lad.t0=Date.now()}catch(e){}setTimeout(()=>{if(G.on&&!G.lock&&G.rid+':'+G.i===q)try{SX.qMark(q);PH.say([SX.tts(SX.Q.swap)])}catch(e){}},500)},550)};
+SX.swapDo=q=>{const x=G.cur._sx;SX.chOf(x).forEach(c=>{const e=document.querySelector(`#mid .sxc[data-i="${c.i}"]`);if(e)e.classList.add('out')});
+ setTimeout(()=>{if(!(G.on&&!G.lock&&G.rid+':'+G.i===q))return;x.on=true;try{showS(false)}catch(e){}SX.chOf(x).forEach(c=>{const n=document.querySelector(`#mid .sxc[data-i="${c.i}"]`);if(n)n.classList.add('swin')});
+  try{if(window.SK&&G.sk&&G.sk.lad)G.sk.lad.t0=Date.now()}catch(e){}setTimeout(()=>{if(G.on&&!G.lock&&G.rid+':'+G.i===q)try{SX.qMark(q);PH.say([SX.tts(SX.q())])}catch(e){}},500)},550)};
 /* 念題目時（教師 2026-12-11「題目唸的時候應該也要算」）：
    1. 念題目的時候孩子就說出來，也算答對（題目不會念出答案，所以不會把喇叭的聲音當成孩子說的；換一節的原句和新句子不同）。
    2. 第一個提示的 5 秒從開始念題目就算起；題目還沒念完不會插話，念完才給提示。
@@ -253,15 +297,24 @@ SX.tapSay=i=>{if(!SX.sayOn()||G.lock||!RE.cur)return;const g=SX.segsOf()[i];if(!
 /* 自動提示：補說＝後半句一個詞一個詞加；其他＝先念每張圖卡，再念整句（重複） */
 {const _st=PHR.step;PHR.step=function(sk){if(!(G.cur&&G.cur._sx))return _st.apply(this,arguments);const L=sk.lad,it=SX.it(),x=G.cur._sx;if(!it)return;
   const mv=it.segs.filter(SX.mov),from=G.cur._ph.from||0,tail=it.segs.slice(from).filter(SX.mov);
-  if(x.mode==='swap'){if(!x.on)return;if(L.i===0){L.i=1;const g=SX.segsOf()[x.i];LA2O.play([SX.segSay(g)],'P3_card',{level:3,what:'新換上的那一節：'+g.t,partial:1},'聽聽看新的車廂');return}
-   L.i++;sk.demo=true;if(!sk.used.includes('P4v'))sk.used.push('P4v');LA2O.play([SX.tts(G.cur._ph.say)],'P4_voice',{level:4,audio:'ai',what:'新句子示範（自動重複）'},'跟著說說看');return}
+  if(x.mode==='swap'){if(!x.on)return;if(L.i===0){L.i=1;const gs=SX.chOf(x).map(c=>SX.segsOf()[c.i]).filter(Boolean);LA2O.play(gs.map(SX.segSay),'P3_card',{level:3,what:'新換上的車廂：'+gs.map(g=>g.t).join('、'),partial:1},'聽聽看新的車廂');return}
+   L.i++;sk.demo=true;if(!sk.used.includes('P4v'))sk.used.push('P4v');LA2O.play(SX.sayS(G.cur._ph.say,SX.segsOf()),'P4_voice',{level:4,audio:'ai',what:'新句子示範（自動重複）'},'跟著說說看');return}
   if(x.mode==='tail'){if(L.i<tail.length){const k=++L.i;LA2O.play(tail.slice(0,k).map(SX.segSay),'P3_card',{level:3,what:k===1?'後半句第一個詞':'後半句前 '+k+' 個詞',partial:1},'聽聽看');return}}
   else if(L.i===0){L.i=1;/* v23.19.0：已經打勾的車廂不再念，只念還沒說對的，並在車廂下面顯示詞語 */
    const ph=G.cur._ph,hs=new Set([...PHR.hit()].map(i=>ph.si?ph.si[i]:i)),rest=it.segs.map((g,j)=>[g,j]).filter(([g,j])=>SX.mov(g)&&!hs.has(j)),use=rest.length?rest:it.segs.map((g,j)=>[g,j]).filter(([g])=>SX.mov(g));
    use.forEach(([g,j])=>{try{PHR.lab(document.querySelector('#mid .sxc[data-i="'+j+'"]'),g.t)}catch(e){}});
    LA2O.play(use.map(([g])=>SX.segSay(g)),'P3_card',{level:3,what:use.length===mv.length?'每一張圖卡的詞語':'還沒說對的圖卡',partial:1},use.length===mv.length?'聽聽看每一張圖卡':'聽聽看這幾張圖卡');return}
   L.i++;sk.demo=true;if(!sk.used.includes('P4v'))sk.used.push('P4v');LA2O.play([SX.tts(it.text)],'P4_voice',{level:4,audio:'ai',what:'整句示範（自動重複）'},'跟著說說看')}}
-{const _si=PHR.sayItem;PHR.sayItem=function(){if(G.cur&&G.cur._sx)return SX.tts(G.cur._ph.say);return _si.apply(this,arguments)}}
+/* v23.20.0（教師 2026-12-15）：句子很長時，辨識常常把話切成好幾段、或和前一次混在一起，整句一次對上很難。
+   ① 語句表達站各層級：這一題累計打勾的詞全部說到了，就算過關（不用同一次說完整句；紀錄 by:'sent_acc'）。
+   ② 自主表達（句子變長）：有說到一半以上的詞、而且新加上的車廂都說到了，就算過關（紀錄 by:'sent_part'，part／of＝說到幾個詞）。 */
+SX.acc=alts=>{if(!(G.cur&&G.cur._sx&&SX.sayOn()))return null;const ph=G.cur._ph,n=ph.words.length,s=new Set(PHR.hit());PHR.hits(alts).forEach(i=>s.add(i));if(n&&s.size>=n)return{by:'sent_acc'};
+ const x=G.cur._sx,it=SX.it();if(x.mode!=='grow'||!it)return null;const prev=x.prev&&SX.idx.get(x.prev),old=new Set(prev?prev.segs.filter(SX.mov).map(g=>g.w||g.t):[]);
+ const nw=ph.words.map((w,i)=>i).filter(i=>{const g=it.segs[ph.si[i]];return prev&&g&&!old.has(g.w||g.t)});
+ return s.size>=Math.max(1,Math.ceil(n/2))&&nw.every(i=>s.has(i))?{by:'sent_part',part:s.size,of:n}:null};
+{const _m=SK.match;SK.match=function(alts){const r=_m.apply(this,arguments);if(r&&r.by)return r;try{const a=SX.acc(alts);if(a){if(RE.cur)RE.cur.sentBy=a;return a}}catch(e){console.warn('LA2 sent acc',e)}return r}}
+{const _c=RE.close;RE.close=function(){const sb=RE.cur&&RE.cur.sentBy,rec=_c.apply(this,arguments);try{if(rec&&sb){rec.ext=rec.ext||{};rec.ext.sentBy=sb}}catch(e){}return rec}}
+{const _si=PHR.sayItem;PHR.sayItem=function(){if(G.cur&&G.cur._sx){const a=G.cur._sx.mode==='swap'?SX.sayS(G.cur._ph.say,SX.segsOf()):[SX.tts(G.cur._ph.say)];return a.length===1?a[0]:a}return _si.apply(this,arguments)}}
 /* 句子題不念「這是什麼」，畫面提示改成「請說出句子」 */
 {const _n=GV.naming;GV.naming=function(){if(G&&G.cur&&G.cur._sx)return false;return _n.apply(this,arguments)}}
 {const _g=GV.say;GV.say=function(id){if(id==='what_is_this'&&G&&G.cur&&G.cur._sx&&S.set.mode==='speak')return;return _g.apply(this,arguments)}}
@@ -272,6 +325,8 @@ if(window.LA2REP){const RP=window.LA2REP;
  const _s=RP.sched;RP.sched=function(){const c=G.cur,u=c&&c._la2;if(c&&c._sx&&u&&u.of>2&&u.step<u.of)return;return _s.apply(this,arguments)}}
 /* ---------- 紀錄 ---------- */
 {const _c=RE.close;RE.close=function(){const c=G&&G.cur,st=SX.pickOn()&&G.pk&&G.pk.sx,it=st?st.it:(c&&c._sx?SX.it():null),x=(c&&c._sx)||{},rec=_c.apply(this,arguments);
+ try{if(rec&&x.mode==='swap'&&x.on){const q=G.rid+':'+G.i,ms=SX.qt&&SX.qt.k===q?Date.now()-SX.qt.t:null,good=rec.outcome==='correct'&&!(rec.hints||[]).length&&ms!=null&&ms<=SX.FAST,p0=SX.stk&&SX.stk.rid===G.rid?SX.stk.n:0;
+  SX.stk={rid:G.rid,n:good?p0+1:0};rec.ext=rec.ext||{};rec.ext.swap={ch:SX.chOf(x).map(c=>({i:c.i,w:c.w,t:(byId(c.w)||{}).text})),n:SX.chOf(x).length,ms,fast:good}}}catch(e){console.warn('LA2 swap streak',e)}
  try{if(it&&rec&&rec.ext&&rec.ext.la2)rec.ext.la2.sent={id:it.id,s:it.s,text:x.mode==='swap'?c._ph.say:it.text,orig:x.mode==='swap'?it.text:undefined,mode:st?st.mode+(st.seg?'-seg':''):x.mode,step:x.k!=null?x.k+1:undefined,wrong:st?st.wrong:undefined,glow:st?st.hints:undefined,taps:st?st.taps:undefined}}catch(e){console.warn('LA2 sent rec',e)}return rec}}
 /* ---------- 層級元件 ---------- */
 LA2.ACT.sentPick=(s,l)=>({...FL.cPick('word',l.n,{pkN:2,pkDist:'mix'}),la2f:c=>SX.f(c,l),ok:()=>LA2.cnt(c=>SX.f(c,l),'有句子題的詞語')});

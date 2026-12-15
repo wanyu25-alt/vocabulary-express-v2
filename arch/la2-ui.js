@@ -10,6 +10,9 @@ U.cnt=()=>{const L=LA2.cur(),m=new Map();if(!L)return m;for(const r of S.recs||[
 {const _p=SNAP.pick;SNAP.pick=function(cs){try{if(SNAP.on()&&!SNAP.s.ids&&LA2.cur()&&Array.isArray(cs)){const m=U.cnt(),o=S.set.order;
    const sorted=shuffle(cs.slice()).map((c,i)=>({c,i,n:m.get(c.id)||0})).sort((a,b)=>a.n-b.n||a.i-b.i).map(x=>x.c);
    S.set.order='seq';try{return _p.call(this,sorted)}finally{S.set.order=o}}}catch(e){console.warn('LA2 rand',e)}return _p.apply(this,arguments)}}
+/* v23.20.0（教師 2026-12-15）：「複習學過的詞彙」也隨機出題、練得少的先出（原本這個範圍走舊的「到期複習」排程，依固定分數排序，常常照順序、出同一批詞）。
+   新版學習站一律用上面的隨機規則；舊版的複習排程只留給舊功能。 */
+{const _a=SM.active;SM.active=function(){try{if(LA2.cur())return false}catch(e){}return _a.apply(this,arguments)}}
 /* ---------- ③ 遊戲中的「上一步」 ---------- */
 U.back=()=>{const L=LA2.cur();if(!L)return;const go=()=>{const o=$('#hm');if(o)o.remove();G.paused=false;if(G.on&&!G.lock)quitLog();leave();try{LA2.flow.toSetup(L.sid,L.lv)}catch(e){}};
  if(!G.on||G.lock||$('#hm')){go();return}

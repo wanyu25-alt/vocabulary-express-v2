@@ -38,7 +38,9 @@ PT.pop=(good,i)=>{try{document.querySelectorAll('.la2fb').forEach(e=>e.remove())
   /* 詞已經念完（很短的詞）：直接說 */
   if(ended&&h.v){const v=h.v;h.v=null;PT.out({k:q,v})}},PT.fb)}}
 /* 詞彙連結表達站 ★ 看圖回答：圖片直接顯示、沒有選項 → 點圖片念出答案（記為「聽了答案」的提示，適性練習與紀錄照實反映） */
-PT.picOn=()=>{try{const L=LA2.cur();return !!(G.on&&G.cur&&S.set.mode==='speak'&&L&&L.sid==='B02'&&!(window.LA2PH&&LA2PH.on()))}catch(e){return false}};
+/* v23.20.0（教師 2026-12-15 各站一致）：詞彙提取站、詞彙整合站說的時候點圖片也念出詞語（記為「聽了答案」的提示） */
+PT.PIC=['B01','B02','C01'];
+PT.picOn=()=>{try{const L=LA2.cur();return !!(G.on&&G.cur&&S.set.mode==='speak'&&L&&PT.PIC.includes(L.sid)&&!(window.LA2PH&&LA2PH.on()))}catch(e){return false}};
 PT.picTap=()=>{if(!PT.picOn()||G.lock||G.paused||!RE.cur)return;const c=G.cur;PH.say([PH.word(c)]);RE.hint('P4_voice',{level:4,src:'tap',what:'點圖片聽答案：'+c.text});G.used.voice=true;try{SK.ui()}catch(e){}};
 document.addEventListener('click',e=>{try{if(e.target&&e.target.closest&&e.target.closest('#pic')&&PT.picOn())PT.picTap()}catch(x){}},true);
 /* 答對後：「答對了」說完才換下一題 */

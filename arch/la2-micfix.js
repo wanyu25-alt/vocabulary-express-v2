@@ -148,4 +148,19 @@ MF.resume=()=>{if(!MF.pz||ASR.r||ASR.on||!G.on||G.lock||G.paused||S.set.mode!=='
    if(ASR.fatal||ASR.gave||(P28.err&&now-P28.err.t<6000))return 'err:asr';
    if(!MV.gate(now))return 'wait';if(MIC.state==='speaking')return 'voice';
    if(now<P28.procUntil||(MV.asrWait&&now<MV.asrWait))return 'proc';if(MIC.state==='done')return 'after';return ASR.on?'listen':'idle'}}catch(e){}return _st.apply(this,arguments)}}
+/* v23.20.0（教師 2026-12-15）：第一次沒說對，第二、三、四次越來越聽不到，螢幕上聽到的字還會和前一次混在一起。
+   原因：同一段聆聽一直開著（連續辨識），有些裝置（特別是 Android）會把前後幾次說的話接成一長串，越來越不準。
+   做法：每聽完一句（辨識結果確定）、這一題還沒過，就把這一段聆聽關掉，馬上重新開一段乾淨的（和第一次一樣）。
+   紀錄 RE.cur.fresh＝這一題重新開始聆聽幾次。MF.FRESH=false 可關閉。 */
+MF.FRESH=true;MF.fr=0;
+{const _r=asrRes;asrRes=function(e){const r0=ASR.r,out=_r.apply(this,arguments);try{if(MF.FRESH&&r0&&ASR.r===r0&&G.on&&!G.lock&&S.set.mode==='speak'&&G.cur){let fin=false;for(let i=e.resultIndex||0;i<e.results.length;i++)if(e.results[i]&&e.results[i].isFinal)fin=true;
+   if(fin&&Date.now()-MF.fr>600){MF.fr=Date.now();setTimeout(()=>{if(ASR.r!==r0||!G.on||G.lock||S.set.mode!=='speak')return;ASR.t0=performance.now()-5000;   /* 不算「一開就斷」，不會被當成瀏覽器停止聆聽 */
+     try{if(RE.cur)RE.cur.fresh=(RE.cur.fresh||0)+1}catch(x){}try{r0.abort()}catch(x){}},150)}}}catch(x){console.warn('LA2 asr fresh',x)}return out}}
+/* 看門：練習中「應該在聽、卻沒有在聽」超過 0.8 秒（例如重開聆聽的那一刻剛好在念引導語，被暫停後沒有再打開），自動重新開始聆聽。
+   Android 照原本的做法：電腦說話時先關，換你說才開（MF.pz／MF.resume），這裡不插手。紀錄 RE.cur.asrWd。 */
+MF.wd0=0;
+setInterval(()=>{try{if(!(G&&G.on&&!G.lock&&!G.paused&&S.set.mode==='speak'&&G.cur&&RE.cur)||ASR.r||ASR.on||ASR.paused||ASR.fatal||ASR.gave||MF.pz||!S.asrAgreed||S.asrDecl||!asrOK()||document.querySelector('.ov')){MF.wd0=0;return}
+  if(MF.android&&window.LA2PS&&LA2PS.on()&&!LA2PS.ready()){MF.wd0=0;return}
+  const now=Date.now();if(!MF.wd0){MF.wd0=now;return}if(now-MF.wd0<800)return;MF.wd0=0;ASR.t0=performance.now()-5000;asrStart();if(ASR.on&&RE.cur)RE.cur.asrWd=(RE.cur.asrWd||0)+1}catch(e){}},200);
+{const _c=RE.close;RE.close=function(){const f=RE.cur&&RE.cur.fresh,wd=RE.cur&&RE.cur.asrWd,rec=_c.apply(this,arguments);try{if(rec&&f){rec.ext=rec.ext||{};rec.ext.asrFresh=f}if(rec&&wd){rec.ext=rec.ext||{};rec.ext.asrWd=wd}}catch(e){}return rec}}
 }

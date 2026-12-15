@@ -5,7 +5,17 @@
 > **重要教訓**：增量包必須以 GitHub 實際提交為基準（不是舊 ZIP）；交付前比對校驗碼；部署後用 Console `APP.build+' '+APP.id` 確認版本。教師以 GitHub 網頁版「Add file → Upload files」上傳，**只能拖入檔案本身，不能拖整個資料夾**（曾因此產生子資料夾 vocabulary-express-v22_2-patch／v22_3-patch，待刪除）。
 > 新對話請提供：GitHub 目前的實際檔案（或最新完整網站）＋本文件＋DEVELOPMENT-ROADMAP.md。
 
-## 0-Z. 新專案與第 02 階段（最新，v23.19.0）
+## 0-Z. 新專案與第 02 階段（最新，v23.20.0）
+- v23.20.0（教師 2026-12-15）：
+  - 點圖念名稱：`SX.tapSay0`／`SX.quiet` 借用 `LA2PT.hold`；`PT.PIC`＝B01、B02、C01。
+  - 音效：`AM.bus` 改成 gain ×`LA2PZ.FXK`(.55)＋highshelf −9 dB。
+  - `O.sp()`：所有口語層級的 P3v 都念第一個字。
+  - `SM.active` 在 LA2 一律 false，複習範圍改走 `SNAP.pick` 隨機。
+  - `PHR.qArm`：說一半 1.5 秒後念 `PHR.miss`；`PHR.miss` 改用 `_ph.words` 的位置。
+  - 換車廂：`SX.swapPos`／`SX.pickSwap`／`SX.vsegN`，`x.ch` 是多節，`SX.stk` 是連續快答，≥2 換兩節，必要時換成同一個詞的另一句；用 LM 的 acts／feat 判斷語意。
+  - `SX.acc`：累計打勾的詞全部說到算過關；grow 說到一半以上、含新車廂也算過關。
+  - `la2-micfix`：確定的辨識結果沒過就 abort 重開（`MF.FRESH`），再加看門 `setInterval`。
+  - 測試：`fix-1215.js`。
 - v23.19.0（教師 2026-12-14 第二批）：聽讀選圖也改「答對不重複、≤10%」（RP.oral），其他聽讀題重測最多 1 次並算入上限；聽音打字圖 ×1.75；認真聽／換你說 ×2.5 加說明；口語同義說法 `arch/la2-syn.js`（SY.T，清單 SYNONYMS.md）；口語不念注音首音（O.step 直接第 1 個字）；短語／句子提示只念沒打勾的圖卡＋詞語標籤（PHR.miss、PHR.lab）；車廂發亮往上；提示秒數從「換你說」才算（O.lis；la2-sent 的 arm 改回 O.arm）；LA2PS.more／hold 避免念題中間閃成換你說；MF.resume 等 LA2PS.ready()；適性語速 AD.RATE。
 - v23.18.0（教師 2026-12-14）：
   - `la2-repeat.js` 口語題（`RP.oral`）：說對不重複；用提示或說錯才對 → 重複 1 次；一輪重複題 ≤ floor(新詞數/9)。

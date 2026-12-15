@@ -126,7 +126,7 @@ const pick=(p,how)=>p.evaluate(async how=>{const sl=t=>new Promise(r=>setTimeout
  await adOn(p,[],{});await begin(p,'B01',2,3);await ready(p);
  r=await p.evaluate(async()=>{const sl=t=>new Promise(r=>setTimeout(r,t)),t0=Date.now(),o={};for(let i=0;i<240;i++){const h=RE.cur&&RE.cur.hints||[];if(h.length&&o.at==null)o.at=Math.round((Date.now()-t0)/1000);if(Date.now()-t0>22000)break;await sl(100)}
   o.h=(RE.cur&&RE.cur.hints||[]).map(x=>x.type+':'+x.src);return o});
- t('B1 詞彙提取站 ★★：15 秒沒說出，自動念首音（只念一次）',r.at>=14&&r.at<=17&&r.h.join()==='P3_voice:auto',r);
+ t('B1 詞彙提取站 ★★：15 秒沒說出，自動念首音（只念一次）',r.at>=14&&r.at<=17&&/^P3_(voice|char):auto$/.test(r.h.join()),r);
  t('Z 沒有程式錯誤',!p.errs.length,p.errs);
  await b.close()}
  console.log(`\n${P} passed, ${F} failed`);process.exit(F?1:0)})();

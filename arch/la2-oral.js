@@ -51,9 +51,12 @@ O.step=()=>{const sk=G.sk,c=G.cur,L=sk.lad,n=O.n(c);
  L.i=n+1;const w=PH.word(c);sk.demo=true;if(!sk.used.includes('P4v'))sk.used.push('P4v');
  O.play([w],'P4_voice',{level:4,audio:w.st,what:'完整詞彙示範（自動重複）'},'跟著說說看')};
 /* v23.19.0：大人按「首音」也改念第一個字（口語練習不念注音）；一個字的詞念整個詞 */
+/* v23.20.0（教師 2026-12-15）：所有口語練習（含 ★★ 自主說詞、詞彙整合站 ★★／★★★ 這些沒有分段計時的層級）都不念注音首音 */
+O.sp=()=>{try{return !!(G&&G.on&&S.set.mode==='speak'&&LA2.cur())}catch(e){return false}};
+try{HM.P3v.n='第一個字（語音）'}catch(e){}
 O.firstChar=c=>{const a=O.prefix(c,1);return a&&a.length?a:null};
-{const _g=SK.give;SK.give=function(id,src){try{if(id==='P3v'&&O.on()&&G.sk&&!G.lock&&RE.cur&&G.cur&&!G.cur._ph&&!(window.CLZ&&CLZ.is&&CLZ.is()&&!CLZ.st().shown)){const c=G.cur,n=O.n(c),a=n>1?O.firstChar(c):null;
-   if(a){PH.say(a);RE.hint('P3_char',{level:3,src:src||'button',audio:a.some(x=>x.src==='tts')?'ai':'human',what:'第 1 個字',n:1,of:n,partial:1});if(!G.sk.used.includes('P3v'))G.sk.used.push('P3v');G.used.voice=true;SK.msg('聽聽看第一個字');try{SK.ui()}catch(e){}return true}
+{const _g=SK.give;SK.give=function(id,src){try{if(id==='P3v'&&O.sp()&&G.sk&&!G.lock&&RE.cur&&G.cur&&!G.cur._ph&&!(window.CLZ&&CLZ.is&&CLZ.is()&&!CLZ.st().shown)){const c=G.cur,n=O.n(c),a=n>1?O.firstChar(c):null;
+   if(a){PH.say(a);RE.hint('P3_char',{level:3,src:src||'button',audio:a.some(x=>x.src==='tts')?'ai':'human',what:'第 1 個字',n:1,of:n,partial:1});if(!G.sk.used.includes('P3v'))G.sk.used.push('P3v');G.used.voice=true;SK.msg('聽聽看第一個字');try{if(!O.on())SK.arm();SK.ui()}catch(e){}return true}
    return _g.call(this,'P4v',src)}}catch(e){console.warn('LA2 firstChar',e)}return _g.apply(this,arguments)}}
 /* p.noTurn（詞彙提取站 ★★，教師 2026-12-11）：逾時直接念首音，不先說「換你說」（否則要 2 倍時間才有首音） */
 {const _s=SK.start;SK.start=function(){const r=_s.apply(this,arguments);try{const l=LA2.curLv();if(G.sk&&l&&l.p.noTurn)G.sk.gvT=1}catch(e){}return r}}

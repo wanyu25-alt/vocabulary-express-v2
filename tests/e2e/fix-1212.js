@@ -14,7 +14,7 @@ const begin=(p,sid,k,ad)=>p.evaluate(async([sid,k,ad])=>{const sl=x=>new Promise
 (async()=>{for(const[nm,eng]of[['chromium',chromium],['webkit',webkit]]){const b=await eng.launch(nm==='chromium'?{channel:'chromium'}:{});const p=await open(b);const t=(n,c,x)=>T(`[${nm}] ${n}`,c,x);
  /* 1a. 同一輪：第 1 題 6 秒按跳過，第 2 題要等滿 15 秒才念首音 */
  await begin(p,'B01',2);let r=await p.evaluate(async()=>{const sl=x=>new Promise(r=>setTimeout(r,x));await sl(6000);RE.skip();await sl(14000);const early=window.__H.slice();await sl(4000);return{early,all:window.__H.slice()}});
- t('F1 詞彙提取站 ★★：上一題按「跳過」，下一題不會提早念首音（14 秒內沒有提示，15 秒左右才念）',!r.early.length&&r.all.some(h=>h.x==='P3_voice'&&h.s>=14.5&&h.s<17),r);
+ t('F1 詞彙提取站 ★★：上一題按「跳過」，下一題不會提早念首音（14 秒內沒有提示，15 秒左右才念）',!r.early.length&&r.all.some(h=>(h.x==='P3_voice'||h.x==='P3_char')&&h.s>=14.5&&h.s<17),r);
  /* 1b. 跨輪：先開一輪等過首音，離開後馬上開始較難（20 秒），前 18 秒不能有提示 */
  await begin(p,'B01',2,{'B01.2':2});await p.waitForTimeout(24000);await begin(p,'B01',2,{'B01.2':3});
  r=await p.evaluate(async()=>{const sl=x=>new Promise(r=>setTimeout(r,x));await sl(17000);return window.__H.slice()});
@@ -42,7 +42,7 @@ const begin=(p,sid,k,ad)=>p.evaluate(async([sid,k,ad])=>{const sl=x=>new Promise
  const c01=async t2=>{await begin(p,'C01',2,{'C01.2:speak':t2});return p.evaluate(async()=>{const sl=x=>new Promise(r=>setTimeout(r,x));for(let i=0;i<40&&!G.pk;i++)await sl(100);await sl(500);PICK.choose(G.pk.ci);
    for(let i=0;i<80&&!(S.set.mode==='speak'&&RE.cur&&G.sk&&!G.lock);i++)await sl(100);window.__H=[];const t0=Date.now();await sl(18500);return{mode:S.set.mode,h:window.__H.map(h=>h.x+'@'+((h.s)).toFixed(1))}})};
  r={e:await c01(1),m:await c01(2)};
- t('G6 詞彙整合站 ★★ 容易：說話步驟約 15 秒自動念首音；中等不自動提示',r.e.mode==='speak'&&r.e.h.length===1&&/^P3_voice@1[4-7]/.test(r.e.h[0])&&!r.m.h.length,r);
+ t('G6 詞彙整合站 ★★ 容易：說話步驟約 15 秒自動念首音；中等不自動提示',r.e.mode==='speak'&&r.e.h.length===1&&/^P3_(voice|char)@1[4-7]/.test(r.e.h[0])&&!r.m.h.length,r);
  /* 第 3 項：問句排除名單縮小（QA-EXCLUDE-REVIEW.md）：只避開真的也答得對的詞，其他同類可以當干擾圖 */
  r=await p.evaluate(()=>{const W=t=>S.cards.find(z=>z.text===t&&z.img),q0=CLZ.q,o={};
   const fx=(ans,q,ds)=>{const c=W(ans);CLZ.q=()=>q;try{const r={opts:[{cid:c.id,correct:true},...ds.map(d=>({cid:W(d).id,correct:false}))],ci:0};LA2QB.fix(r,c);return r.opts.filter(x=>!x.correct).map(x=>byId(x.cid).text)}finally{CLZ.q=q0}};
